@@ -1,0 +1,9 @@
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+
+# Local personal notes (keep on PC only, do not publish)
+網頁.txt

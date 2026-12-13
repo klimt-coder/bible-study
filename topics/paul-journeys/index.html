@@ -1,0 +1,4136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>保羅宣教旅程 · 互動聖經地圖與書信導覽</title>
+  <meta name="description" content="互動式使徒保羅四次宣教旅程地圖，標示宣教順序與年份，點擊地圖閱讀保羅在各城的故事、配合的使徒行傳經文與十三卷保羅書信。" />
+
+  <!-- Fonts: Noto Serif TC + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-page: #F6F0E4;
+      --bg-surface: #FCF9F2;
+      --bg-elevated: #FFFFFF;
+      --bg-muted: #EFE7D6;
+      --bg-scripture: #F5EEDB;
+
+      --ink-primary: #241E18;
+      --ink-secondary: #53483D;
+      --ink-muted: #7C6F61;
+      --border-soft: rgba(94, 76, 54, 0.14);
+      --border-strong: rgba(94, 76, 54, 0.28);
+
+      --accent-gold: #B08338;
+      --accent-gold-soft: rgba(176, 131, 56, 0.14);
+
+      /* Four Journey Colors */
+      --j1: #C24B2D;
+      --j1-soft: #FBEBE6;
+      --j2: #1E5F7E;
+      --j2-soft: #E5F1F7;
+      --j3: #366B4B;
+      --j3-soft: #E6F2EA;
+      --j4: #703D6F;
+      --j4-soft: #F3E9F3;
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --body-size: 15.5px;
+      --header-h: 62px;
+      --shadow-sm: 0 2px 8px rgba(42, 31, 18, 0.08);
+      --shadow-md: 0 8px 24px rgba(42, 31, 18, 0.12);
+      --shadow-lg: 0 16px 40px rgba(42, 31, 18, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    html.font-large {
+      --body-size: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--body-size);
+      line-height: 1.7;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      height: var(--header-h);
+      background: linear-gradient(180deg, #2B221B 0%, #211A14 100%);
+      color: #F7EFE0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 14px;
+      border-bottom: 2px solid rgba(176, 131, 56, 0.45);
+      position: relative;
+      z-index: 900;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F2E7D3;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+
+    .home-back-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #C89B4F, #8D6222);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF9EE;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FDF7EB;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #C7B79D;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    /* Journey filter pills in header (Desktop) */
+    .journey-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .journey-tabs::-webkit-scrollbar { display: none; }
+
+    .j-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #DDD1BE;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .j-tab:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .j-tab.active {
+      background: #FAF3E3;
+      color: #211A14;
+      border-color: #FAF3E3;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .j-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .j-tab-yr {
+      font-size: 0.72rem;
+      opacity: 0.78;
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #EFE5D3;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .hdr-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #FFF;
+    }
+
+    /* Mobile secondary filter bar */
+    .mobile-journey-bar {
+      display: none;
+    }
+
+    /* ================= MAIN LAYOUT (DESKTOP SPLIT) ================= */
+    .app-main {
+      display: flex;
+      height: calc(100dvh - var(--header-h));
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* MAP AREA */
+    .map-stage {
+      flex: 1 1 60%;
+      position: relative;
+      height: 100%;
+      background: #D8E2E6;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #CFE0E8;
+    }
+
+    /* Subtle antique warm tint for physical map */
+    #map.vintage-tint .leaflet-tile-pane {
+      filter: sepia(0.24) saturate(0.92) contrast(1.03) brightness(0.99);
+    }
+
+    /* Map Top-Left Floating Legend / Context */
+    .map-top-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(252, 249, 242, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 84px);
+    }
+
+    .map-top-pill .pill-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .map-top-pill-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .map-top-pill-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .map-top-pill-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    /* Map Bottom Playback & Step Controls */
+    .map-controls-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 27, 21, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FAF3E5;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 83, 0.35);
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100% - 28px);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F7EFE0;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent-gold);
+      color: #FFF;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #C49545;
+    }
+
+    .ctrl-status {
+      font-size: 0.78rem;
+      color: #DFD2BC;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    /* Map right floating buttons (fit bounds, labels toggle) */
+    .map-fab-stack {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .map-fab:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .map-fab.active {
+      background: var(--ink-primary);
+      color: #FAF3E5;
+      border-color: var(--ink-primary);
+    }
+
+    /* Custom Leaflet Marker Styles */
+    .paul-marker-wrap {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .paul-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--pin-color, #C24B2D);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 3px 10px rgba(24, 18, 12, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .paul-pin.has-epistle::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E7B342;
+      border: 2px solid #FFFDF9;
+    }
+
+    .paul-marker-wrap:hover .paul-pin {
+      transform: scale(1.18);
+      box-shadow: 0 5px 14px rgba(24, 18, 12, 0.45);
+    }
+
+    .paul-marker-wrap.is-active .paul-pin {
+      transform: scale(1.26);
+      border-color: #FFE49E;
+      box-shadow: 0 0 0 6px rgba(176, 131, 56, 0.35), 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .paul-label {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid rgba(56, 44, 30, 0.24);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #241E18;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      z-index: 1;
+    }
+
+    .paul-marker-wrap.pos-top .paul-label {
+      top: auto;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .paul-marker-wrap.pos-left .paul-label {
+      top: 50%;
+      left: auto;
+      right: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+
+    .paul-marker-wrap.pos-right .paul-label {
+      top: 50%;
+      left: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+
+    .paul-label .lbl-name {
+      font-weight: 700;
+    }
+
+    .paul-label .lbl-year {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--pin-color, #C24B2D);
+    }
+
+    .paul-marker-wrap.is-active .paul-label {
+      background: #241E18;
+      color: #FFF8EA;
+      border-color: #C89B4F;
+      z-index: 5;
+    }
+
+    .paul-marker-wrap.is-active .paul-label .lbl-year {
+      color: #F0CA7A;
+    }
+
+    .hide-labels .paul-marker-wrap:not(.is-active):not(:hover) .paul-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Animated route dash */
+    @keyframes routeDash {
+      to { stroke-dashoffset: -48; }
+    }
+    .animated-route {
+      animation: routeDash 3.6s linear infinite;
+    }
+
+    /* ================= READING PANEL (DESKTOP SIDEBAR / MOBILE SHEET) ================= */
+    .reader-panel {
+      flex: 0 0 440px;
+      width: 440px;
+      max-width: 46vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 600;
+      box-shadow: -6px 0 24px rgba(34, 24, 14, 0.08);
+    }
+
+    .sheet-handle-bar {
+      display: none;
+    }
+
+    .panel-topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+      transition: background 0.15s ease;
+    }
+
+    .panel-back-btn:hover {
+      background: #E5D9C3;
+      color: var(--ink-primary);
+    }
+
+    .panel-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-muted);
+      transition: all 0.15s ease;
+    }
+
+    .nav-icon-btn:hover:not(:disabled) {
+      background: #E4D7C0;
+    }
+
+    .nav-icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .panel-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 20px 22px 36px;
+      scroll-behavior: smooth;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: rgba(94, 76, 54, 0.22);
+      border-radius: 99px;
+    }
+
+    /* Journey Overview inside Panel */
+    .overview-hero {
+      background: linear-gradient(145deg, #FFFDF8 0%, #F4ECDC 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overview-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--hero-color, var(--accent-gold));
+    }
+
+    .overview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #FFF;
+      background: var(--hero-color, var(--accent-gold));
+      margin-bottom: 8px;
+    }
+
+    .overview-title {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .overview-desc {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.72;
+    }
+
+    .overview-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.8rem;
+    }
+
+    .meta-cell strong {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .meta-cell span {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Timeline List */
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.03em;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .stop-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      text-align: left;
+      width: 100%;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 4px rgba(42, 31, 18, 0.04);
+    }
+
+    .stop-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+      background: #FFFDF9;
+    }
+
+    .stop-num-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stop-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stop-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .stop-card-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stop-card-year {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stop-card-summary {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .stop-card-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-chip {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .mini-chip.written {
+      background: #FDF1D6;
+      color: #8A5B10;
+      border: 1px solid rgba(176, 131, 56, 0.35);
+    }
+
+    .mini-chip.scripture {
+      background: #EFEBE2;
+      color: #4D4337;
+    }
+
+    /* ================= STOP DETAIL VIEW ================= */
+    .detail-header {
+      margin-bottom: 18px;
+    }
+
+    .detail-eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .journey-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #FFF;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .order-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+    }
+
+    .year-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-gold-soft);
+      color: #875C16;
+    }
+
+    .detail-city {
+      font-family: var(--font-serif);
+      font-size: 1.62rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0 0 5px;
+      color: var(--ink-primary);
+    }
+
+    .detail-modern {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .detail-companions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-secondary);
+    }
+
+    /* Editorial Content Cards */
+    .story-card,
+    .scripture-card,
+    .epistles-section,
+    .revisit-card {
+      margin-bottom: 18px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 10px;
+    }
+
+    .card-kicker svg {
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .story-body {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(42, 31, 18, 0.04);
+    }
+
+    .story-body p {
+      margin: 0 0 12px;
+      line-height: 1.85;
+      color: var(--ink-primary);
+      text-align: justify;
+    }
+
+    .story-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-highlight {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #FBF6EA;
+      border-left: 3px solid var(--accent-gold);
+      font-size: 0.88rem;
+      color: #544123;
+      line-height: 1.65;
+    }
+
+    /* Scripture Box */
+    .scripture-box {
+      background: var(--bg-scripture);
+      border: 1px solid rgba(176, 131, 56, 0.34);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      position: relative;
+    }
+
+    .scripture-ref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .scripture-ref {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #7D5312;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(176, 131, 56, 0.3);
+    }
+
+    .scripture-version {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .scripture-quote {
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      line-height: 1.88;
+      color: #2A2116;
+      margin: 0 0 10px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    .scripture-note {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Epistles Cards */
+    .epistle-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      box-shadow: 0 2px 6px rgba(42, 31, 18, 0.04);
+    }
+
+    .epistle-card.role-written {
+      border-color: rgba(176, 131, 56, 0.45);
+      background: linear-gradient(180deg, #FFFDF8 0%, #FDF8EB 100%);
+    }
+
+    .epistle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .epistle-name {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .epistle-role-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .epistle-role-badge.written {
+      background: #9B6718;
+      color: #FFF;
+    }
+
+    .epistle-role-badge.addressed {
+      background: #2C5E7A;
+      color: #FFF;
+    }
+
+    .epistle-role-badge.related {
+      background: #6B6257;
+      color: #FFF;
+    }
+
+    .epistle-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 7px;
+    }
+
+    .epistle-theme {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      line-height: 1.68;
+      margin: 0 0 9px;
+    }
+
+    .epistle-verse {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      color: #403220;
+      background: rgba(239, 231, 214, 0.55);
+      padding: 9px 12px;
+      border-radius: 9px;
+      line-height: 1.72;
+    }
+
+    .epistle-verse span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .empty-epistle {
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Revisit links */
+    .revisit-card {
+      background: var(--bg-muted);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .revisit-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .revisit-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .revisit-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      transition: all 0.15s ease;
+    }
+
+    .revisit-btn:hover {
+      background: #241E18;
+      color: #FFF;
+      border-color: #241E18;
+    }
+
+    /* Bottom prev/next inside panel */
+    .detail-footer-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-nav-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .footer-nav-btn.next {
+      text-align: right;
+    }
+
+    .footer-nav-btn:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      background: #FFFDF7;
+    }
+
+    .footer-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .footer-nav-dir {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .footer-nav-city {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* ================= EPISTLES DIRECTORY MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 12, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86dvh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      background: #251E18;
+      color: #FAF3E5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .modal-body {
+      padding: 16px 20px 24px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .dir-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dir-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-card-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .dir-card-year {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-gold-soft);
+      color: #845914;
+    }
+
+    .dir-card-desc {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .dir-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .dir-jump-btn {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+      transition: all 0.15s ease;
+    }
+
+    .dir-jump-btn:hover {
+      background: #241E18;
+      color: #FFF;
+    }
+
+    .dir-jump-btn.primary {
+      background: #F6E6C4;
+      color: #794E0B;
+    }
+
+    .dir-jump-btn.primary:hover {
+      background: #9B6718;
+      color: #FFF;
+    }
+
+    /* Offline Fallback Map Container */
+    .svg-fallback-map {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #D9E5EA;
+      position: relative;
+    }
+
+    /* Mobile bottom trigger bar (hidden on desktop) */
+    .mobile-bottom-dock {
+      display: none;
+    }
+
+    /* Mobile close drawer button (hidden on desktop) */
+    .mobile-close-sheet {
+      display: none;
+    }
+
+    /* ================= MOBILE RESPONSIVE (<= 920px) ================= */
+    @media (max-width: 920px) {
+      :root {
+        --header-h: 54px;
+      }
+
+      .app-header {
+        padding: 0 12px;
+      }
+
+      .home-back-link {
+        padding: 5px 8px;
+        font-size: 0.76rem;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .brand-title {
+        font-size: 0.98rem;
+      }
+
+      /* Hide desktop tabs from header; show dedicated mobile pill bar */
+      .app-header .journey-tabs {
+        display: none;
+      }
+
+      .hdr-btn .btn-label {
+        display: none;
+      }
+
+      .hdr-btn {
+        padding: 7px 9px;
+      }
+
+      .mobile-journey-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: #2E251D;
+        padding: 8px 12px;
+        border-bottom: 1px solid rgba(176, 131, 56, 0.35);
+        z-index: 880;
+        position: relative;
+      }
+      .mobile-journey-bar::-webkit-scrollbar { display: none; }
+
+      .mobile-journey-bar .j-tab {
+        padding: 6px 11px;
+        font-size: 0.78rem;
+      }
+
+      .app-main {
+        height: calc(100dvh - var(--header-h) - 47px);
+        flex-direction: column;
+      }
+
+      .map-stage {
+        flex: 1 1 100%;
+        width: 100%;
+        height: 100%;
+      }
+
+      .map-top-pill {
+        top: 10px;
+        left: 10px;
+        padding: 6px 11px;
+        max-width: calc(100% - 64px);
+      }
+
+      .map-top-pill-title {
+        font-size: 0.84rem;
+      }
+
+      .map-top-pill-sub {
+        font-size: 0.7rem;
+      }
+
+      .map-fab-stack {
+        top: 10px;
+        right: 10px;
+      }
+
+      /* Hide desktop playback bar on mobile, replace with mobile dock */
+      .map-controls-bar {
+        display: none;
+      }
+
+      .mobile-bottom-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 550;
+        background: rgba(34, 27, 21, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #FAF3E5;
+        padding: 9px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(196, 154, 83, 0.4);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .dock-open-list {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        color: #FAF3E5;
+      }
+
+      .dock-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent-gold);
+        color: #FFF;
+        font-size: 0.8rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .dock-text {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+      }
+
+      .dock-title {
+        font-family: var(--font-serif);
+        font-size: 0.88rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dock-hint {
+        font-size: 0.7rem;
+        color: #D1C3AC;
+      }
+
+      .dock-step-btns {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .dock-step-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .dock-step-btn:disabled {
+        opacity: 0.35;
+      }
+
+      /* Mobile Bottom Sheet Reader */
+      .reader-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-width: 100%;
+        height: 82dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0;
+        transform: translateY(105%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s ease;
+        z-index: 950;
+        box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+      }
+
+      .reader-panel.mobile-open {
+        transform: translateY(0);
+      }
+
+      .reader-panel.mobile-full {
+        height: 94dvh;
+      }
+
+      .sheet-handle-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 0 4px;
+        background: var(--bg-surface);
+        border-radius: 22px 22px 0 0;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sheet-handle {
+        width: 44px;
+        height: 5px;
+        border-radius: 99px;
+        background: rgba(94, 76, 54, 0.28);
+      }
+
+      .panel-topbar {
+        padding: 8px 14px 12px;
+      }
+
+      .panel-scroll {
+        padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .mobile-close-sheet {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: #241E18;
+        color: #FAF3E5;
+      }
+
+      .paul-marker-wrap {
+        width: 32px;
+        height: 32px;
+      }
+
+      .paul-pin {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+      }
+
+      /* Keep Leaflet zoom controls and attribution cleanly above mobile bottom dock */
+      .leaflet-bottom.leaflet-right {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 4px !important;
+      }
+
+      .leaflet-control-attribution {
+        display: none !important;
+      }
+
+      .detail-city {
+        font-size: 1.42rem;
+      }
+
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile backdrop behind open bottom sheet */
+    .sheet-backdrop {
+      display: none;
+    }
+    @media (max-width: 920px) {
+      .sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 15, 10, 0.36);
+        z-index: 910;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        display: block;
+      }
+      .sheet-backdrop.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    /* Leaflet Zoom control styling */
+    .leaflet-control-zoom {
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 10px !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm) !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(252, 249, 242, 0.95) !important;
+      color: var(--ink-primary) !important;
+      border-color: var(--border-soft) !important;
+    }
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(252, 249, 242, 0.78) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <a href="../../index.html" class="home-back-link" title="返回網站主頁">← 主頁</a>
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">保羅宣教旅程</span>
+        <span class="brand-sub">AD 46–62 · 互動聖經地圖與書信導覽</span>
+      </div>
+    </div>
+
+    <nav class="journey-tabs" id="desktopJourneyTabs" aria-label="選擇宣教旅程"></nav>
+
+    <div class="header-actions">
+      <button class="hdr-btn" id="btnEpistlesModal" title="瀏覽十三卷保羅書信總覽">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span class="btn-label">書信總覽</span>
+      </button>
+      <button class="hdr-btn" id="btnMapStyle" title="切換古地貌圖 / 現代對照圖">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+        <span class="btn-label" id="mapStyleLabel">古地貌</span>
+      </button>
+      <button class="hdr-btn" id="btnFontSize" title="切換標準 / 大字閱讀模式">
+        <span style="font-weight:700;font-size:0.84rem;">A+</span>
+        <span class="btn-label">大字</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Journey Tabs -->
+  <nav class="mobile-journey-bar" id="mobileJourneyTabs" aria-label="選擇宣教旅程（手機版）"></nav>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-main">
+    <!-- MAP STAGE -->
+    <section class="map-stage" aria-label="保羅宣教互動地圖">
+      <div id="map" class="vintage-tint"></div>
+
+      <!-- Top-Left Journey Info Pill -->
+      <div class="map-top-pill" id="mapTopPill">
+        <span class="pill-dot" id="mapPillDot"></span>
+        <div class="map-top-pill-text">
+          <span class="map-top-pill-title" id="mapPillTitle">第一次宣教旅程</span>
+          <span class="map-top-pill-sub" id="mapPillSub">點擊地圖編號標記，閱讀保羅故事與書信</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Map Utility Buttons -->
+      <div class="map-fab-stack">
+        <button class="map-fab" id="btnFitBounds" title="重設視野，顯示完整路線">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+        </button>
+        <button class="map-fab active" id="btnToggleLabels" title="顯示或隱藏地名與年份標籤">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        </button>
+      </div>
+
+      <!-- Desktop Bottom Playback / Stepper Bar -->
+      <div class="map-controls-bar" id="desktopControlsBar">
+        <button class="ctrl-btn" id="btnPrevDesktop" title="上一站">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          上一站
+        </button>
+        <button class="ctrl-btn primary" id="btnPlayTour" title="依宣教順序自動巡禮">
+          <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span id="playLabel">自動巡禮</span>
+        </button>
+        <span class="ctrl-status" id="ctrlStatus">點選站點開始閱讀</span>
+        <button class="ctrl-btn" id="btnNextDesktop" title="下一站">
+          下一站
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Bottom Floating Dock -->
+      <div class="mobile-bottom-dock" id="mobileDock">
+        <button class="dock-open-list" id="btnOpenMobileSheet">
+          <span class="dock-badge" id="dockBadge">1</span>
+          <span class="dock-text">
+            <span class="dock-title" id="dockTitle">查看本趟行程清單與故事</span>
+            <span class="dock-hint" id="dockHint">點擊地圖標記，或點此展開閱讀面板</span>
+          </span>
+        </button>
+        <div class="dock-step-btns">
+          <button class="dock-step-btn" id="btnPrevMobile" aria-label="上一站">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button class="dock-step-btn" id="btnNextMobile" aria-label="下一站">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Backdrop -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <!-- READING PANEL (Desktop Right Sidebar / Mobile Bottom Sheet) -->
+    <aside class="reader-panel" id="readerPanel" aria-label="故事、經文與書信閱讀面板">
+      <div class="sheet-handle-bar" id="sheetHandleBar" title="點擊展開或收合高度">
+        <div class="sheet-handle"></div>
+      </div>
+
+      <div class="panel-topbar" id="panelTopbar">
+        <div id="panelTopLeft"></div>
+        <div class="panel-nav-group" id="panelTopRight"></div>
+      </div>
+
+      <div class="panel-scroll" id="panelContent"></div>
+    </aside>
+  </main>
+
+  <!-- ================= EPISTLES DIRECTORY MODAL ================= -->
+  <div class="modal-backdrop" id="epistlesModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalTitle">保羅書信總覽（十三卷）</h2>
+          <div style="font-size:0.78rem;color:#CBBBA3;margin-top:2px;">點擊書信中的「寫作地」或「收信教會」，立即飛往地圖對應站點</div>
+        </div>
+        <button class="modal-close" id="btnCloseModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="epistlesModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    /* =========================================================================
+       DATA: JOURNEYS, STOPS, STORIES, SCRIPTURE & PAULINE EPISTLES
+       ========================================================================= */
+
+    const JOURNEYS = {
+      all: {
+        id: "all",
+        name: "全部旅程",
+        shortName: "全部",
+        years: "AD 46–62",
+        color: "#B08338",
+        softBg: "#F7EFE0",
+        companions: "巴拿巴、西拉、提摩太、路加、亞居拉、百基拉、提多等",
+        distance: "約 16,000+ 公里（海陸總計）",
+        actsRange: "使徒行傳 13–28 章",
+        writtenHere: "加拉太書、帖撒羅尼迦前後書、哥林多前後書、羅馬書、監獄書信",
+        summary: "從敘利亞安提阿受聖靈差遣出發，使徒保羅歷時十餘年，跨越小亞細亞、愛琴海、希臘與地中海，把福音從耶路撒冷帶到羅馬帝國的心臟，並在旅途中寫下影響基督教兩千年的保羅書信。"
+      },
+      j1: {
+        id: "j1",
+        name: "第一次宣教旅程",
+        shortName: "一宣",
+        years: "AD 46–48",
+        color: "#C24B2D",
+        softBg: "#FBEBE6",
+        companions: "巴拿巴、約翰馬可（前期）",
+        distance: "約 2,200 公里",
+        actsRange: "使徒行傳 13–14 章",
+        writtenHere: "加拉太書（返抵安提阿後，南加拉太說）",
+        summary: "教會史上首次有組織的跨文化海外宣教。聖靈在安提阿差遣巴拿巴與掃羅，二人先往居比路，再深入小亞細亞南加拉太高原建立教會，並正式宣告福音轉向外邦人。"
+      },
+      j2: {
+        id: "j2",
+        name: "第二次宣教旅程",
+        shortName: "二宣",
+        years: "AD 49–52",
+        color: "#1E5F7E",
+        softBg: "#E5F1F7",
+        companions: "西拉、提摩太、路加、亞居拉與百基拉",
+        distance: "約 4,500 公里",
+        actsRange: "使徒行傳 15:36–18:22",
+        writtenHere: "帖撒羅尼迦前書、帖撒羅尼迦後書（寫於哥林多）",
+        summary: "耶路撒冷會議確立外邦信徒因信稱義後，保羅與西拉出發堅固教會。在特羅亞看見「馬其頓異象」，福音首度跨入歐洲，於腓立比、帖撒羅尼迦、雅典與哥林多撒種並留下最早的書信。"
+      },
+      j3: {
+        id: "j3",
+        name: "第三次宣教旅程",
+        shortName: "三宣",
+        years: "AD 53–57",
+        color: "#366B4B",
+        softBg: "#E6F2EA",
+        companions: "提摩太、路加、提多、亞里達古、推基古等",
+        distance: "約 4,300 公里",
+        actsRange: "使徒行傳 18:23–21:17",
+        writtenHere: "哥林多前書（以弗所）、哥林多後書（馬其頓）、羅馬書（哥林多）",
+        summary: "以亞細亞首府以弗所為基地牧養近三年，使全亞細亞聽見主的道。這是保羅神學書信的黃金時期，同時募捐濟助耶路撒冷貧窮聖徒，見證外邦與猶太教會在基督裡合而為一。"
+      },
+      j4: {
+        id: "j4",
+        name: "押解赴羅馬之旅",
+        shortName: "羅馬之旅",
+        years: "AD 59–62",
+        color: "#703D6F",
+        softBg: "#F3E9F3",
+        companions: "路加、亞里達古（由羅馬百夫長猶流押解）",
+        distance: "約 3,600 公里（海路為主）",
+        actsRange: "使徒行傳 23–28 章",
+        writtenHere: "以弗所書、腓立比書、歌羅西書、腓利門書（監獄書信）",
+        summary: "在耶路撒冷被捕並囚於該撒利亞兩年後，保羅行使羅馬公民權上訴該撒。歷經地中海十四日狂風與馬耳他船難，終抵帝國首都羅馬；雖戴鎖鍊，神的道卻不被捆綁，寫下四卷不朽的監獄書信。"
+      }
+    };
+
+    /* Detailed Stops Data (27 chronological stops across 4 journeys) */
+    const STOPS = [
+      /* ==================== JOURNEY 1 (AD 46-48) ==================== */
+      {
+        id: "j1-1",
+        cityKey: "antioch-syria",
+        journey: "j1",
+        order: 1,
+        globalOrder: 1,
+        name: "敘利亞安提阿",
+        enName: "Antioch in Syria",
+        modern: "今土耳其南部安塔基亞 (Antakya)",
+        year: "AD 46",
+        yearFull: "約主後 46 年（及 48 年返抵）",
+        lat: 36.2021,
+        lng: 36.1606,
+        companions: ["巴拿巴", "約翰馬可", "安提阿教會先知與教師"],
+        tags: ["宣教差遣基地", "門徒首稱基督徒"],
+        shortSummary: "聖靈在禁食禱告中差遣巴拿巴與掃羅，開啟外邦宣教新紀元。",
+        story: [
+          "敘利亞安提阿是羅馬帝國第三大城，也是外邦教會最重要的宣教母會——「門徒稱為基督徒是從安提阿起首」。在這裡，猶太背景與希臘背景的信徒同桌敬拜，打破了族群藩籬。",
+          "當教會的先知與教師禁食禱告事奉主時，聖靈親自開口指示：「要為我分派巴拿巴和掃羅，去做我召他們所做的工。」教會隨即按手差遣他們，從附近的西流基港揚帆啟航。",
+          "兩年後（約 AD 48 年），飽經風霜的保羅與巴拿巴回到這裡，聚集會眾述說神藉他們所行的一切事，並神怎樣為外邦人開了信道的門。此地也成為往後第二次、第三次宣教旅程的起點。"
+        ],
+        highlight: "亮點意義：安提阿教會把最優秀的兩位領袖（巴拿巴與保羅）奉獻出去宣教，示範了「被聖靈主導、甘心差派」的宣教教會典範。",
+        scripture: {
+          ref: "使徒行傳 13:1–3；14:26–28",
+          quote: "「他們事奉主、禁食的時候，聖靈說：『要為我分派巴拿巴和掃羅，去做我召他們所做的工。』於是禁食禱告，按手在他們頭上，就打發他們去了。」",
+          note: "宣教不是人的計畫，而是聖靈在禱告的教會中所發起的呼召。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "written",
+            roleLabel: "可能寫於此地（返程後）",
+            year: "約 AD 48–49",
+            theme: "多數學者（南加拉太說）認為，保羅結束第一次旅程返抵安提阿、聽聞猶太主義者攪擾南加拉太教會後，便在此寫下語氣激切、力辯「因信稱義」而非靠割禮律法的《加拉太書》。",
+            verse: "「我已經與基督同釘十字架，現在活著的不再是我，乃是基督在我裡面活著。」",
+            verseRef: "加拉太書 2:20"
+          }
+        ]
+      },
+      {
+        id: "j1-2",
+        cityKey: "cyprus",
+        journey: "j1",
+        order: 2,
+        globalOrder: 2,
+        name: "居比路（撒拉米與帕弗）",
+        enName: "Salamis & Paphos, Cyprus",
+        modern: "今賽普勒斯（帕弗位於西岸 Paphos）",
+        year: "AD 46",
+        yearFull: "約主後 46 年",
+        lat: 34.7720,
+        lng: 32.4297,
+        companions: ["巴拿巴", "約翰馬可"],
+        tags: ["從掃羅改稱保羅", "羅馬方伯信主", "屬靈爭戰"],
+        shortSummary: "橫越巴拿巴故鄉居比路，在帕弗勝過行法術的以呂馬，使方伯士求保羅歸主。",
+        story: [
+          "船隊從西流基渡海抵達居比路東岸的撒拉米——這裡是巴拿巴的故鄉。他們先在猶太人各會堂傳講神的道，一路向西走遍全島，來到羅馬省長駐地帕弗。",
+          "通達人方伯士求保羅請他們來，渴望聽見神的道；卻遭到自稱先知的猶太行法術者以呂馬（巴耶穌）極力敵擋。聖經在此記下關鍵一筆：「掃羅又名保羅，被聖靈充滿」，從此團隊領袖由「巴拿巴和掃羅」轉為「保羅和他的同人」。",
+          "保羅定睛看以呂馬，宣告主的手必使他暫時瞎眼。頓時黑霧籠罩這行法術的人，方伯親眼目睹主的作為與教訓，滿心希奇而歸信基督。"
+        ],
+        highlight: "歷史轉折：保羅開始使用他的羅馬名字「Paulus（保羅）」，象徵他面向羅馬希臘外邦世界的宣教使命正式展開。",
+        scripture: {
+          ref: "使徒行傳 13:4–12",
+          quote: "「掃羅又名保羅，被聖靈充滿，定睛看他……方伯看見所做的事，很希奇主的道，就信了。」",
+          note: "在帕弗，福音首度直接進入羅馬高階官員的視界，展現神的大能勝過迷信與巫術。"
+        },
+        epistles: []
+      },
+      {
+        id: "j1-3",
+        cityKey: "perga",
+        journey: "j1",
+        order: 3,
+        globalOrder: 3,
+        name: "旁非利亞別加",
+        enName: "Perga in Pamphylia",
+        modern: "今土耳其安塔利亞省佩爾蓋古城 (Perge)",
+        year: "AD 46",
+        yearFull: "約主後 46 年",
+        lat: 36.9608,
+        lng: 30.8533,
+        companions: ["巴拿巴", "約翰馬可（在此離隊）"],
+        tags: ["登陸小亞細亞", "同工張力與日後和好"],
+        shortSummary: "登陸小亞細亞海岸；年輕的馬可在此離開團隊回耶路撒冷，成為宣教路上的試煉。",
+        story: [
+          "保羅與同人從帕弗開船，跨越地中海來到小亞細亞南岸的旁非利亞別加。此地地勢低窪潮濕，夏季盛行瘧疾；前方則是海拔超過一千公尺、強盜出沒的托魯斯山脈。",
+          "就在準備深入險峻內陸前，同行的年輕助手約翰馬可決定離開他們，獨自返回耶路撒冷。這件事深深刺痛了保羅，以致數年後籌備第二次宣教旅程時，保羅與巴拿巴為是否再帶馬可而起嚴重爭論。",
+          "然而神的恩典大過人的軟弱：多年後在保羅晚年的書信裡，馬可已被重新接納，成為保羅在羅馬監獄中極為倚重的同工，更寫下了《馬可福音》。"
+        ],
+        highlight: "學者推測：保羅在《加拉太書》4:13 提到「我頭一次傳福音給你們，是因為身體有疾病」，很可能就是在別加低地染病，因而北上涼爽的彼西底高地休養並傳道。",
+        scripture: {
+          ref: "使徒行傳 13:13；14:25",
+          quote: "「保羅和他的同人從帕弗開船，來到旁非利亞的別加，約翰就離開他們，回耶路撒冷去。」",
+          note: "同工的軟弱與離開雖令人痛心，但恩典能使跌倒的人重新成為合用的器皿。"
+        },
+        epistles: [
+          {
+            book: "提摩太後書（相關見證）",
+            role: "related",
+            roleLabel: "晚年與馬可和好",
+            year: "約 AD 66–67",
+            theme: "保羅殉道前在羅馬寫信給提摩太，特別點名要帶馬可同行，見證了當年在別加離隊的年輕人終成忠心同工。",
+            verse: "「你來的時候，要把馬可帶來，因為他在傳道的事上於我有益處。」",
+            verseRef: "提摩太後書 4:11"
+          }
+        ]
+      },
+      {
+        id: "j1-4",
+        cityKey: "pisidian-antioch",
+        journey: "j1",
+        order: 4,
+        globalOrder: 4,
+        name: "彼西底的安提阿",
+        enName: "Pisidian Antioch",
+        modern: "今土耳其伊斯帕爾塔省亞爾瓦奇 (Yalvaç)",
+        year: "AD 46–47",
+        yearFull: "約主後 46–47 年",
+        lat: 38.3056,
+        lng: 31.1892,
+        companions: ["巴拿巴"],
+        tags: ["首篇完整講道", "宣告轉向外邦人"],
+        shortSummary: "在會堂發表精彩講道闡明因信稱義；面對忌恨抵擋，放膽宣告轉向外邦人。",
+        story: [
+          "翻越險峻的托魯斯山脈，保羅與巴拿巴來到羅馬殖民重鎮彼西底的安提阿。安息日他們走進會堂，管會堂的人邀請他們發表勸勉的話，保羅便站起來發表了使徒行傳中第一篇完整記載的講道。",
+          "他從以色列歷史一路講到大衛的後裔耶穌，宣告耶穌的死與復活成就了舊約應許，凡信祂的人就在摩西律法不能稱義的事上得以稱義。下一個安息日，幾乎全城的人都聚集來聽神的道！",
+          "部分猶太領袖看見人多就滿心忌恨、毀謗真道。保羅與巴拿巴於是放膽宣告：「神的道先講給你們原是應當的；只因你們棄絕這道……我們就轉向外邦人去。」外邦人聽見無比歡喜，主的道便傳遍那一帶地方。"
+        ],
+        highlight: "講道核心：保羅在此首次系統性宣講「因信稱義」的福音，這成為後來《加拉太書》與《羅馬書》的神學基石。",
+        scripture: {
+          ref: "使徒行傳 13:14–52",
+          quote: "「你們靠摩西的律法，在一切不得稱義的事上信靠這人，就都得稱義了……因為主曾這樣吩咐我們說：『我已經立你作外邦人的光，叫你施行救恩，直到地極。』」",
+          note: "遭到驅逐出境時，保羅與巴拿巴剁下腳上的塵土，門徒卻「滿心喜樂，又被聖靈充滿」。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 48–49",
+            theme: "彼西底安提阿屬羅馬加拉太行省南部，正是《加拉太書》收信教會群之一。保羅竭力保守他們不從恩典的福音退回律法主義。",
+            verse: "「既知道人稱義不是因行律法，乃是因信耶穌基督，連我們也信了基督耶穌。」",
+            verseRef: "加拉太書 2:16"
+          }
+        ]
+      },
+      {
+        id: "j1-5",
+        cityKey: "iconium",
+        journey: "j1",
+        order: 5,
+        globalOrder: 5,
+        name: "以哥念",
+        enName: "Iconium",
+        modern: "今土耳其中部大城科尼亞 (Konya)",
+        year: "AD 47",
+        yearFull: "約主後 47 年",
+        lat: 37.8715,
+        lng: 32.4846,
+        companions: ["巴拿巴"],
+        tags: ["神蹟奇事印證", "城內分裂與逼迫"],
+        shortSummary: "許久停留放膽講道，主藉神蹟印證恩道；在被石頭打的陰謀前轉往呂高尼。",
+        story: [
+          "離開彼西底安提阿後，二人沿著羅馬「帝王大道」向東南行走約 130 公里，來到富庶的農業與商業重鎮以哥念。",
+          "他們照常進入猶太會堂講道，叫猶太人和希臘人一大批信了主。儘管不順從的人聳動外邦人惱恨弟兄，二人仍然在那裡住了多日，倚靠主放膽講道；主也藉他們的手施行神蹟奇事，證明祂的恩道。",
+          "全城眾人因此分為兩派，一邊附從猶太領袖，一邊附從使徒。直到風聲傳出反對者與官長合謀要用石頭打他們，二人才機警退往南方的路司得和特庇。"
+        ],
+        highlight: "宣教智慧：保羅既不因反對而輕言退縮（仍「住了多日」堅固信徒），也不無謂赴死，在危機臨頭時順從引導轉移陣地，讓福音繼續擴散。",
+        scripture: {
+          ref: "使徒行傳 14:1–7",
+          quote: "「二人在那裡住了多日，倚靠主放膽講道，主藉他們的手施行神蹟奇事，證明他的恩道。」",
+          note: "在敵意中仍「倚靠主放膽講道」，是保羅宣教生命的一貫寫照。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 48–49",
+            theme: "以哥念同屬加拉太省南部教會，是保羅首次行程所植的教會群之一。",
+            verse: "「基督釋放了我們，叫我們得以自由，所以要站立得穩，不要再被奴僕的軛挾制。」",
+            verseRef: "加拉太書 5:1"
+          },
+          {
+            book: "提摩太後書（晚年回憶）",
+            role: "related",
+            roleLabel: "保羅回憶此處苦難",
+            year: "約 AD 66–67",
+            theme: "臨終前保羅向出身附近路司得的提摩太重提安提阿、以哥念、路司得的逼迫，見證主從這一切苦難中救了他。",
+            verse: "「以及我在安提阿、以哥念、路司得所遭遇的逼迫、苦難……但從這一切苦難中，主都把我救出來了。」",
+            verseRef: "提摩太後書 3:11"
+          }
+        ]
+      },
+      {
+        id: "j1-6",
+        cityKey: "lystra",
+        journey: "j1",
+        order: 6,
+        globalOrder: 6,
+        name: "路司得",
+        enName: "Lystra",
+        modern: "今土耳其科尼亞省哈通薩賴 (Hatunsaray)",
+        year: "AD 47",
+        yearFull: "約主後 47 年",
+        lat: 37.5758,
+        lng: 32.4536,
+        companions: ["巴拿巴"],
+        tags: ["醫治瘸腿神蹟", "遭石擊奇蹟存活", "提摩太故鄉"],
+        shortSummary: "醫好生來瘸腿者卻被當作希臘神祇；轉眼遭石頭打至昏死拖出城外，卻站起進城。",
+        story: [
+          "路司得是一座充滿異教色彩的鄉間殖民城鎮，甚至沒有猶太會堂。保羅在城中見一名生來瘸腿的人專心聽道、有信心可得痊癒，便大聲說：「你起來，兩腳站直！」那人立刻跳起來行走。",
+          "群眾頓時沸騰，用呂高尼土話高呼「有神藉著人形降臨在我們中間」，稱巴拿巴為宙斯（丟斯）、稱善於說話的保羅為希耳米，連祭司都牽牛拿花圈要向他們獻祭！保羅與巴拿巴急忙撕裂衣服跳進人群，高喊「我們也是人，性情和你們一樣」，勸他們離棄虛妄偶像歸向創造天地的永生神。",
+          "戲劇性的反轉隨即發生：從安提阿和以哥念趕來的反對者挑唆群眾，剛才還想拜他為神的人竟拿石頭猛打保羅，以為他死了就拖到城外。門徒正圍著他流淚時，保羅竟奇蹟般站了起來，重新走進城裡！這場震撼的見證，極可能深深觸動了住在當地的少年提摩太一家。"
+        ],
+        highlight: "身體的印記：保羅在《加拉太書》6:17 寫道「我身上帶著耶穌的印記」，很可能正是指在路司得被石頭擊打留下的傷痕。",
+        scripture: {
+          ref: "使徒行傳 14:8–20",
+          quote: "「但有些猶太人從安提阿和以哥念來，挑唆眾人，就用石頭打保羅，以為他是死了，便拖到城外。門徒正圍著他，他就起來，走進城去。」",
+          note: "群眾的掌聲與石頭往往只有一線之隔，唯有定睛於神才能在榮辱中不動搖。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 48–49",
+            theme: "保羅帶著路司得石擊的傷疤寫信給加拉太教會，以受苦的真實記號印證他作使徒的忠心。",
+            verse: "「從今以後，人都不要攪擾我，因為我身上帶著耶穌的印記。」",
+            verseRef: "加拉太書 6:17"
+          }
+        ]
+      },
+      {
+        id: "j1-7",
+        cityKey: "derbe",
+        journey: "j1",
+        order: 7,
+        globalOrder: 7,
+        name: "特庇（與原路折返）",
+        enName: "Derbe",
+        modern: "今土耳其卡拉曼省克爾提霍於克 (Kerti Höyük)",
+        year: "AD 47–48",
+        yearFull: "約主後 47–48 年",
+        lat: 37.3569,
+        lng: 33.1656,
+        companions: ["巴拿巴"],
+        tags: ["一宣最遠點", "勇敢原路堅固門徒", "設立長老"],
+        shortSummary: "在此使好些人作門徒；隨後不畏危險原路折返各城堅固教會、設立長老，乘船返抵安提阿。",
+        story: [
+          "在路司得石擊事件隔天，滿身傷痕的保羅竟與巴拿巴步行近一百公里來到羅馬加拉太省東南邊陲的特庇。在這裡他們平安傳揚福音，使好些人作了門徒（後來同行運送捐款的該猶便是特庇人）。",
+          "從特庇向東翻過基利家山口，其實就離保羅故鄉大數和安提阿不遠了。但保羅與巴拿巴做出了極具牧者勇氣的決定：他們選擇「原路折返」剛剛用石頭打過他們、驅逐過他們的路司得、以哥念與彼西底安提阿！",
+          "他們逐城堅固門徒的心，勸勉他們恆守所信的道，並說出名言：「我們進入神的國，必須經歷許多艱難。」又在各教會選立長老、禁食禱告交託給主，再經別加、亞大利乘船平安返抵敘利亞安提阿。"
+        ],
+        highlight: "牧養心志：保羅不只追求「傳過福音」，更甘冒生命危險折返，確保每間新生教會都有長老牧養、能在逼迫中扎根。",
+        scripture: {
+          ref: "使徒行傳 14:20–28",
+          quote: "「堅固門徒的心，勸他們恆守所信的道；又說：『我們進入神的國，必須經歷許多艱難。』二人在各教會中選立了長老，又禁食禱告，就把他們交託所信的主。」",
+          note: "第一次宣教旅程在此畫下完美句點，證明外邦教會也能站立得穩。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 48–49",
+            theme: "特庇是南加拉太教會群的第四座城，與安提阿、以哥念、路司得一同領受保羅的勉勵。",
+            verse: "「我們行善，不可喪志；若不灰心，到了時候就要收成。」",
+            verseRef: "加拉太書 6:9"
+          }
+        ]
+      },
+
+      /* ==================== JOURNEY 2 (AD 49-52) ==================== */
+      {
+        id: "j2-1",
+        cityKey: "lystra",
+        journey: "j2",
+        order: 1,
+        globalOrder: 8,
+        name: "安提阿出發 → 重返路司得",
+        enName: "Antioch → Tarsus → Lystra",
+        modern: "經土耳其大數、特庇至路司得",
+        year: "AD 49",
+        yearFull: "約主後 49 年",
+        lat: 37.5758,
+        lng: 32.4536,
+        companions: ["西拉", "提摩太（於此加入）"],
+        tags: ["耶路撒冷會議後", "呼召提摩太", "傳遞外邦自由決議"],
+        shortSummary: "攜帶耶路撒冷會議決議走陸路堅固眾教會，在路司得發掘並呼召年輕的提摩太同行。",
+        story: [
+          "約主後 49 年，耶路撒冷會議正式裁定：外邦信徒不必受割禮或守摩西律法才能得救。保羅提議回去探望第一次旅程所建立的各城弟兄；因馬可之事與巴拿巴意見相左，二人分頭宣教——巴拿巴帶馬可去居比路，保羅揀選擁有羅馬公民身分的先知西拉，走陸路經過敘利亞與基利家（包括保羅故鄉大數），穿過基利家山口進入加拉太。",
+          "來到路司得時，保羅遇見一位名叫提摩太的年輕門徒。他的母親友尼基是信主的猶太女子，外祖母羅以充滿無偽之信，父親則是希臘人；提摩太在路司得和以哥念的弟兄中極受稱讚。",
+          "保羅決定栽培提摩太成為屬靈真兒子與同工。他們將耶路撒冷使徒和長老所定的條規交給各城遵守，「於是眾教會信心越發堅固，人數天天加增」。"
+        ],
+        highlight: "世代傳承：提摩太在路司得加入後，成為保羅一生最親密、最忠心的門徒，參與往後多封書信的共同署名與牧養任務。",
+        scripture: {
+          ref: "使徒行傳 15:36–16:5",
+          quote: "「保羅要帶他同去……於是眾教會信心越發堅固，人數天天加增。」",
+          note: "即使領袖間一度分道揚鑣，神仍使宣教隊伍由一支擴展為兩支，並興起新一代同工。"
+        },
+        epistles: [
+          {
+            book: "提摩太後書（回憶蒙召背景）",
+            role: "related",
+            roleLabel: "提及提摩太家族信心",
+            year: "約 AD 66–67",
+            theme: "保羅念念不忘提摩太從外祖母羅以和母親友尼基傳承下來的無偽之信，以及他在路司得的起點。",
+            verse: "「想到你心裡無偽之信，這信是先在你外祖母羅以和你母親友尼基心裡的，我深信也在你的心裡。」",
+            verseRef: "提摩太後書 1:5"
+          }
+        ]
+      },
+      {
+        id: "j2-2",
+        cityKey: "troas",
+        journey: "j2",
+        order: 2,
+        globalOrder: 9,
+        name: "特羅亞",
+        enName: "Troas",
+        modern: "今土耳其恰納卡萊省亞歷山大特羅亞遺跡 (Alexandria Troas)",
+        year: "AD 49–50",
+        yearFull: "約主後 49–50 年",
+        lat: 39.7544,
+        lng: 26.1583,
+        companions: ["西拉", "提摩太", "路加（於此加入）"],
+        tags: ["馬其頓的異象", "福音跨入歐洲", "路加加入團隊"],
+        shortSummary: "兩度受聖靈攔阻轉向後，夜間看見「馬其頓的異象」，決意揚帆把福音帶進歐洲！",
+        story: [
+          "離開加拉太後，保羅原本想向西南往亞細亞省（以弗所一帶）講道，聖靈卻禁止他們；他們轉向北方的庇推尼，耶穌的靈又不許。兩扇門接連關上，團隊只好一路西行，來到愛琴海邊的港口城市特羅亞。",
+          "就在當夜，神為關上的門揭曉了宏大藍圖！保羅在異象中看見一個馬其頓人站著求他說：「請你過到馬其頓來幫助我們！」",
+          "保羅立刻明白這是神呼召他們向歐洲傳福音。值得注意的是，使徒行傳的敘事從這節開始由「他們」突然改為「我們」——顯明作者醫生路加正在特羅亞加入了宣教團隊！"
+        ],
+        highlight: "屬靈功課：神關上一扇門，往往是為了引領人走向更寬廣的呼召。特羅亞的一夜異象，改變了整個歐洲乃至世界歷史的走向。",
+        scripture: {
+          ref: "使徒行傳 16:6–10",
+          quote: "「在夜間有異象現與保羅。有一個馬其頓人站著求他說：『請你過到馬其頓來幫助我們。』保羅既看見這異象，我們隨即想要往馬其頓去，以為神召我們傳福音給那裡的人聽。」",
+          note: "尋求聖靈的帶領既包含「門開了就往前走」，也包含「門關了就靜候新異象」。"
+        },
+        epistles: [
+          {
+            book: "提摩太後書（晚年思念）",
+            role: "related",
+            roleLabel: "曾在此留下外衣與皮卷",
+            year: "約 AD 66–67",
+            theme: "保羅日後多次途經特羅亞，晚年身陷羅馬寒冬地牢時，還託提摩太把留在特羅亞加布家的外衣和聖經皮卷帶來。",
+            verse: "「我在特羅亞留於加布的那件外衣，你來的時候可以帶來，那些書也要帶來，更要緊的是那些皮卷。」",
+            verseRef: "提摩太後書 4:13"
+          }
+        ]
+      },
+      {
+        id: "j2-3",
+        cityKey: "philippi",
+        journey: "j2",
+        order: 3,
+        globalOrder: 10,
+        name: "腓立比",
+        enName: "Philippi",
+        modern: "今希臘東馬其頓卡瓦拉附近腓立比遺跡 (Philippi)",
+        year: "AD 50",
+        yearFull: "約主後 50 年",
+        lat: 41.0131,
+        lng: 24.2869,
+        companions: ["西拉", "提摩太", "路加"],
+        tags: ["歐洲第一間教會", "呂底亞信主", "半夜唱詩與地大震動"],
+        shortSummary: "建立歐洲第一間教會！呂底亞全家歸主；保羅與西拉下監半夜唱詩，大地震動、禁卒全家得救。",
+        story: [
+          "順風兩天渡過愛琴海，經撒摩特喇與尼亞波利登陸，團隊抵達羅馬退役軍人駐紮的殖民重鎮腓立比。城中猶太男子不足十人、沒有會堂，安息日他們走出城門到河邊禱告處，引領賣紫色布匹的富商婦人呂底亞信主受洗——歐洲的第一間教會就在她的家中誕生！",
+          "不久，保羅奉耶穌的名趕出一名算命使女身上的巫鬼，斷了她主人的財路，導致保羅和西拉被剝衣棍打、雙腳上木狗鎖在內監。然而約在半夜，傷痕累累的二人竟在黑暗監牢裡禱告唱詩讚美神，眾囚犯都側耳而聽！",
+          "忽然地大震動，監門全開、鎖鍊鬆脫。禁卒以為囚犯逃跑欲拔刀自盡，保羅大聲喊住他並向他傳福音：「當信主耶穌，你和你一家都必得救。」當夜禁卒為他們洗傷，全家歡喜受洗。隔日官長得知他們是羅馬公民，只好親自前來陪禮請他們出城。"
+        ],
+        highlight: "最溫暖的教會：從呂底亞、受壓制的使女到羅馬禁卒，腓立比教會展現了跨越階級的福音大能，日後成為經濟上最慷慨支持保羅的教會。",
+        scripture: {
+          ref: "使徒行傳 16:11–40",
+          quote: "「約在半夜，保羅和西拉禱告，唱詩讚美神，眾囚犯也側耳而聽。忽然，地大震動，甚至監牢的地基都搖動了……」",
+          note: "在最漆黑的內監仍能唱出讚美詩，正是《腓立比書》「靠主常常喜樂」的真實寫照。"
+        },
+        epistles: [
+          {
+            book: "腓立比書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 60–62（寫於羅馬）",
+            theme: "十餘年後保羅在羅馬坐監，收到腓立比教會託以巴弗提送來的愛心饋贈，便回信稱他們為「我的喜樂、我的冠冕」，全書洋溢著感恩、謙卑與超越環境的喜樂。",
+            verse: "「你們要靠主常常喜樂。我再說，你們要喜樂。」",
+            verseRef: "腓立比書 4:4"
+          }
+        ]
+      },
+      {
+        id: "j2-4",
+        cityKey: "thessalonica",
+        journey: "j2",
+        order: 4,
+        globalOrder: 11,
+        name: "帖撒羅尼迦",
+        enName: "Thessalonica",
+        modern: "今希臘第二大城塞薩洛尼基 (Thessaloniki)",
+        year: "AD 50",
+        yearFull: "約主後 50 年",
+        lat: 40.6401,
+        lng: 22.9444,
+        companions: ["西拉", "提摩太"],
+        tags: ["馬其頓首府", "被稱攪亂天下", "晝夜織帳棚自養"],
+        shortSummary: "在會堂連講三個安息日證明耶穌是基督，建立大有信心的教會，遭暴民控告後連夜離城。",
+        story: [
+          "沿著著名的羅馬伊納提亞大道向西行約 160 公里，保羅與西拉來到馬其頓行省首府、繁華海港帖撒羅尼迦。在這裡保羅一面親手晝夜作工織帳棚免得累著人，一面一連三個安息日進會堂，本著聖經辯論基督必須受害、從死裡復活。",
+          "許多敬虔的希臘人與尊貴的婦女歸信了主。然而嫉妒者糾集市井匪類聳動合城，衝進接待保羅的耶孫家中，控告他們「那攪亂天下的也到這裡來了……說另有一個王耶穌」。",
+          "官長收了耶孫的保狀後放人，弟兄們隨即在夜間送保羅與西拉前往庇哩亞。雖然停留時間短暫，這間新生教會卻在逼迫中堅忍發光，成為馬其頓和亞該亞所有信徒的榜樣。"
+        ],
+        highlight: "愛心牽掛：保羅被迫倉促離開後心繫這群初信者，幾個月後就在哥林多寫下了現存最早的新約書信《帖撒羅尼迦前後書》。",
+        scripture: {
+          ref: "使徒行傳 17:1–9",
+          quote: "「保羅照他素常的規矩進去，一連三個安息日，本著聖經與他們辯論，講解陳明基督必須受害，從死裡復活。」",
+          note: "「攪亂天下」原是敵人的誣告，卻意外成了福音翻轉世界秩序的最佳註腳。"
+        },
+        epistles: [
+          {
+            book: "帖撒羅尼迦前書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 50–51（寫於哥林多）",
+            theme: "讚許他們離棄偶像歸向真神，鼓勵他們在患難中持守聖潔，並清楚教導關於已睡信徒與主基督再來的盼望。",
+            verse: "「要常常喜樂，不住的禱告，凡事謝恩；因為這是神在基督耶穌裡向你們所定的旨意。」",
+            verseRef: "帖撒羅尼迦前書 5:16–18"
+          },
+          {
+            book: "帖撒羅尼迦後書",
+            role: "addressed",
+            roleLabel: "寫給此地教會",
+            year: "約 AD 51（寫於哥林多）",
+            theme: "澄清關於「主的日子已經到了」的誤解，勸勉信徒切勿因等候主來而游手好閒，當安靜作工、行善不可喪志。",
+            verse: "「但主是信實的，要堅固你們，保護你們脫離那惡者。」",
+            verseRef: "帖撒羅尼迦後書 3:3"
+          }
+        ]
+      },
+      {
+        id: "j2-5",
+        cityKey: "berea",
+        journey: "j2",
+        order: 5,
+        globalOrder: 12,
+        name: "庇哩亞",
+        enName: "Berea",
+        modern: "今希臘中馬其頓韋里亞 (Veria)",
+        year: "AD 50",
+        yearFull: "約主後 50 年",
+        lat: 40.5244,
+        lng: 22.2024,
+        companions: ["西拉", "提摩太"],
+        tags: ["天天考查聖經", "賢明的信徒"],
+        shortSummary: "庇哩亞人甘心領受真道、天天考查聖經，許多人信主；逼迫者追來後保羅先行南下。",
+        story: [
+          "從帖撒羅尼迦向西南退入山腳靜謐的小城庇哩亞，保羅與西拉立刻迎來截然不同的屬靈氛圍。這裡的猶太人胸襟開闊、賢明好學，既不盲目排斥，也不輕信附和，而是「甘心領受這道，天天考查聖經，要曉得這道是與不是」。",
+          "因著認真查考神的話語，他們中間多有相信的，又有希臘尊貴的婦女，男子也不少。庇哩亞人的精神，成為歷代基督徒讀經查經的美好典範。",
+          "可惜好景不常，帖撒羅尼迦的反對者聽見保羅在庇哩亞傳道，便長途追來聳動眾人。弟兄們立刻護送保羅往海邊去南下雅典，留下西拉和提摩太繼續堅固當地信徒。"
+        ],
+        highlight: "庇哩亞精神：「甘心領受」代表敞開柔軟的心，「天天考查聖經」代表理性與真理的根基，兩者缺一不可。",
+        scripture: {
+          ref: "使徒行傳 17:10–15",
+          quote: "「這地方的人賢於帖撒羅尼迦的人，甘心領受這道，天天考查聖經，要曉得這道是與不是。」",
+          note: "真實的福音從不怕人查考，越是深入聖經，信心越發扎實。"
+        },
+        epistles: []
+      },
+      {
+        id: "j2-6",
+        cityKey: "athens",
+        journey: "j2",
+        order: 6,
+        globalOrder: 13,
+        name: "雅典",
+        enName: "Athens",
+        modern: "今希臘首都雅典（亞略巴古位於衛城山腳）",
+        year: "AD 50",
+        yearFull: "約主後 50 年",
+        lat: 37.9715,
+        lng: 23.7257,
+        companions: ["（獨自等候西拉與提摩太）"],
+        tags: ["亞略巴古演講", "未識之神", "跨文化護教典範"],
+        shortSummary: "在希臘哲學文化中心與哲士辯論，於亞略巴古借「未識之神」宣講創造與復活的真神。",
+        story: [
+          "獨自在雅典等候同工時，保羅漫步於這座輝煌的希臘藝術與哲學之都，卻因看見滿城都是偶像而心裡著急。他除了在會堂辯論，更天天在市集廣場與遇見的市民，以及伊壁鳩魯和斯多亞兩派哲學家交鋒。",
+          "好奇的雅典人帶他來到最高議事處「亞略巴古」（戰神山）請教這「新道」。面對完全沒有舊約背景的知識分子，保羅展現了高超的跨文化溝通智慧：他沒有引用摩西律法，而是從城裡一座寫著「未識之神」的祭壇切入，甚至引用希臘詩人的名句「我們也是他所生的」。",
+          "保羅向他們宣告那位創造宇宙、不住人手所造殿宇、賜人生命氣息的真神，並呼召世人悔改，因神已叫耶穌從死裡復活為憑據。雖然有些人聽到復活便譏誚，仍有亞略巴古的官丟尼修、婦人達瑪哩並幾個人歸信。"
+        ],
+        highlight: "護教典範：保羅在雅典示範了如何在當代文化與思想語境中，既尊重對方的提問，又毫無妥協地宣講復活的基督。",
+        scripture: {
+          ref: "使徒行傳 17:16–34",
+          quote: "「我遊行的時候，觀看你們所敬拜的，遇見一座壇，上面寫著『未識之神』。你們所不認識而敬拜的，我現在告訴你們……我們生活、動作、存留，都在乎他。」",
+          note: "神離我們各人不遠，祂渴望人尋求並認識祂。"
+        },
+        epistles: [
+          {
+            book: "帖撒羅尼迦前書（提及雅典孤單等候）",
+            role: "related",
+            roleLabel: "書信回憶此處抉擇",
+            year: "約 AD 50–51",
+            theme: "保羅在信中流露真情：為了堅固帖撒羅尼迦教會，他甘願獨自留在孤單的雅典，把趕來的提摩太立刻派回去牧養他們。",
+            verse: "「我們既不能再忍，就願意獨自等在雅典，打發我們的兄弟在基督福音上作神執事的提摩太前去，堅固你們。」",
+            verseRef: "帖撒羅尼迦前書 3:1–2"
+          }
+        ]
+      },
+      {
+        id: "j2-7",
+        cityKey: "corinth",
+        journey: "j2",
+        order: 7,
+        globalOrder: 14,
+        name: "哥林多",
+        enName: "Corinth",
+        modern: "今希臘伯羅奔尼撒半島古哥林多 (Ancient Corinth)",
+        year: "AD 50–52",
+        yearFull: "約主後 50–52 年（停留 18 個月）",
+        lat: 37.9061,
+        lng: 22.8803,
+        companions: ["亞居拉", "百基拉", "西拉", "提摩太"],
+        tags: ["停留一年半", "夜間異象安慰", "現存最早書信寫作地"],
+        shortSummary: "結識織帳棚夫妻亞居拉與百基拉，蒙主異象堅固停留一年半，並在此寫下帖撒羅尼迦前後書！",
+        story: [
+          "離開雅典向西約 80 公里，保羅來到連接兩海、商業鼎盛卻道德敗壞的國際港城哥林多。他後來回憶剛來時「又軟弱，又懼怕，又甚戰兢」。然而神為他預備了一生最忠誠的同工夫妻——因羅馬革老丟皇帝驅逐猶太人而遷來、同樣以織帳棚為業的亞居拉與百基拉。",
+          "西拉和提摩太從馬其頓帶來好消息與腓立比教會的奉獻後，保羅便專心為道迫切。雖遭會堂反對，管會堂的基利司布卻全家信主！主更在夜間異象中對保羅說：「不要怕，只管講，不要閉口，有我與你同在……因為在這城裡我有許多的百姓。」",
+          "保羅因此安心住了一年零六個月。即便反對者把他拉到亞該亞方伯迦流的公堂（考古學已證實迦流於 AD 51–52 年任職，是聖經年代學關鍵錨點！），迦流卻將訴訟逐出公堂，使福音獲得了羅馬法律層面的緩衝空間。"
+        ],
+        highlight: "歷史里程碑：保羅在此寫下了新約聖經現存最早成書的兩卷書信——《帖撒羅尼迦前書》與《帖撒羅尼迦後書》！",
+        scripture: {
+          ref: "使徒行傳 18:1–18",
+          quote: "「夜間，主在異象中對保羅說：『不要怕，只管講，不要閉口，有我與你同在，必沒有人下手害你，因為在這城裡我有許多的百姓。』」",
+          note: "在世人眼中罪惡滿盈的大都市裡，主卻看見「許多的百姓」正等待救恩。"
+        },
+        epistles: [
+          {
+            book: "帖撒羅尼迦前書",
+            role: "written",
+            roleLabel: "✍️ 在此撰寫",
+            year: "約 AD 50–51",
+            theme: "聽聞提摩太從帖撒羅尼迦帶回信心好消息後，保羅與西拉、提摩太聯名在哥林多寫成，洋溢牧者如母親乳養兒女般的深情。",
+            verse: "「只在你們中間存心溫柔，如同母親乳養自己的孩子。」",
+            verseRef: "帖撒羅尼迦前書 2:7"
+          },
+          {
+            book: "帖撒羅尼迦後書",
+            role: "written",
+            roleLabel: "✍️ 在此撰寫",
+            year: "約 AD 51",
+            theme: "數月後再次自哥林多致信，解答末世徵兆與主再來的疑惑，並勉勵信徒殷勤作工。",
+            verse: "「願主引導你們的心，叫你們愛神，並學基督的忍耐。」",
+            verseRef: "帖撒羅尼迦後書 3:5"
+          },
+          {
+            book: "哥林多前書・後書",
+            role: "addressed",
+            roleLabel: "✉️ 日後寫給此地教會",
+            year: "約 AD 55–56",
+            theme: "這間在二宣建立的教會才華洋溢卻紛爭不斷，促使保羅於三宣期間寫下兩封篇幅浩瀚、深刻處理教會合一、愛、恩賜與復活真理的書信。",
+            verse: "「因為我曾定了主意，在你們中間不知道別的，只知道耶穌基督並他釘十字架。」",
+            verseRef: "哥林多前書 2:2"
+          }
+        ]
+      },
+      {
+        id: "j2-8",
+        cityKey: "ephesus",
+        journey: "j2",
+        order: 8,
+        globalOrder: 15,
+        name: "以弗所（短停）→ 返抵安提阿",
+        enName: "Ephesus → Caesarea → Antioch",
+        modern: "今土耳其伊茲密爾省塞爾丘克 (Selçuk / Ephesus)",
+        year: "AD 52",
+        yearFull: "約主後 52 年",
+        lat: 37.9411,
+        lng: 27.3419,
+        companions: ["亞居拉", "百基拉（留駐當地）"],
+        tags: ["預備亞細亞據點", "二宣圓滿返航"],
+        shortSummary: "航返途中短暫停靠以弗所會堂辯論，留下亞居拉夫婦耕耘，隨後返抵耶路撒冷與安提阿。",
+        story: [
+          "在哥林多服事一年半後，保羅帶著亞居拉與百基拉在堅革哩港剪髮還願，搭船東渡愛琴海抵達亞細亞省的繁華首府——以弗所。",
+          "保羅先進會堂與猶太人辯論，當地人反應熱烈，請他多住些日子。但保羅急於回敘利亞與耶路撒冷，便把亞居拉和百基拉留在以弗所繼續鋪路（他們隨後在那裡幫助了滿有學問的亞波羅更詳細明白神的道），並留下充滿盼望的應許：「神若許我，我還要回到你們這裡。」",
+          "保羅隨即揚帆南下該撒利亞登陸，上耶路撒冷問候教會，再北上返回宣教母會敘利亞安提阿，圓滿完成歷時三年、橫跨歐亞的第二次宣教旅程。"
+        ],
+        highlight: "戰略佈局：二宣初聖靈曾禁止保羅進入亞細亞，如今時機成熟，他在以弗所撒下種子，為第三次宣教旅程的三年大復興鋪好了路。",
+        scripture: {
+          ref: "使徒行傳 18:18–22",
+          quote: "「就辭別他們，說：『神若許我，我還要回到你們這裡。』於是開船離了以弗所，在該撒利亞下了船，就上耶路撒冷去問教會安，隨後下安提阿去。」",
+          note: "「神若許我」流露出保羅完全順服神時間表的謙卑。"
+        },
+        epistles: [
+          {
+            book: "以弗所書",
+            role: "addressed",
+            roleLabel: "✉️ 日後寫給此地教會",
+            year: "約 AD 60–62",
+            theme: "這間從短暫探訪開始、三宣茁壯的教會，日後領受了論述教會為基督身體的榮耀書信。",
+            verse: "「你們得救是本乎恩，也因著信；這並不是出於自己，乃是神所賜的。」",
+            verseRef: "以弗所書 2:8"
+          }
+        ]
+      },
+
+      /* ==================== JOURNEY 3 (AD 53-57) ==================== */
+      {
+        id: "j3-1",
+        cityKey: "galatia-phrygia",
+        journey: "j3",
+        order: 1,
+        globalOrder: 16,
+        name: "加拉太與弗呂家高原",
+        enName: "Galatia & Phrygia",
+        modern: "今土耳其中西部安納托利亞高原",
+        year: "AD 53",
+        yearFull: "約主後 53 年",
+        lat: 38.7569,
+        lng: 30.5387,
+        companions: ["提摩太與宣教團隊"],
+        tags: ["三宣起程", "堅固門徒", "推動濟貧募捐"],
+        shortSummary: "自安提阿再出發，挨次走遍加拉太與弗呂家各教會堅固眾門徒，邁向以弗所。",
+        story: [
+          "在安提阿住了些日子後，保羅於約主後 53 年踏上第三次宣教旅程。這一次他沒有開闢遙遠的新地圖，而是懷抱深厚的牧者之愛，再次翻越山脈，挨次探訪加拉太和弗呂家地方的眾教會。",
+          "使徒行傳用短短一句「挨次經過加拉太和弗呂家地方，堅固眾門徒」概括了這段長達數百公里的徒步旅程。除了真理牧養，保羅也在加拉太各教會發起一項意義深遠的行動——請外邦信徒每逢七日的第一日按力量抽出來留著，籌集捐款送往耶路撒冷，濟助遭遇饑荒的猶太聖徒。",
+          "這項跨族群的愛心奉獻，成為保羅第三次宣教旅程中極為看重的合一見證。"
+        ],
+        highlight: "教會合一的橋樑：保羅透過「外邦教會奉獻支持耶路撒冷教會」的實際行動，讓福音超越種族隔閡。",
+        scripture: {
+          ref: "使徒行傳 18:23；哥林多前書 16:1",
+          quote: "「住了些日子，又離開那裡，挨次經過加拉太和弗呂家地方，堅固眾門徒。」",
+          note: "宣教的果效不僅在於撒種，更在於一次又一次回來澆灌與堅固。"
+        },
+        epistles: [
+          {
+            book: "加拉太書",
+            role: "addressed",
+            roleLabel: "✉️ 寫給此區域教會",
+            year: "約 AD 48–49（或三宣期間）",
+            theme: "保羅對加拉太信徒的深切掛念與真理堅固，貫穿了他三次探訪的足跡。",
+            verse: "「你們各人的重擔要互相擔當，如此，就完全了基督的律法。」",
+            verseRef: "加拉太書 6:2"
+          }
+        ]
+      },
+      {
+        id: "j3-2",
+        cityKey: "ephesus",
+        journey: "j3",
+        order: 2,
+        globalOrder: 17,
+        name: "以弗所（三年宣教中心）",
+        enName: "Ephesus",
+        modern: "今土耳其伊茲密爾省以弗所古城遺跡 (Ephesus)",
+        year: "AD 53–55",
+        yearFull: "約主後 53–55 年（駐留近三年）",
+        lat: 37.9411,
+        lng: 27.3419,
+        companions: ["亞居拉", "百基拉", "提摩太", "以拉都", "以巴弗（同工輻射）"],
+        tags: ["停留最久城市", "推喇奴學房", "銀匠暴動", "寫作哥林多前書"],
+        shortSummary: "駐留近三年！在推喇奴學房天天辯論使全亞細亞聽見真道，行異能、焚邪書，並寫下《哥林多前書》。",
+        story: [
+          "履行「神若許我，我還要回到你們這裡」的諾言，保羅來到人口逾二十萬、以世界七大奇觀之一「亞底米女神廟」聞名的以弗所。他先在會堂講道三個月，遭抵擋後便借用「推喇奴的學房」，趁正午炎熱的午休時段天天辯論講道長達兩年，結果「一切住在亞細亞的，無論是猶太人，是希臘人，都聽見主的道」（啟示錄七教會與歌羅西教會皆在此期輻射建立！）。",
+          "神藉保羅行了非常的奇事，連拿他身上的手巾或圍裙放在病人身上，病就退了、惡鬼也出去了。許多行邪術的人悔改歸主，把價值五萬塊錢的邪書搬出來當眾焚燒，主的道大大興旺。",
+          "然而福音的突破直接衝擊了靠打造亞底米銀龕維生的偶像產業。銀匠底米丟鼓動工匠掀起全城暴動，數萬人湧入能容納兩萬五千人的大劇場高喊「大哉，以弗所人的亞底米啊！」整整兩小時，幸得書記出面依法平息。就在以弗所這段繁忙且「在以弗所同野獸戰鬥」般的日子裡，保羅掛心對岸陷入紛爭的哥林多教會，揮筆寫下了不朽的《哥林多前書》。"
+        ],
+        highlight: "門訓倍增模式：保羅在推喇奴學房天天教導門徒，再由以巴弗等當地領袖把福音傳到歌羅西、老底嘉與整個呂古河谷，展現了「訓練中心輻射全區」的宣教策略。",
+        scripture: {
+          ref: "使徒行傳 19:1–41",
+          quote: "「這樣有兩年之久，叫一切住在亞細亞的，無論是猶太人，是希臘人，都聽見主的道……主的道大大興旺，而且得勝，就是這樣。」",
+          note: "當福音真正觸及人心，必然帶來文化、經濟與生活價值觀的徹底更新。"
+        },
+        epistles: [
+          {
+            book: "哥林多前書",
+            role: "written",
+            roleLabel: "✍️ 在此撰寫",
+            year: "約 AD 55",
+            theme: "針對哥林多教會的結黨紛爭、婚姻與道德問題、吃祭偶像之物、聖餐秩序與復活真理逐一牧養回應，並寫出千古傳頌的第 13 章「愛的真諦」。",
+            verse: "「愛是恆久忍耐，又有恩慈……如今常存的有信，有望，有愛這三樣，其中最大的是愛。」",
+            verseRef: "哥林多前書 13:4, 13"
+          },
+          {
+            book: "以弗所書",
+            role: "addressed",
+            roleLabel: "✉️ 日後寫給此地",
+            year: "約 AD 60–62（寫於羅馬）",
+            theme: "以宏偉視野闡述神在基督裡揀選救贖的奧秘，教導信徒穿戴全副軍裝，在基督裡合一同行。",
+            verse: "「要穿戴神所賜的全副軍裝，就能抵擋魔鬼的詭計。」",
+            verseRef: "以弗所書 6:11"
+          },
+          {
+            book: "提摩太前書・後書",
+            role: "addressed",
+            roleLabel: "✉️ 致牧養此地的提摩太",
+            year: "約 AD 63–67",
+            theme: "保羅日後將提摩太留在以弗所防備異端、治理教會，寫下兩封充滿慈父心腸的教牧書信。",
+            verse: "「不可叫人小看你年輕，總要在言語、行為、愛心、信心、清潔上，都作信徒的榜樣。」",
+            verseRef: "提摩太前書 4:12"
+          }
+        ]
+      },
+      {
+        id: "j3-3",
+        cityKey: "macedonia",
+        journey: "j3",
+        order: 3,
+        globalOrder: 18,
+        name: "馬其頓（腓立比・帖撒羅尼迦）",
+        enName: "Macedonia (Philippi & Thessalonica)",
+        modern: "今希臘北部馬其頓地區",
+        year: "AD 55–56",
+        yearFull: "約主後 55–56 年",
+        lat: 40.8500,
+        lng: 23.6500,
+        companions: ["提摩太", "提多", "路加"],
+        tags: ["外患內憂得安慰", "寫作哥林多後書", "馬其頓慷慨捐輸"],
+        shortSummary: "探望馬其頓眾教會，見提多帶回哥林多悔改好消息而大得安慰，在此寫下深情的《哥林多後書》。",
+        story: [
+          "以弗所暴動平息後，保羅辭別門徒北上特羅亞，原本滿心期盼在那裡遇見從哥林多回來的提多，卻遍尋不著，心裡焦急不安，便渡海進入馬其頓。",
+          "保羅坦言這段時期他「外有爭戰，內有懼怕」，甚至在亞細亞被壓太重、連活命的指望都絕了。就在最疲憊的時刻，那位「安慰喪氣之人的神」藉著提多的到來大大安慰了他——提多帶來好消息：哥林多教會已為先前使保羅憂愁的事懊悔回轉！",
+          "保羅在此停留堅固腓立比、帖撒羅尼迦與庇哩亞的信徒，見證極為窮困的馬其頓眾教會竟在患難中「樂捐的厚恩」超出力量地奉獻，並揮筆寫下了最真摯敞開、流露軟弱與恩典的《哥林多後書》。"
+        ],
+        highlight: "恩典的秘訣：在馬其頓寫下的《哥林多後書》呈現了保羅最真實的人性——他不掩飾自己的眼淚與軟弱，卻宣告「我的恩典夠你用的，因為我的能力是在人的軟弱上顯得完全」。",
+        scripture: {
+          ref: "使徒行傳 20:1–2；哥林多後書 7:5–7",
+          quote: "「走遍了那一帶地方，用許多話勸勉門徒，然後來到希臘……但那安慰喪氣之人的神，藉著提多來安慰了我們。」",
+          note: "真正的屬靈領袖不是永不軟弱的鐵人，而是在瓦器裡承載莫大寶貝的人。"
+        },
+        epistles: [
+          {
+            book: "哥林多後書",
+            role: "written",
+            roleLabel: "✍️ 在此撰寫",
+            year: "約 AD 55–56",
+            theme: "論述新約執事的榮耀、在苦難中經歷神的安慰、鼓勵完成耶路撒冷捐款，並以「軟弱中誇口」捍衛使徒職分。",
+            verse: "「我們有這寶貝放在瓦器裡，要顯明這莫大的能力是出於神，不是出於我們。」",
+            verseRef: "哥林多後書 4:7"
+          }
+        ]
+      },
+      {
+        id: "j3-4",
+        cityKey: "corinth",
+        journey: "j3",
+        order: 4,
+        globalOrder: 19,
+        name: "哥林多（亞該亞過冬）",
+        enName: "Corinth / Achaia",
+        modern: "今希臘古哥林多 (Ancient Corinth)",
+        year: "AD 56–57",
+        yearFull: "約主後 56–57 年冬季（停留三個月）",
+        lat: 37.9061,
+        lng: 22.8803,
+        companions: ["該猶（屋主）", "德丟（代筆）", "非比（送書信女執事）", "提摩太"],
+        tags: ["過冬三個月", "神學鉅著羅馬書寫作地"],
+        shortSummary: "於哥林多過冬三個月，寄居該猶家中，籌畫西往羅馬與西班牙，寫下神學巔峰鉅著《羅馬書》！",
+        story: [
+          "告別馬其頓後，保羅重返哥林多度過地中海不便航行的三個月冬季，住在慷慨接待全教會的該猶家中。歷經多年宣教風雨與牧養拉扯，這三個月成為他難得的沉澱期。",
+          "保羅感到自己「從耶路撒冷直轉到以利哩古，到處傳了基督的福音」，在東部地中海已再無可傳之處，心中燃起新的宣教異象：送完捐款去耶路撒冷後，要拜訪從未去過的羅馬教會，並以羅馬為跳板前往當時世界盡頭——西班牙！",
+          "為了向羅馬信徒清楚介紹自己的福音信仰，保羅請書記德丟代筆，並託堅革哩教會忠心的女執事非比親手帶往羅馬，寫就了基督教神學史上最輝煌宏偉的鉅著——《羅馬書》。"
+        ],
+        highlight: "影響歷史的書信：從奧古斯丁、馬丁路德到約翰衛斯理，無數改變教會史的屬靈覺醒，皆點燃自保羅在這個哥林多冬天所寫下的《羅馬書》。",
+        scripture: {
+          ref: "使徒行傳 20:2–3；羅馬書 15:23–28",
+          quote: "「在那裡住了三個月，將要坐船往敘利亞去，猶太人設計要害他，他就定意從馬其頓回去。」",
+          note: "即使在暗殺威脅環伺之際，保羅仍完成了最澄澈深刻的救恩論述。"
+        },
+        epistles: [
+          {
+            book: "羅馬書",
+            role: "written",
+            roleLabel: "✍️ 在此撰寫",
+            year: "約 AD 57",
+            theme: "系統闡明全人類的罪、藉基督十字架因信稱義、聖靈裡的成聖與得勝、神對以色列永不反悔的信實，以及獻上身體作活祭的基督徒生活。",
+            verse: "「我不以福音為恥；這福音本是神的大能，要救一切相信的……因為我深信無論是死，是生……都不能叫我們與神的愛隔絕。」",
+            verseRef: "羅馬書 1:16；8:38–39"
+          }
+        ]
+      },
+      {
+        id: "j3-5",
+        cityKey: "troas",
+        journey: "j3",
+        order: 5,
+        globalOrder: 20,
+        name: "特羅亞（重返與復活神蹟）",
+        enName: "Troas",
+        modern: "今土耳其亞歷山大特羅亞遺跡",
+        year: "AD 57",
+        yearFull: "約主後 57 年春季",
+        lat: 39.7544,
+        lng: 26.1583,
+        companions: ["路加", "所巴特", "亞里達古", "提摩太", "推基古", "特羅非摩"],
+        tags: ["主日掰餅聚會", "少年猶推古復活"],
+        shortSummary: "與七位代表各外邦教會的同工會合，主日講道至半夜，使墜樓的少年猶推古復活。",
+        story: [
+          "因察覺猶太人在哥林多港設伏行刺，保羅臨時改走陸路北返馬其頓，除酵節後從腓立比開船五天抵達特羅亞，與先行抵達的七位外邦教會捐款代表會合，在那裡住了七天。",
+          "七日的第一日（新約首次明確記載基督徒主日聚會！），眾人聚在點滿燈火的三層樓上掰餅。保羅因次日一早就要動身，捨不得離開大家，竟一直講道直到半夜。",
+          "有個名叫猶推古的少年人坐在窗台上，因屋內燈煙悶熱加上夜深困倦，沉沉睡著從三樓掉下去，扶起來已經死了。保羅急忙下樓伏在他身上抱著他說：「你們不要發慌，他的靈魂還在身上。」眾人把活過來的少年領走，心裡得著極大的安慰，保羅又上樓掰餅暢談直到天亮才啟程。"
+        ],
+        highlight: "早期教會剪影：這段記載生動描繪了初代教會在主日夜間聚集、彼此擘餅、渴慕聆聽聖道的溫暖畫面。",
+        scripture: {
+          ref: "使徒行傳 20:6–12",
+          quote: "「七日的第一日，我們聚會掰餅的時候，保羅因為要次日起行，就與他們講論，直講到半夜……有人把那童子活活的領來，得的安慰不小。」",
+          note: "在離別前夕，主再次以賜生命的大能安慰並堅固了特羅亞教會。"
+        },
+        epistles: []
+      },
+      {
+        id: "j3-6",
+        cityKey: "miletus",
+        journey: "j3",
+        order: 6,
+        globalOrder: 21,
+        name: "米利都",
+        enName: "Miletus",
+        modern: "今土耳其艾登省巴拉特附近米利都遺跡 (Miletus)",
+        year: "AD 57",
+        yearFull: "約主後 57 年春末",
+        lat: 37.5303,
+        lng: 27.2783,
+        companions: ["路加與捐款代表團", "以弗所教會眾長老"],
+        tags: ["感人臨別贈言", "施比受更為有福", "託付牧養羊群"],
+        shortSummary: "派人請以弗所長老前來相聚，發表動人的牧者臨別演說，並留下「施比受更為有福」的名言。",
+        story: [
+          "保羅急著趕在五旬節前抵達耶路撒冷，決定船過以弗所不停留，免得耽擱行程，只在南方約 50 公里的米利都港口停泊，打發人請以弗所教會的眾長老前來見最後一面。",
+          "面對一同哭過笑過三年的屬靈弟兄，保羅說出使徒行傳中唯一一篇對基督徒領袖發表的演講。他坦承聖靈在各城指證「有捆鎖與患難等待我」，卻慷慨宣告：「我卻不以性命為念，也不看為寶貴，只要行完我的路程，成就我從主耶穌所領受的職事。」",
+          "他含淚叮嚀長老們要為自己與全群謹慎，防備日後進入羊群的兇暴豺狼；又引用四福音未曾記載、卻流傳於初代教會的耶穌名言：「施比受更為有福。」說完跪下同眾人禱告，長老們抱著保羅的頸項痛哭親嘴，送他上船。"
+        ],
+        highlight: "牧者遺囑：米利都談話展現了保羅事奉的核心——「凡事謙卑，眼中流淚，親手作工，不避諱傳講神全備的旨意」。",
+        scripture: {
+          ref: "使徒行傳 20:17–38",
+          quote: "「我卻不以性命為念，也不看為寶貴，只要行完我的路程，成就我從主耶穌所領受的職事，證明神恩惠的福音……當記念主耶穌的話，說：『施比受更為有福。』」",
+          note: "最令長老們傷痛的，是保羅說「叫他們以後不能再見他的面」。"
+        },
+        epistles: [
+          {
+            book: "提摩太前書（牧養延續）",
+            role: "related",
+            roleLabel: "延續對以弗所教會的警戒",
+            year: "約 AD 63–65",
+            theme: "保羅在米利都預警的假師傅（「兇暴的豺狼」）後來果然在以弗所出現，促使他在《提摩太前書》中囑咐提摩太堅守純正道理。",
+            verse: "「你所託付給我的，我深信他能保全我所交付他的，直到那日。」",
+            verseRef: "提摩太後書 1:12"
+          }
+        ]
+      },
+      {
+        id: "j3-7",
+        cityKey: "jerusalem",
+        journey: "j3",
+        order: 7,
+        globalOrder: 22,
+        name: "耶路撒冷（經該撒利亞）",
+        enName: "Jerusalem (via Caesarea)",
+        modern: "今耶路撒冷 (Jerusalem)",
+        year: "AD 57",
+        yearFull: "約主後 57 年五旬節",
+        lat: 31.7767,
+        lng: 35.2345,
+        companions: ["路加", "特羅非摩", "雅各與耶路撒冷長老"],
+        tags: ["呈獻外邦捐款", "亞迦布預言", "聖殿被捕"],
+        shortSummary: "不顧被捕預言堅定上耶路撒冷呈獻捐款，卻在聖殿遭誣告引發騷動，被羅馬軍兵逮捕。",
+        story: [
+          "船隊經帕大喇、推羅、多利買抵達該撒利亞，住在傳福音的腓利家裡。先知亞迦布從猶太下來，解下保羅的腰帶捆住自己的手腳，預言保羅在耶路撒冷必如此被捆綁交給外邦人。連路加和眾弟兄都苦苦哭求他別去，保羅卻堅定回答：「你們為什麼這樣痛哭，使我心碎呢？我為主耶穌的名，不但被人捆綁，就是死在耶路撒冷也是願意的。」",
+          "抵達耶路撒冷後，雅各與長老歡喜接納外邦教會的愛心捐款，讚美神在外邦人中所行的大事。為消除部分猶太信徒對保羅廢棄律法的誤解，保羅依勸告陪同四個許願的人進聖殿行潔淨禮。",
+          "不料來自亞細亞的猶太人認出他，竟誣告他把外邦人特羅非摩帶進聖殿玷污聖地！全城頓時大亂，群眾拖出保羅要將他打死。千鈞一髮之際，羅馬千夫長帶兵衝下營樓將他鎖起來，保羅卻仍站在台階上向沸騰的群眾見證大馬色路上的蒙召。從此，保羅的三次自由宣教旅程落幕，開啟了鎖鍊中為主作見證的新篇章。"
+        ],
+        highlight: "主夜間的應許：保羅被囚於安東尼亞營樓那夜，主親自站在他旁邊說：「放心吧！你怎樣在耶路撒冷為我作見證，也必怎樣在羅馬為我作見證。」",
+        scripture: {
+          ref: "使徒行傳 21:13；23:11",
+          quote: "「我為主耶穌的名，不但被人捆綁，就是死在耶路撒冷也是願意的……當夜，主站在保羅旁邊，說：『放心吧！你怎樣在耶路撒冷為我作見證，也必怎樣在羅馬為我作見證。』」",
+          note: "神的帶領常常出人意表：保羅原想自由造訪羅馬，神卻用羅馬帝國的公費護送他成為「帶鎖鍊的大使」。"
+        },
+        epistles: [
+          {
+            book: "羅馬書（出發前代禱）",
+            role: "related",
+            roleLabel: "預告此行代禱事項",
+            year: "約 AD 57",
+            theme: "保羅寫《羅馬書》時便預感上耶路撒冷充滿危險，懇切請羅馬教會為他脫離不順從之人、並使捐款蒙悅納代禱。",
+            verse: "「叫我脫離在猶太不順從的人，也叫我為耶路撒冷所辦的捐項可蒙聖徒悅納。」",
+            verseRef: "羅馬書 15:31"
+          }
+        ]
+      },
+
+      /* ==================== JOURNEY 4: TO ROME (AD 59-62) ==================== */
+      {
+        id: "j4-1",
+        cityKey: "caesarea",
+        journey: "j4",
+        order: 1,
+        globalOrder: 23,
+        name: "該撒利亞（兩年囚禁與上訴）",
+        enName: "Caesarea Maritima",
+        modern: "今以色列地中海沿岸該撒利亞國家公園 (Caesarea)",
+        year: "AD 57–59",
+        yearFull: "約主後 57–59 年",
+        lat: 32.5000,
+        lng: 34.8900,
+        companions: ["路加", "亞里達古", "當地親友探訪"],
+        tags: ["在君王巡撫前見證", "上告於該撒", "赴羅馬起航"],
+        shortSummary: "為避暗殺押送至此被囚兩年，在腓力斯、非斯都與亞基帕王前為主作見證，終上告該撒啟航赴羅馬。",
+        story: [
+          "四十多名激進分子起誓不殺保羅不吃不喝，保羅的外甥得知風聲通報千夫長，羅馬軍隊便於夜間出動四百七十名官兵，連夜將保羅護送至羅馬駐猶太總督府所在地——該撒利亞。",
+          "在希律的衙門裡，保羅整整被囚了兩年。這段看似漫長停滯的等待，卻成了向羅馬最高權貴傳福音的講台：巡撫腓力斯聽他講論公義、節制和將來的審判竟甚覺恐懼；新任巡撫非斯都與熟諳猶太律法的亞基帕王、百尼基大排威儀審問他時，保羅伸手分訴大馬色異象，甚至讓亞基帕王驚呼：「你這樣少微一勸，便叫我作基督徒啊！」",
+          "為免被押回耶路撒冷途中遇害，保羅依法行使羅馬公民權宣告「我要上告於該撒」。約主後 59 年秋，百夫長猶流押著保羅，偕同忠心伴隨的路加與亞里達古，登船向羅馬啟航。"
+        ],
+        highlight: "應驗主言：保羅初信主時主曾說他要在「外邦人和君王並以色列人面前宣揚我的名」，在該撒利亞的公堂上這應許完全實現。",
+        scripture: {
+          ref: "使徒行傳 26:19, 28–29",
+          quote: "「亞基帕王啊，我故此沒有違背那從天上來的異象……無論是少勸是多勸，我向神所求的，不但你一個人，就是今天一切聽我的，都要像我一樣，只是不要像我有這些鎖鍊。」",
+          note: "在審判台上，戴著鎖鍊的保羅反而成了最具威嚴與自由的福音見證人。"
+        },
+        epistles: []
+      },
+      {
+        id: "j4-2",
+        cityKey: "fair-havens",
+        journey: "j4",
+        order: 2,
+        globalOrder: 24,
+        name: "革哩底佳澳（遇狂風）",
+        enName: "Fair Havens, Crete",
+        modern: "今希臘克里特島南岸卡利利梅內斯 (Kali Limenes)",
+        year: "AD 59",
+        yearFull: "約主後 59 年秋季",
+        lat: 34.9283,
+        lng: 24.8053,
+        companions: ["路加", "亞里達古", "百夫長猶流與船員共 276 人"],
+        tags: ["航海警告", "友拉革羅狂風", "天使夜間應許"],
+        shortSummary: "過了禁食節期仍冒險出航，遭遇「友拉革羅」東北狂風飄流十四日，保羅在絕望中帶來神的平安。",
+        story: [
+          "船隊經西頓、居比路背風岸，在每拉換乘一艘載滿小麥開往義大利的亞力山大巨輪。逆風使航程大幅延誤，來到革哩底島南岸的「佳澳」時，已過猶太禁食節期（贖罪日，約十月初），地中海進入極度危險的冬季封航期。",
+          "經驗豐富的保羅勸告留在佳澳過冬，但百夫長信了舵手與船主的話，想趁南風微起開往不遠的非尼基港過冬。不料剛離岸，一股名為「友拉革羅」的猛烈東北颶風突然從島上撲來，巨船完全失控，被狂風捲入茫茫大海。",
+          "船員拋棄貨物與器具，一連多日不見太陽星辰，全船 276 人得救的指望都絕了。唯獨保羅在眾人面前站出來，宣告昨夜神的使者向他顯現：「保羅，不要害怕，你必定站在該撒面前，並且與你同船的人，神都賜給你了。」這位戴鎖鍊的囚犯，頓時成了全船的定心丸。"
+        ],
+        highlight: "風暴中的領袖：當專業舵手與羅馬百夫長束手無策時，認識創造海浪之神的保羅以冷靜與信心穩住了 276 條性命。",
+        scripture: {
+          ref: "使徒行傳 27:22–25",
+          quote: "「現在我還勸你們放心，你們的性命一個也不失喪，惟獨失喪這船……所以我信神他怎樣對我說，事情也要怎樣成就。」",
+          note: "在滔天巨浪中，「我信神」成為最堅固的船錨。"
+        },
+        epistles: [
+          {
+            book: "提多書",
+            role: "addressed",
+            roleLabel: "✉️ 日後寫給革哩底的提多",
+            year: "約 AD 63–65",
+            theme: "保羅日後首次獲釋重訪革哩底，留下同工提多在此設立各城長老、整頓教會秩序，並寫下強調「純正教訓與美善行為」的《提多書》。",
+            verse: "「神救眾人的恩典已經顯明出來，教訓我們除去不敬虔的心和世俗的情慾，在今世自守、公義、敬虔度日。」",
+            verseRef: "提多書 2:11–12"
+          }
+        ]
+      },
+      {
+        id: "j4-3",
+        cityKey: "malta",
+        journey: "j4",
+        order: 3,
+        globalOrder: 25,
+        name: "馬耳他島（米利大）",
+        enName: "Malta (Melita)",
+        modern: "今馬爾他聖保羅灣 (St. Paul's Bay, Malta)",
+        year: "AD 59–60",
+        yearFull: "約主後 59–60 年冬季（停留三個月）",
+        lat: 35.9483,
+        lng: 14.3975,
+        companions: ["路加", "亞里達古", "島長部百流與土著"],
+        tags: ["船難276人全數生還", "毒蛇咬手無恙", "醫治全島病人"],
+        shortSummary: "船觸礁撞碎，276 人全數平安上岸！保羅遭毒蛇咬手無恙，醫治島長父親與全島病人並過冬。",
+        story: [
+          "在亞得里亞海飄流到第十四夜，水手探測水深漸淺。黎明前保羅勸餓了十四天的眾人吃飯，當眾祝謝擘餅，安穩了軍民的心。天亮時船擱淺在兩水夾流處，船尾被巨浪沖碎；兵丁本想殺死囚犯防逃，百夫長因敬重保羅而攔阻，下令會水的先跳、其餘抓著木板，結果 276 人果然一個不失地平安上了馬耳他島！",
+          "島上居民以非常的情分接待這些全身濕透的落難者，生起大火幫大家烤暖。保羅主動撿柴添火時，一條毒蛇受熱竄出咬住他的手懸在上面。土人以為這囚犯雖逃過海難仍逃不過天譴，不料保羅竟把毒蛇甩進火裡一點沒受傷，眾人看他久不腫倒，反倒驚奇不已。",
+          "島長部百流熱情款待他們三天，保羅進屋按手禱告，醫好了部百流發熱患痢疾的父親；全島病人聞訊而來都得了醫治。他們在此平安度過三個月冬天，起行時島民滿懷感激，把一切航行所需送上了船。"
+        ],
+        highlight: "無處不宣教：即使遭遇船難淪為落難囚犯，保羅依然彎腰撿柴服事人、伸手醫治病人，把苦難現場轉化為祝福全島的福音契機。",
+        scripture: {
+          ref: "使徒行傳 27:44–28:10",
+          quote: "「這樣，眾人都得了救，上了岸……保羅竟把那毒蛇甩在火裡，並沒有受傷……島上其餘的病人也來，得了醫治。」",
+          note: "在馬耳他島，我們看見神細緻的保守與保羅僕人般的愛心。"
+        },
+        epistles: []
+      },
+      {
+        id: "j4-4",
+        cityKey: "puteoli",
+        journey: "j4",
+        order: 4,
+        globalOrder: 26,
+        name: "部丟利與亞比烏市",
+        enName: "Puteoli & Appii Forum",
+        modern: "今義大利拿坡里附近波佐利 (Pozzuoli) 與亞壁古道",
+        year: "AD 60",
+        yearFull: "約主後 60 年春季",
+        lat: 40.8226,
+        lng: 14.1225,
+        companions: ["路加", "亞里達古", "遠道來迎的羅馬弟兄"],
+        tags: ["踏上義大利", "弟兄遠迎得安慰"],
+        shortSummary: "順利登陸義大利港口部丟利，羅馬教會弟兄遠赴亞比烏市相迎，令疲憊的保羅感謝神、放心壯膽。",
+        story: [
+          "冬盡春來，百夫長安排大家登上另一艘名為「丟斯雙子」的亞力山大糧船，順風經西西里島的敘拉古與義大利南端利基翁，僅兩天便平安抵達羅馬帝國最重要的商港——部丟利。",
+          "令人驚喜的是，這個尚未有使徒正式開拓的義大利港口，竟然已經有基督徒弟兄！百夫長體恤地准許保羅與當地弟兄同住了七天。",
+          "消息迅速傳到兩百多公里外的羅馬教會。當戴著鎖鍊、歷經數年監禁與海難的保羅沿著古老的亞壁古道北行時，羅馬的弟兄們竟徒步遠赴約 70 公里外的「亞比烏市」和「三館」列隊迎接他！使徒行傳溫柔地記下保羅那一刻的心情：「保羅見了他們，就感謝神，放心壯膽。」"
+        ],
+        highlight: "肢體相愛的溫暖：三年前在《羅馬書》中禱告渴望「彼此得安慰」的心願，就在亞壁古道的熱情擁抱中真實應驗了。",
+        scripture: {
+          ref: "使徒行傳 28:13–15",
+          quote: "「那裡的弟兄們一聽見我們的信息就出來，到亞比烏市和三館地方迎接我們。保羅見了他們，就感謝神，放心壯膽。」",
+          note: "再剛強的使徒，也深深需要弟兄姊妹同行的溫暖與鼓勵。"
+        },
+        epistles: [
+          {
+            book: "羅馬書（心願成真）",
+            role: "related",
+            roleLabel: "三年前的禱告應驗",
+            year: "約 AD 57",
+            theme: "保羅早就渴望見到未曾謀面的羅馬弟兄，與他們在共同的信心中彼此得安慰。",
+            verse: "「因為我切切的想見你們……這樣，我在你們中間，因你與我彼此的信心，就可以同得安慰。」",
+            verseRef: "羅馬書 1:11–12"
+          }
+        ]
+      },
+      {
+        id: "j4-5",
+        cityKey: "rome",
+        journey: "j4",
+        order: 5,
+        globalOrder: 27,
+        name: "羅馬（監獄書信與福音直抵地極）",
+        enName: "Rome",
+        modern: "今義大利首都羅馬 (Rome)",
+        year: "AD 60–62",
+        yearFull: "約主後 60–62 年（首次軟禁兩年；約 AD 66–67 二次入獄殉道）",
+        lat: 41.8902,
+        lng: 12.4922,
+        companions: ["路加", "提摩太", "推基古", "以巴弗提", "馬可", "阿尼西母"],
+        tags: ["放膽傳講兩年", "四卷監獄書信寫作地", "使徒行傳終章"],
+        shortSummary: "在羅馬租屋軟禁兩年卻無人禁止地放膽傳道，寫下四卷「監獄書信」，福音直抵帝國心臟！",
+        story: [
+          "歷經千山萬水與驚濤駭浪，保羅終於踏入世界帝國的首都羅馬！雖然有一名羅馬御營兵丁與他輪班鎖在一起，但官長准許他自費租屋居住、自由接待訪客。僅三天後，保羅便邀請羅馬猶太領袖前來，從早到晚本著摩西律法和先知書見證神國與耶穌。",
+          "在這裡足足兩年，凡來見他的人他全都接待，「放膽傳講神國的道，將主耶穌基督的事教導人，並沒有人禁止」——連御營全軍和該撒家裡的人都聽見了福音！使徒行傳便在這句充滿凱旋氣息的「並沒有人禁止」中留白收尾，象徵福音的旅程由歷代信徒接棒續寫。",
+          "這兩年的軟禁歲月，成就了保羅寫作生涯的另一座高峰：他手戴鎖鍊，卻寫下了四卷照亮千秋的「監獄書信」——《以弗所書》、《腓立比書》、《歌羅西書》與《腓利門書》。教會傳統與書信線索顯示，保羅於 AD 62 年後可能一度獲釋再訪東方（或西班牙）並寫下《提摩太前書》、《提多書》；後在尼祿逼迫期間再次於羅馬下監，寫下感人遺言《提摩太後書》，最終為主斬首殉道，跑完了當跑的路。"
+        ],
+        highlight: "鎖鍊中的凱歌：保羅被鎖在羅馬租屋裡，看似失去行動自由，卻藉著這四卷監獄書信走進了兩千年來千百萬人的心中——正如他所言：「神的道卻不被捆綁！」",
+        scripture: {
+          ref: "使徒行傳 28:30–31",
+          quote: "「保羅在自己所租的房子裡住了足足兩年。凡來見他的人，他全都接待，放膽傳講神國的道，將主耶穌基督的事教導人，並沒有人禁止。」",
+          note: "「並沒有人禁止」(akōlytōs) 是使徒行傳希臘文最後一個字，宣告神國的福音無可阻擋。"
+        },
+        epistles: [
+          {
+            book: "以弗所書",
+            role: "written",
+            roleLabel: "✍️ 監獄書信（寫於此地）",
+            year: "約 AD 60–62",
+            theme: "以恢弘視角讚美三一神的救贖計畫，闡明外邦人與猶太人在基督十字架裡成為一個新人、同為基督的身體。",
+            verse: "「他藉著十字架滅了冤仇，便藉這十字架使兩下歸為一體，與神和好了。」",
+            verseRef: "以弗所書 2:16"
+          },
+          {
+            book: "腓立比書",
+            role: "written",
+            roleLabel: "✍️ 監獄書信（寫於此地）",
+            year: "約 AD 60–62",
+            theme: "全書最著名的「基督虛己頌」（2:5–11），鼓勵信徒以基督耶穌的心為心，在任何處境中學習知足與喜樂。",
+            verse: "「我靠著那加給我力量的，凡事都能做。」",
+            verseRef: "腓立比書 4:13"
+          },
+          {
+            book: "歌羅西書",
+            role: "written",
+            roleLabel: "✍️ 監獄書信（寫於此地）",
+            year: "約 AD 60–62",
+            theme: "為抵擋歌羅西教會的異端哲學，高舉基督為萬有之首與神本體一切豐盛的居所。",
+            verse: "「因為神本性一切的豐盛都有形有體的居住在基督裡面。」",
+            verseRef: "歌羅西書 2:9"
+          },
+          {
+            book: "腓利門書",
+            role: "written",
+            roleLabel: "✍️ 監獄書信（寫於此地）",
+            year: "約 AD 60–62",
+            theme: "最短卻最動人的私信：為逃跑後在羅馬信主的奴隸阿尼西母求情，請主人腓利門不再以奴僕、而是以「親愛的兄弟」接納他。",
+            verse: "「不再是奴僕，乃是高過奴僕，是親愛的兄弟。」",
+            verseRef: "腓利門書 1:16"
+          },
+          {
+            book: "提摩太後書",
+            role: "written",
+            roleLabel: "✍️ 二次入獄絕筆（約 AD 66–67）",
+            year: "約 AD 66–67",
+            theme: "保羅殉道前最後遺言，囑咐提摩太忠心交託真道、務要傳道，並宣告自己已打完美好的仗。",
+            verse: "「那美好的仗我已經打過了，當跑的路我已經跑盡了，所信的道我已經守住了。」",
+            verseRef: "提摩太後書 4:7"
+          },
+          {
+            book: "羅馬書",
+            role: "addressed",
+            roleLabel: "✉️ 寫給此地教會",
+            year: "約 AD 57（寫於哥林多）",
+            theme: "保羅在抵達羅馬三年前便寄達此地，為教會奠定最堅固的福音神學根基。",
+            verse: "「所以弟兄們，我以神的慈悲勸你們，將身體獻上，當作活祭，是聖潔的，是神所喜悅的。」",
+            verseRef: "羅馬書 12:1"
+          }
+        ]
+      }
+    ];
+
+    /* Detailed Route Paths (including intermediate sea/land waypoints for graceful cartography) */
+    const ROUTE_PATHS = {
+      j1: {
+        outbound: [
+          [36.2021, 36.1606], // Antioch
+          [36.1200, 35.9200], // Seleucia port
+          [35.1847, 33.9036], // Salamis
+          [34.7720, 32.4297], // Paphos
+          [35.8000, 31.3000], // Sea curve
+          [36.9608, 30.8533], // Perga
+          [38.3056, 31.1892], // Pisidian Antioch
+          [37.8715, 32.4846], // Iconium
+          [37.5758, 32.4536], // Lystra
+          [37.3569, 33.1656]  // Derbe
+        ],
+        returnPath: [
+          [37.3569, 33.1656], // Derbe
+          [37.5758, 32.4536], // Lystra
+          [37.8715, 32.4846], // Iconium
+          [38.3056, 31.1892], // Pisidian Antioch
+          [36.8841, 30.7056], // Attalia
+          [36.1000, 33.3000], // Sea return
+          [36.2021, 36.1606]  // Back to Antioch
+        ]
+      },
+      j2: {
+        outbound: [
+          [36.2021, 36.1606], // Antioch
+          [36.9166, 34.8952], // Tarsus (Cilician Gates)
+          [37.3569, 33.1656], // Derbe
+          [37.5758, 32.4536], // Lystra
+          [38.7500, 30.5500], // Phrygia
+          [39.7544, 26.1583], // Troas
+          [40.4800, 25.5500], // Samothrace
+          [40.9350, 24.4050], // Neapolis
+          [41.0131, 24.2869], // Philippi
+          [40.6401, 22.9444], // Thessalonica
+          [40.5244, 22.2024], // Berea
+          [39.2000, 23.6000], // Aegean sea south
+          [37.9715, 23.7257], // Athens
+          [37.9061, 22.8803], // Corinth
+          [37.7000, 25.2000], // Aegean sea east
+          [37.9411, 27.3419]  // Ephesus
+        ],
+        returnPath: [
+          [37.9411, 27.3419], // Ephesus
+          [36.2000, 28.5000], // Rhodes sea
+          [34.2000, 31.8000], // Open sea
+          [32.5000, 34.8900], // Caesarea
+          [31.7767, 35.2345], // Jerusalem
+          [34.2000, 35.8000], // Northward
+          [36.2021, 36.1606]  // Back to Antioch
+        ]
+      },
+      j3: {
+        outbound: [
+          [36.2021, 36.1606], // Antioch
+          [36.9166, 34.8952], // Tarsus
+          [37.8715, 32.4846], // Iconium
+          [38.7569, 30.5387], // Galatia & Phrygia
+          [37.9411, 27.3419], // Ephesus
+          [39.7544, 26.1583], // Troas
+          [40.8500, 23.6500], // Macedonia
+          [39.5000, 22.5000], // Land/sea south
+          [37.9061, 22.8803]  // Corinth
+        ],
+        returnPath: [
+          [37.9061, 22.8803], // Corinth
+          [40.5244, 22.2024], // North via Berea
+          [41.0131, 24.2869], // Philippi
+          [39.7544, 26.1583], // Troas
+          [38.5000, 26.5500], // Mitylene / Chios
+          [37.5303, 27.2783], // Miletus
+          [36.2600, 29.3100], // Patara
+          [34.6000, 32.2000], // South of Cyprus
+          [33.2705, 35.2038], // Tyre
+          [32.5000, 34.8900], // Caesarea
+          [31.7767, 35.2345]  // Jerusalem
+        ]
+      },
+      j4: {
+        outbound: [
+          [32.5000, 34.8900], // Caesarea
+          [33.5600, 35.3700], // Sidon
+          [35.8000, 34.2000], // Lee of Cyprus
+          [36.2600, 29.9900], // Myra
+          [36.6800, 27.3800], // Cnidus
+          [35.2000, 26.3000], // Salmone
+          [34.9283, 24.8053], // Fair Havens, Crete
+          [34.7000, 22.0000], // Euroclydon storm drift
+          [35.1000, 18.2000], // Storm drift
+          [35.9483, 14.3975], // Malta
+          [37.0755, 15.2866], // Syracuse
+          [38.1113, 15.6473], // Rhegium
+          [40.8226, 14.1225], // Puteoli
+          [41.4500, 13.0500], // Appii Forum
+          [41.8902, 12.4922]  // Rome
+        ],
+        returnPath: []
+      }
+    };
+
+    /* Complete 13 Pauline Epistles Directory */
+    const ALL_EPISTLES = [
+      {
+        book: "加拉太書",
+        year: "約 AD 48–49",
+        category: "宣教早期書信",
+        writtenAt: "敘利亞安提阿（南加拉太說）",
+        writtenStopId: "j1-1",
+        addressedTo: "南加拉太眾教會（彼西底安提阿、以哥念、路司得、特庇）",
+        addressedStopId: "j1-4",
+        desc: "捍衛「因信稱義」與基督裡的真自由，反對強迫外邦信徒受割禮守律法。"
+      },
+      {
+        book: "帖撒羅尼迦前書",
+        year: "約 AD 50–51",
+        category: "第二次旅程書信",
+        writtenAt: "哥林多",
+        writtenStopId: "j2-7",
+        addressedTo: "帖撒羅尼迦教會",
+        addressedStopId: "j2-4",
+        desc: "現存最早的保羅書信之一，慰勉受逼迫的初信者，教導聖潔生活與主再來。"
+      },
+      {
+        book: "帖撒羅尼迦後書",
+        year: "約 AD 51",
+        category: "第二次旅程書信",
+        writtenAt: "哥林多",
+        writtenStopId: "j2-7",
+        addressedTo: "帖撒羅尼迦教會",
+        addressedStopId: "j2-4",
+        desc: "澄清關於主再來時間的誤傳，勉勵信徒安靜作工、在患難中站立得穩。"
+      },
+      {
+        book: "哥林多前書",
+        year: "約 AD 55",
+        category: "第三次旅程書信",
+        writtenAt: "以弗所",
+        writtenStopId: "j3-2",
+        addressedTo: "哥林多教會",
+        addressedStopId: "j2-7",
+        desc: "處理教會分裂、倫理、恩賜與復活真理，包含著名的第 13 章「愛的頌歌」。"
+      },
+      {
+        book: "哥林多後書",
+        year: "約 AD 55–56",
+        category: "第三次旅程書信",
+        writtenAt: "馬其頓",
+        writtenStopId: "j3-3",
+        addressedTo: "哥林多教會",
+        addressedStopId: "j2-7",
+        desc: "最具個人情感的書信，論述苦難中的安慰、瓦器裡的寶貝與耶路撒冷捐款。"
+      },
+      {
+        book: "羅馬書",
+        year: "約 AD 57",
+        category: "第三次旅程書信",
+        writtenAt: "哥林多",
+        writtenStopId: "j3-4",
+        addressedTo: "羅馬教會",
+        addressedStopId: "j4-5",
+        desc: "保羅神學巔峰鉅著，全面闡述神的義、因信稱義、聖靈生命與神永不隔絕的愛。"
+      },
+      {
+        book: "以弗所書",
+        year: "約 AD 60–62",
+        category: "監獄書信",
+        writtenAt: "羅馬（首次軟禁）",
+        writtenStopId: "j4-5",
+        addressedTo: "以弗所及亞細亞眾教會",
+        addressedStopId: "j3-2",
+        desc: "宏大描繪教會是基督的身體、外邦與猶太合一，並勉勵穿戴神所賜全副軍裝。"
+      },
+      {
+        book: "腓立比書",
+        year: "約 AD 60–62",
+        category: "監獄書信",
+        writtenAt: "羅馬（首次軟禁）",
+        writtenStopId: "j4-5",
+        addressedTo: "腓立比教會",
+        addressedStopId: "j2-3",
+        desc: "監獄中的喜樂書信，頌讚基督降卑升高的謙卑榜樣，見證靠主凡事都能做。"
+      },
+      {
+        book: "歌羅西書",
+        year: "約 AD 60–62",
+        category: "監獄書信",
+        writtenAt: "羅馬（首次軟禁）",
+        writtenStopId: "j4-5",
+        addressedTo: "歌羅西教會（亞細亞內陸，鄰近以弗所）",
+        addressedStopId: "j3-2",
+        desc: "高舉基督超越一切天使與哲學理學，萬有都是靠祂造的、也是為祂造的。"
+      },
+      {
+        book: "腓利門書",
+        year: "約 AD 60–62",
+        category: "監獄書信",
+        writtenAt: "羅馬（首次軟禁）",
+        writtenStopId: "j4-5",
+        addressedTo: "歌羅西的腓利門（亞細亞區）",
+        addressedStopId: "j3-2",
+        desc: "溫柔為歸主奴僕阿尼西母代求，示範福音如何以弟兄之愛從內部更新社會關係。"
+      },
+      {
+        book: "提摩太前書",
+        year: "約 AD 63–65",
+        category: "教牧書信",
+        writtenAt: "馬其頓（首次獲釋後）",
+        writtenStopId: "j3-3",
+        addressedTo: "留守以弗所的提摩太",
+        addressedStopId: "j3-2",
+        desc: "指導年輕牧者防備假教訓、設立監督執事與建立健康敬拜秩序。"
+      },
+      {
+        book: "提多書",
+        year: "約 AD 63–65",
+        category: "教牧書信",
+        writtenAt: "首次獲釋後行程中",
+        writtenStopId: "j4-5",
+        addressedTo: "留在革哩底的提多",
+        addressedStopId: "j4-2",
+        desc: "囑咐提多在革哩底各城設立長老，教導信徒以美好善行尊榮救主神的道。"
+      },
+      {
+        book: "提摩太後書",
+        year: "約 AD 66–67",
+        category: "教牧書信（絕筆）",
+        writtenAt: "羅馬（二次入獄殉道前）",
+        writtenStopId: "j4-5",
+        addressedTo: "以弗所的提摩太",
+        addressedStopId: "j3-2",
+        desc: "保羅殉道前最後遺言，囑咐「務要傳道」，宣告「那美好的仗我已經打過了」。"
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE & MAP ENGINE
+       ========================================================================= */
+    const state = {
+      activeJourney: "j1",   // Start with First Journey for clean sequence + year clarity
+      activeStopId: null,
+      mapStyle: "vintage",   // "vintage" | "modern"
+      showLabels: true,
+      largeFont: false,
+      isPlaying: false,
+      playTimer: null,
+      mobileSheetOpen: false,
+      mobileSheetFull: false,
+      leafletAvailable: typeof window.L !== "undefined"
+    };
+
+    let map = null;
+    let tileLayer = null;
+    let routeLayerGroup = null;
+    let markerLayerGroup = null;
+    const markerMap = new Map();
+
+    const TILE_URLS = {
+      vintage: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
+        options: {
+          maxZoom: 8,
+          minZoom: 4,
+          attribution: "地貌圖資 &copy; Esri · US National Park Service"
+        }
+      },
+      modern: {
+        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        options: {
+          maxZoom: 13,
+          minZoom: 4,
+          subdomains: "abcd",
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        }
+      }
+    };
+
+    function getVisibleStops() {
+      if (state.activeJourney === "all") return STOPS;
+      return STOPS.filter(s => s.journey === state.activeJourney);
+    }
+
+    function getStopById(id) {
+      return STOPS.find(s => s.id === id) || null;
+    }
+
+    /* Slight deterministic pixel/degree offset when viewing "All Journeys" so multi-visit cities don't overlap */
+    function getDisplayCoords(stop) {
+      if (state.activeJourney !== "all") {
+        return [stop.lat, stop.lng];
+      }
+      const sameCity = STOPS.filter(s => s.cityKey === stop.cityKey);
+      if (sameCity.length <= 1) return [stop.lat, stop.lng];
+      const idx = sameCity.findIndex(s => s.id === stop.id);
+      const angle = (idx / sameCity.length) * Math.PI * 2 + 0.5;
+      const radius = 0.24;
+      return [stop.lat + Math.sin(angle) * radius, stop.lng + Math.cos(angle) * radius];
+    }
+
+    /* Smooth Catmull-Rom spline interpolation for graceful sea & land arcs */
+    function smoothPolyline(pts, segments = 10) {
+      if (pts.length < 3) return pts;
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let t = 0; t < segments; t++) {
+          const s = t / segments;
+          const s2 = s * s;
+          const s3 = s2 * s;
+          const lat = 0.5 * (
+            (2 * p1[0]) +
+            (-p0[0] + p2[0]) * s +
+            (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * s2 +
+            (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * s3
+          );
+          const lng = 0.5 * (
+            (2 * p1[1]) +
+            (-p0[1] + p2[1]) * s +
+            (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * s2 +
+            (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * s3
+          );
+          out.push([lat, lng]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    /* ================= INITIALIZE MAP ================= */
+    function initMap() {
+      if (!state.leafletAvailable) {
+        renderOfflineSvgFallback();
+        return;
+      }
+
+      map = L.map("map", {
+        center: [37.4, 28.5],
+        zoom: 6,
+        zoomControl: false,
+        preferCanvas: false
+      });
+
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      routeLayerGroup = L.layerGroup().addTo(map);
+      markerLayerGroup = L.layerGroup().addTo(map);
+
+      applyTileLayer();
+    }
+
+    function applyTileLayer() {
+      if (!map) return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const cfg = TILE_URLS[state.mapStyle];
+      tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+
+      const mapEl = document.getElementById("map");
+      if (state.mapStyle === "vintage") {
+        mapEl.classList.add("vintage-tint");
+      } else {
+        mapEl.classList.remove("vintage-tint");
+      }
+
+      const labelEl = document.getElementById("mapStyleLabel");
+      if (labelEl) {
+        labelEl.textContent = state.mapStyle === "vintage" ? "古地貌" : "現代圖";
+      }
+    }
+
+    /* Label placement overrides to prevent overlap in dense geographic clusters */
+    const LABEL_POSITIONS = {
+      "j1-5": "top",
+      "j1-6": "left",
+      "j1-7": "right",
+      "j2-3": "top",
+      "j2-4": "right",
+      "j2-5": "left",
+      "j2-6": "right",
+      "j2-7": "left",
+      "j3-2": "top",
+      "j3-3": "top",
+      "j3-6": "bottom",
+      "j4-4": "right",
+      "j4-5": "top"
+    };
+
+    /* ================= RENDER MAP ROUTES & MARKERS ================= */
+    function renderMapElements(fitView = true) {
+      if (!state.leafletAvailable) {
+        renderOfflineSvgFallback();
+        return;
+      }
+
+      routeLayerGroup.clearLayers();
+      markerLayerGroup.clearLayers();
+      markerMap.clear();
+
+      const journeysToDraw = state.activeJourney === "all"
+        ? ["j1", "j2", "j3", "j4"]
+        : [state.activeJourney];
+
+      // Draw routes
+      journeysToDraw.forEach(jid => {
+        const jInfo = JOURNEYS[jid];
+        const pathData = ROUTE_PATHS[jid];
+        if (!pathData) return;
+
+        // Soft halo behind route for crisp legibility
+        const smoothOut = smoothPolyline(pathData.outbound, 8);
+        L.polyline(smoothOut, {
+          color: "#FFFFFF",
+          weight: state.activeJourney === "all" ? 5 : 6.5,
+          opacity: 0.65,
+          lineCap: "round",
+          lineJoin: "round",
+          interactive: false
+        }).addTo(routeLayerGroup);
+
+        L.polyline(smoothOut, {
+          color: jInfo.color,
+          weight: state.activeJourney === "all" ? 2.8 : 3.6,
+          opacity: state.activeJourney === "all" ? 0.85 : 0.95,
+          dashArray: state.activeJourney === "all" ? "8 6" : "10 6",
+          className: "animated-route",
+          lineCap: "round",
+          lineJoin: "round",
+          interactive: false
+        }).addTo(routeLayerGroup);
+
+        // Return path (lighter dotted)
+        if (pathData.returnPath && pathData.returnPath.length > 1) {
+          const smoothRet = smoothPolyline(pathData.returnPath, 8);
+          L.polyline(smoothRet, {
+            color: jInfo.color,
+            weight: state.activeJourney === "all" ? 2 : 2.6,
+            opacity: 0.55,
+            dashArray: "3 7",
+            lineCap: "round",
+            interactive: false
+          }).addTo(routeLayerGroup);
+        }
+
+        // Direction arrowheads along outbound route
+        if (state.activeJourney !== "all") {
+          const step = Math.max(1, Math.floor(smoothOut.length / 7));
+          for (let i = step; i < smoothOut.length - 3; i += step) {
+            const pA = smoothOut[i - 1];
+            const pB = smoothOut[i + 1];
+            const angleDeg = Math.atan2(pB[1] - pA[1], pB[0] - pA[0]) * 180 / Math.PI;
+            const arrowIcon = L.divIcon({
+              className: "",
+              iconSize: [14, 14],
+              iconAnchor: [7, 7],
+              html: `<div style="transform:rotate(${angleDeg - 90}deg);color:${jInfo.color};font-size:13px;font-weight:900;text-shadow:0 0 3px #FFF,0 0 5px #FFF;line-height:1;">➤</div>`
+            });
+            L.marker(smoothOut[i], { icon: arrowIcon, interactive: false }).addTo(routeLayerGroup);
+          }
+        }
+      });
+
+      // Draw Stop Markers
+      const stops = getVisibleStops();
+      const boundsPts = [];
+
+      stops.forEach(stop => {
+        const jInfo = JOURNEYS[stop.journey];
+        const coords = getDisplayCoords(stop);
+        boundsPts.push(coords);
+
+        const isActive = state.activeStopId === stop.id;
+        const hasWrittenEpistle = stop.epistles.some(e => e.role === "written");
+        const badgeText = state.activeJourney === "all"
+          ? `${stop.journey.replace("j", "")}-${stop.order}`
+          : `${stop.order}`;
+
+        const shortName = stop.name.split("（")[0].split("→")[0].trim();
+        const labelPos = LABEL_POSITIONS[stop.id] || "bottom";
+
+        const html = `
+          <div class="paul-marker-wrap pos-${labelPos} ${isActive ? "is-active" : ""}" style="--pin-color:${jInfo.color}">
+            <div class="paul-pin ${hasWrittenEpistle ? "has-epistle" : ""}" style="${badgeText.length > 2 ? 'font-size:10.5px;' : ''}">${badgeText}</div>
+            <div class="paul-label">
+              <span class="lbl-name">${shortName}</span>
+              <span class="lbl-year">${stop.year}</span>
+            </div>
+          </div>
+        `;
+
+        const icon = L.divIcon({
+          className: "",
+          html,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+
+        const marker = L.marker(coords, {
+          icon,
+          zIndexOffset: isActive ? 1000 : stop.globalOrder * 10
+        }).addTo(markerLayerGroup);
+
+        marker.on("click", () => {
+          stopTour();
+          selectStop(stop.id, { openMobileSheet: true, flyTo: true });
+        });
+
+        markerMap.set(stop.id, marker);
+      });
+
+      // Update label visibility class on map container
+      const mapEl = document.getElementById("map");
+      mapEl.classList.toggle("hide-labels", !state.showLabels);
+
+      if (fitView && boundsPts.length > 0) {
+        const bounds = L.latLngBounds(boundsPts);
+        const pad = window.innerWidth <= 920 ? [55, 55] : [65, 65];
+        map.fitBounds(bounds, { padding: pad, maxZoom: 7, animate: true, duration: 0.7 });
+      }
+    }
+
+    /* ================= OFFLINE SVG MAP FALLBACK ================= */
+    function renderOfflineSvgFallback() {
+      const mapEl = document.getElementById("map");
+      const stops = getVisibleStops();
+      // Project Mediterranean bounds: lng [11..38], lat [30..43]
+      const proj = (lat, lng) => {
+        const x = ((lng - 11) / (38 - 11)) * 900 + 50;
+        const y = ((43 - lat) / (43 - 30)) * 500 + 50;
+        return [x, y];
+      };
+
+      const journeysToDraw = state.activeJourney === "all" ? ["j1", "j2", "j3", "j4"] : [state.activeJourney];
+      let pathsSvg = "";
+      journeysToDraw.forEach(jid => {
+        const pts = ROUTE_PATHS[jid].outbound.map(p => proj(p[0], p[1]).join(",")).join(" ");
+        pathsSvg += `<polyline points="${pts}" fill="none" stroke="${JOURNEYS[jid].color}" stroke-width="3" stroke-dasharray="8 5" />`;
+      });
+
+      let markersSvg = "";
+      stops.forEach(s => {
+        const [x, y] = proj(s.lat, s.lng);
+        const color = JOURNEYS[s.journey].color;
+        const isActive = state.activeStopId === s.id;
+        markersSvg += `
+          <g class="svg-stop" data-id="${s.id}" style="cursor:pointer;">
+            <circle cx="${x}" cy="${y}" r="${isActive ? 16 : 12}" fill="${color}" stroke="#FFF" stroke-width="2.5"></circle>
+            <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">${s.order}</text>
+            <text x="${x}" y="${y + 26}" text-anchor="middle" fill="#241E18" font-size="11" font-weight="700">${s.name.split("（")[0]} ${s.year}</text>
+          </g>
+        `;
+      });
+
+      mapEl.innerHTML = `
+        <div class="svg-fallback-map">
+          <svg viewBox="0 0 1000 600" style="width:100%;height:100%;max-height:100%;">
+            <rect width="1000" height="600" fill="#CFE0E8" />
+            <text x="500" y="34" text-anchor="middle" fill="#53483D" font-size="13">離線簡易地中海示意圖（連線後將自動載入互動地形地圖）</text>
+            ${pathsSvg}
+            ${markersSvg}
+          </svg>
+        </div>
+      `;
+
+      mapEl.querySelectorAll(".svg-stop").forEach(el => {
+        el.addEventListener("click", () => {
+          selectStop(el.getAttribute("data-id"), { openMobileSheet: true, flyTo: false });
+        });
+      });
+    }
+
+    /* ================= RENDER UI COMPONENTS ================= */
+    function renderJourneyTabs() {
+      const order = ["all", "j1", "j2", "j3", "j4"];
+      const buildHtml = () => order.map(id => {
+        const j = JOURNEYS[id];
+        const isActive = state.activeJourney === id;
+        return `
+          <button class="j-tab ${isActive ? "active" : ""}" data-journey="${id}" title="${j.name} (${j.years})">
+            <span class="j-dot" style="background:${j.color}"></span>
+            <span>${j.shortName}</span>
+            <span class="j-tab-yr">${j.years.replace("AD ", "")}</span>
+          </button>
+        `;
+      }).join("");
+
+      const desk = document.getElementById("desktopJourneyTabs");
+      const mob = document.getElementById("mobileJourneyTabs");
+      desk.innerHTML = buildHtml();
+      mob.innerHTML = buildHtml();
+
+      [desk, mob].forEach(container => {
+        container.querySelectorAll(".j-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectJourney(btn.getAttribute("data-journey"));
+          });
+        });
+        const activeBtn = container.querySelector(".j-tab.active");
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+          activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      });
+    }
+
+    function updateMapOverlayChrome() {
+      const j = JOURNEYS[state.activeJourney];
+      const stops = getVisibleStops();
+      const activeStop = getStopById(state.activeStopId);
+
+      // Top-left pill
+      document.getElementById("mapPillDot").style.background = j.color;
+      document.getElementById("mapPillTitle").textContent = `${j.name} (${j.years})`;
+      document.getElementById("mapPillSub").textContent = activeStop
+        ? `目前位置：第 ${activeStop.order} 站 ${activeStop.name} · ${activeStop.year}`
+        : `共 ${stops.length} 個宣教站點 · 點擊編號閱讀故事與書信（金點代表書信寫作地）`;
+
+      // Desktop stepper status
+      const idx = activeStop ? stops.findIndex(s => s.id === activeStop.id) : -1;
+      document.getElementById("btnPrevDesktop").disabled = idx <= 0;
+      document.getElementById("btnNextDesktop").disabled = idx >= stops.length - 1;
+      document.getElementById("ctrlStatus").textContent = activeStop
+        ? `${idx + 1} / ${stops.length} · ${activeStop.name.split("（")[0]}`
+        : `共 ${stops.length} 站 · 點選站點或按巡禮`;
+
+      // Mobile bottom dock
+      const dockBadge = document.getElementById("dockBadge");
+      const dockTitle = document.getElementById("dockTitle");
+      const dockHint = document.getElementById("dockHint");
+      dockBadge.style.background = activeStop ? JOURNEYS[activeStop.journey].color : j.color;
+      dockBadge.textContent = activeStop ? activeStop.order : stops.length;
+      dockTitle.textContent = activeStop
+        ? `${activeStop.name}（${activeStop.year}）`
+        : `${j.name} · 瀏覽 ${stops.length} 個站點`;
+      dockHint.textContent = activeStop
+        ? "點擊此處展開保羅故事、聖經與書信"
+        : "點地圖圓標或點此展開行程清單";
+
+      document.getElementById("btnPrevMobile").disabled = idx <= 0;
+      document.getElementById("btnNextMobile").disabled = idx >= stops.length - 1;
+    }
+
+    function renderReaderPanel() {
+      const topLeft = document.getElementById("panelTopLeft");
+      const topRight = document.getElementById("panelTopRight");
+      const content = document.getElementById("panelContent");
+
+      const stops = getVisibleStops();
+      const stop = getStopById(state.activeStopId);
+
+      if (!stop) {
+        /* ===== JOURNEY OVERVIEW & STOP LIST ===== */
+        const j = JOURNEYS[state.activeJourney];
+        topLeft.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:${j.color};display:inline-block;"></span>
+            <strong style="font-family:var(--font-serif);font-size:0.96rem;">${j.name}</strong>
+          </div>
+        `;
+        topRight.innerHTML = `
+          <button class="mobile-close-sheet" id="btnCloseSheetOverview">回到地圖 ✕</button>
+        `;
+
+        const listHtml = stops.map(s => {
+          const sj = JOURNEYS[s.journey];
+          const writtenBooks = s.epistles.filter(e => e.role === "written").map(e => e.book);
+          const addrBooks = s.epistles.filter(e => e.role === "addressed").map(e => e.book);
+          const badgeNum = state.activeJourney === "all" ? `${s.journey.replace("j", "")}-${s.order}` : s.order;
+
+          return `
+            <button class="stop-card" data-stop-id="${s.id}">
+              <span class="stop-num-badge" style="background:${sj.color};${String(badgeNum).length > 2 ? 'font-size:0.72rem;' : ''}">${badgeNum}</span>
+              <div class="stop-card-body">
+                <div class="stop-card-head">
+                  <span class="stop-card-title">${s.name}</span>
+                  <span class="stop-card-year">${s.year}</span>
+                </div>
+                <div class="stop-card-summary">${s.shortSummary}</div>
+                <div class="stop-card-chips">
+                  <span class="mini-chip scripture">📖 ${s.scripture.ref.split("；")[0]}</span>
+                  ${writtenBooks.map(b => `<span class="mini-chip written">✍️ 寫作：${b}</span>`).join("")}
+                  ${addrBooks.slice(0, 1).map(b => `<span class="mini-chip">✉️ 致：${b}</span>`).join("")}
+                </div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        content.innerHTML = `
+          <div class="overview-hero" style="--hero-color:${j.color}">
+            <span class="overview-badge">${j.years}</span>
+            <h1 class="overview-title">${j.name}</h1>
+            <p class="overview-desc">${j.summary}</p>
+            <div class="overview-meta-grid">
+              <div class="meta-cell"><strong>主要同工</strong><span>${j.companions}</span></div>
+              <div class="meta-cell"><strong>聖經記載</strong><span>${j.actsRange}</span></div>
+              <div class="meta-cell"><strong>估計里程</strong><span>${j.distance}</span></div>
+              <div class="meta-cell"><strong>相關寫作書信</strong><span>${j.writtenHere}</span></div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <span>依宣教順序瀏覽站點</span>
+            <span style="font-family:var(--font-sans);font-size:0.76rem;color:var(--ink-muted);font-weight:500;">共 ${stops.length} 站</span>
+          </div>
+
+          <div class="timeline-list">
+            ${listHtml}
+          </div>
+        `;
+
+        content.querySelectorAll(".stop-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            stopTour();
+            selectStop(btn.getAttribute("data-stop-id"), { openMobileSheet: true, flyTo: true });
+          });
+        });
+
+        const closeOv = document.getElementById("btnCloseSheetOverview");
+        if (closeOv) closeOv.addEventListener("click", closeMobileSheet);
+        content.scrollTop = 0;
+        return;
+      }
+
+      /* ===== STOP DETAIL VIEW ===== */
+      const j = JOURNEYS[stop.journey];
+      const idx = stops.findIndex(s => s.id === stop.id);
+      const prevStop = idx > 0 ? stops[idx - 1] : null;
+      const nextStop = idx >= 0 && idx < stops.length - 1 ? stops[idx + 1] : null;
+
+      topLeft.innerHTML = `
+        <button class="panel-back-btn" id="btnBackToList">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          行程總覽
+        </button>
+      `;
+
+      topRight.innerHTML = `
+        <button class="nav-icon-btn" id="btnPanelPrev" ${!prevStop ? "disabled" : ""} title="上一站">‹ 上一站</button>
+        <button class="nav-icon-btn" id="btnPanelNext" ${!nextStop ? "disabled" : ""} title="下一站">下一站 ›</button>
+        <button class="mobile-close-sheet" id="btnCloseSheetDetail">地圖 ✕</button>
+      `;
+
+      // Other visits to the same city
+      const otherVisits = STOPS.filter(s => s.cityKey === stop.cityKey && s.id !== stop.id);
+
+      const epistlesHtml = stop.epistles.length > 0
+        ? stop.epistles.map(ep => `
+            <div class="epistle-card role-${ep.role}">
+              <div class="epistle-head">
+                <span class="epistle-name">${ep.book}</span>
+                <span class="epistle-role-badge ${ep.role}">${ep.roleLabel}</span>
+              </div>
+              <div class="epistle-meta">寫作年代：${ep.year}</div>
+              <p class="epistle-theme">${ep.theme}</p>
+              <div class="epistle-verse">
+                ${ep.verse}
+                <span>—— ${ep.verseRef}（和合本）</span>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-epistle">保羅在此地未有單獨寄出或署名的書信保留下來，其事蹟主要記載於《使徒行傳》的宣教歷史中。</div>`;
+
+      const revisitHtml = otherVisits.length > 0
+        ? `
+          <div class="revisit-card">
+            <div class="revisit-title">保羅也曾於其他旅程造訪此地：</div>
+            <div class="revisit-list">
+              ${otherVisits.map(v => `
+                <button class="revisit-btn" data-jump-stop="${v.id}">
+                  ${JOURNEYS[v.journey].shortName} · 第 ${v.order} 站（${v.year}）
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `
+        : "";
+
+      content.innerHTML = `
+        <article>
+          <div class="detail-header">
+            <div class="detail-eyebrow">
+              <span class="journey-pill" style="background:${j.color}">${j.name}</span>
+              <span class="order-pill">第 ${stop.order} 站</span>
+              <span class="year-pill">📅 ${stop.yearFull}</span>
+            </div>
+            <h1 class="detail-city">${stop.name}</h1>
+            <div class="detail-modern">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>${stop.enName} · ${stop.modern}</span>
+            </div>
+            <div class="detail-companions">
+              <span class="tag-chip">👥 同工：${stop.companions.join("、")}</span>
+              ${stop.tags.map(t => `<span class="tag-chip"># ${t}</span>`).join("")}
+            </div>
+          </div>
+
+          <section class="story-card">
+            <h2 class="card-kicker">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              保羅在此處的故事
+            </h2>
+            <div class="story-body">
+              ${stop.story.map(p => `<p>${p}</p>`).join("")}
+              <div class="story-highlight">${stop.highlight}</div>
+            </div>
+          </section>
+
+          <section class="scripture-card">
+            <h2 class="card-kicker">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              配合的聖經經文
+            </h2>
+            <div class="scripture-box">
+              <div class="scripture-ref-row">
+                <span class="scripture-ref">${stop.scripture.ref}</span>
+                <span class="scripture-version">聖經和合本</span>
+              </div>
+              <blockquote class="scripture-quote">${stop.scripture.quote}</blockquote>
+              <p class="scripture-note">💡 經文亮光：${stop.scripture.note}</p>
+            </div>
+          </section>
+
+          <section class="epistles-section">
+            <h2 class="card-kicker">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              配合的保羅書信
+            </h2>
+            ${epistlesHtml}
+          </section>
+
+          ${revisitHtml}
+
+          <div class="detail-footer-nav">
+            <button class="footer-nav-btn prev" id="btnFootPrev" ${!prevStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">← 上一站</span>
+              <span class="footer-nav-city">${prevStop ? `${prevStop.order}. ${prevStop.name.split("（")[0]}` : "本趟起點"}</span>
+            </button>
+            <button class="footer-nav-btn next" id="btnFootNext" ${!nextStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">下一站 →</span>
+              <span class="footer-nav-city">${nextStop ? `${nextStop.order}. ${nextStop.name.split("（")[0]}` : "本趟終點"}</span>
+            </button>
+          </div>
+        </article>
+      `;
+
+      // Bind detail navigation events
+      document.getElementById("btnBackToList").addEventListener("click", () => {
+        stopTour();
+        state.activeStopId = null;
+        renderMapElements(false);
+        renderReaderPanel();
+        updateMapOverlayChrome();
+      });
+
+      const goPrev = () => { if (prevStop) { stopTour(); selectStop(prevStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+      const goNext = () => { if (nextStop) { stopTour(); selectStop(nextStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+
+      document.getElementById("btnPanelPrev").addEventListener("click", goPrev);
+      document.getElementById("btnPanelNext").addEventListener("click", goNext);
+      document.getElementById("btnFootPrev").addEventListener("click", goPrev);
+      document.getElementById("btnFootNext").addEventListener("click", goNext);
+
+      const closeDet = document.getElementById("btnCloseSheetDetail");
+      if (closeDet) closeDet.addEventListener("click", closeMobileSheet);
+
+      content.querySelectorAll("[data-jump-stop]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-jump-stop");
+          const target = getStopById(targetId);
+          if (target) {
+            state.activeJourney = target.journey;
+            renderJourneyTabs();
+            selectStop(target.id, { openMobileSheet: true, flyTo: true });
+          }
+        });
+      });
+
+      content.scrollTop = 0;
+    }
+
+    /* ================= ACTIONS & INTERACTIONS ================= */
+    function selectJourney(journeyId) {
+      stopTour();
+      state.activeJourney = journeyId;
+      state.activeStopId = null;
+      renderJourneyTabs();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+    }
+
+    function selectStop(stopId, { openMobileSheet = false, flyTo = true } = {}) {
+      const stop = getStopById(stopId);
+      if (!stop) return;
+
+      if (state.activeJourney !== "all" && state.activeJourney !== stop.journey) {
+        state.activeJourney = stop.journey;
+        renderJourneyTabs();
+      }
+
+      state.activeStopId = stop.id;
+      renderMapElements(false);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+
+      if (flyTo && map) {
+        const coords = getDisplayCoords(stop);
+        const targetZoom = Math.max(map.getZoom(), 6);
+        map.flyTo(coords, Math.min(targetZoom, 7), { duration: 0.75 });
+      }
+
+      if (openMobileSheet && window.innerWidth <= 920) {
+        openMobileReader();
+      }
+    }
+
+    function stepStop(delta) {
+      const stops = getVisibleStops();
+      if (!stops.length) return;
+      const curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      let nextIdx;
+      if (curIdx === -1) {
+        nextIdx = delta > 0 ? 0 : stops.length - 1;
+      } else {
+        nextIdx = Math.max(0, Math.min(stops.length - 1, curIdx + delta));
+      }
+      selectStop(stops[nextIdx].id, { openMobileSheet: state.mobileSheetOpen, flyTo: true });
+    }
+
+    /* Guided Auto-Tour */
+    function toggleTour() {
+      if (state.isPlaying) {
+        stopTour();
+        return;
+      }
+      state.isPlaying = true;
+      updatePlayBtnUi();
+
+      const stops = getVisibleStops();
+      let curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      if (curIdx < 0 || curIdx >= stops.length - 1) {
+        selectStop(stops[0].id, { openMobileSheet: false, flyTo: true });
+      } else {
+        selectStop(stops[curIdx + 1].id, { openMobileSheet: false, flyTo: true });
+      }
+
+      state.playTimer = setInterval(() => {
+        const list = getVisibleStops();
+        const idx = list.findIndex(s => s.id === state.activeStopId);
+        if (idx < list.length - 1) {
+          selectStop(list[idx + 1].id, { openMobileSheet: false, flyTo: true });
+        } else {
+          stopTour();
+        }
+      }, 4200);
+    }
+
+    function stopTour() {
+      if (state.playTimer) {
+        clearInterval(state.playTimer);
+        state.playTimer = null;
+      }
+      state.isPlaying = false;
+      updatePlayBtnUi();
+    }
+
+    function updatePlayBtnUi() {
+      const lbl = document.getElementById("playLabel");
+      const icon = document.getElementById("playIcon");
+      if (!lbl || !icon) return;
+      if (state.isPlaying) {
+        lbl.textContent = "暫停巡禮";
+        icon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+      } else {
+        lbl.textContent = "自動巡禮";
+        icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+      }
+    }
+
+    /* Mobile Bottom Sheet Controls */
+    function openMobileReader() {
+      state.mobileSheetOpen = true;
+      document.getElementById("readerPanel").classList.add("mobile-open");
+      document.getElementById("sheetBackdrop").classList.add("visible");
+    }
+
+    function closeMobileSheet() {
+      state.mobileSheetOpen = false;
+      state.mobileSheetFull = false;
+      const panel = document.getElementById("readerPanel");
+      panel.classList.remove("mobile-open", "mobile-full");
+      document.getElementById("sheetBackdrop").classList.remove("visible");
+    }
+
+    /* Epistles Directory Modal */
+    function renderEpistlesModal() {
+      const body = document.getElementById("epistlesModalBody");
+      body.innerHTML = ALL_EPISTLES.map(ep => `
+        <div class="dir-card">
+          <div class="dir-card-head">
+            <span class="dir-card-title">${ep.book}</span>
+            <span class="dir-card-year">${ep.year}</span>
+          </div>
+          <div style="font-size:0.74rem;color:var(--ink-muted);font-weight:600;">${ep.category}</div>
+          <p class="dir-card-desc">${ep.desc}</p>
+          <div class="dir-card-actions">
+            <button class="dir-jump-btn primary" data-ep-jump="${ep.writtenStopId}">✍️ 寫作地：${ep.writtenAt}</button>
+            <button class="dir-jump-btn" data-ep-jump="${ep.addressedStopId}">✉️ 收信：${ep.addressedTo.split("（")[0]}</button>
+          </div>
+        </div>
+      `).join("");
+
+      body.querySelectorAll("[data-ep-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-ep-jump");
+          document.getElementById("epistlesModal").classList.remove("open");
+          selectStop(targetId, { openMobileSheet: true, flyTo: true });
+        });
+      });
+    }
+
+    /* ================= BIND GLOBAL EVENTS ================= */
+    function bindEvents() {
+      // Header utilities
+      document.getElementById("btnMapStyle").addEventListener("click", () => {
+        state.mapStyle = state.mapStyle === "vintage" ? "modern" : "vintage";
+        applyTileLayer();
+      });
+
+      document.getElementById("btnFontSize").addEventListener("click", (e) => {
+        state.largeFont = !state.largeFont;
+        document.documentElement.classList.toggle("font-large", state.largeFont);
+        e.currentTarget.classList.toggle("active", state.largeFont);
+      });
+
+      document.getElementById("btnEpistlesModal").addEventListener("click", () => {
+        document.getElementById("epistlesModal").classList.add("open");
+      });
+
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        document.getElementById("epistlesModal").classList.remove("open");
+      });
+
+      document.getElementById("epistlesModal").addEventListener("click", (e) => {
+        if (e.target.id === "epistlesModal") {
+          e.currentTarget.classList.remove("open");
+        }
+      });
+
+      // Map utilities
+      document.getElementById("btnFitBounds").addEventListener("click", () => {
+        stopTour();
+        renderMapElements(true);
+      });
+
+      document.getElementById("btnToggleLabels").addEventListener("click", (e) => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.classList.toggle("active", state.showLabels);
+        document.getElementById("map").classList.toggle("hide-labels", !state.showLabels);
+      });
+
+      // Playback & stepping
+      document.getElementById("btnPlayTour").addEventListener("click", toggleTour);
+      document.getElementById("btnPrevDesktop").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextDesktop").addEventListener("click", () => { stopTour(); stepStop(1); });
+
+      // Mobile dock & sheet
+      document.getElementById("btnOpenMobileSheet").addEventListener("click", openMobileReader);
+      document.getElementById("btnPrevMobile").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextMobile").addEventListener("click", () => { stopTour(); stepStop(1); });
+      document.getElementById("sheetBackdrop").addEventListener("click", closeMobileSheet);
+      document.getElementById("sheetHandleBar").addEventListener("click", () => {
+        state.mobileSheetFull = !state.mobileSheetFull;
+        document.getElementById("readerPanel").classList.toggle("mobile-full", state.mobileSheetFull);
+      });
+
+      // Touch swipe down on handle bar to close mobile sheet
+      let touchStartY = 0;
+      const handle = document.getElementById("sheetHandleBar");
+      handle.addEventListener("touchstart", (e) => {
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      handle.addEventListener("touchend", (e) => {
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (dy > 55) {
+          closeMobileSheet();
+        } else if (dy < -40) {
+          state.mobileSheetFull = true;
+          document.getElementById("readerPanel").classList.add("mobile-full");
+        }
+      }, { passive: true });
+
+      // Keyboard shortcuts (Left/Right arrow to navigate stops, Esc to close modal/sheet)
+      document.addEventListener("keydown", (e) => {
+        const modalOpen = document.getElementById("epistlesModal").classList.contains("open");
+        if (e.key === "Escape") {
+          if (modalOpen) document.getElementById("epistlesModal").classList.remove("open");
+          else if (state.mobileSheetOpen) closeMobileSheet();
+          return;
+        }
+        if (modalOpen) return;
+        if (e.key === "ArrowRight") { stopTour(); stepStop(1); }
+        if (e.key === "ArrowLeft") { stopTour(); stepStop(-1); }
+      });
+
+      // Resize map cleanly on viewport orientation / size change
+      window.addEventListener("resize", () => {
+        if (map) {
+          setTimeout(() => map.invalidateSize(), 150);
+        }
+        if (window.innerWidth > 920 && state.mobileSheetOpen) {
+          closeMobileSheet();
+        }
+      });
+    }
+
+    /* ================= BOOTSTRAP ================= */
+    function init() {
+      initMap();
+      renderJourneyTabs();
+      renderEpistlesModal();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+      bindEvents();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

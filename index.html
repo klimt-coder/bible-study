@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>真道與足跡 · 基督教主題學習小站</title>
+  <meta name="description" content="給教會弟兄姊妹的基督教主題學習網頁，包含保羅宣教旅程互動地圖與各項持續擴充的聖經專題。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <!-- 簡潔頁首列 -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="index.html" class="site-mini-brand" id="topBrand">
+        <span class="cross-mark" aria-hidden="true">✝</span>
+        <span id="topBrandTitle">真道與足跡</span>
+      </a>
+      <button class="util-btn" id="btnFontToggle" type="button" title="切換標準 / 大字閱讀模式">
+        <span>A+</span>
+        <span>大字閱讀</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- 樸素歡迎區 -->
+    <section class="site-hero">
+      <h1 class="hero-title" id="heroTitle">真道與足跡</h1>
+      <p class="hero-subtitle" id="heroSubtitle">教會弟兄姊妹的聖經地圖、歷史與信仰學習小站</p>
+      <blockquote class="hero-verse">
+        <span id="heroVerse">你的話是我腳前的燈，是我路上的光。</span>
+        <cite id="heroVerseRef">詩篇 119:105（和合本）</cite>
+      </blockquote>
+    </section>
+
+    <!-- 分類篩選列 -->
+    <section class="filter-section" aria-label="主題分類篩選">
+      <div class="category-pills" id="categoryPills"></div>
+      <div class="topic-count" id="topicCount"></div>
+    </section>
+
+    <!-- 主題內容區（由 topics.js 自動產生） -->
+    <section id="topicsContainer" aria-label="主題列表"></section>
+
+    <!-- 樸素頁尾 -->
+    <footer class="site-footer">
+      <p id="footerNote"></p>
+      <p id="footerUpdated"></p>
+    </footer>
+  </main>
+
+  <script src="topics.js"></script>
+  <script>
+    (function () {
+      const cfg = window.SITE_CONFIG || {};
+      const categories = window.TOPIC_CATEGORIES || [];
+      const topics = window.TOPICS || [];
+      let activeCategory = "all";
+
+      // 帶入網站基本文字
+      if (cfg.title) {
+        document.title = cfg.title + " · 基督教主題學習小站";
+        document.getElementById("topBrandTitle").textContent = cfg.title;
+        document.getElementById("heroTitle").textContent = cfg.title;
+      }
+      if (cfg.subtitle) document.getElementById("heroSubtitle").textContent = cfg.subtitle;
+      if (cfg.verse) document.getElementById("heroVerse").textContent = "「" + cfg.verse + "」";
+      if (cfg.verseRef) document.getElementById("heroVerseRef").textContent = "—— " + cfg.verseRef;
+      if (cfg.footerNote) document.getElementById("footerNote").textContent = cfg.footerNote;
+      if (cfg.lastUpdated) document.getElementById("footerUpdated").textContent = "最近更新：" + cfg.lastUpdated;
+
+      // 記住大字設定
+      const fontBtn = document.getElementById("btnFontToggle");
+      function applyFont(isLarge) {
+        document.documentElement.classList.toggle("font-large", isLarge);
+        fontBtn.classList.toggle("active", isLarge);
+        try { localStorage.setItem("site_large_font", isLarge ? "1" : "0"); } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem("site_large_font") === "1") applyFont(true);
+      } catch (e) {}
+      fontBtn.addEventListener("click", () => {
+        applyFont(!document.documentElement.classList.contains("font-large"));
+      });
+
+      function getCategoryLabel(catId) {
+        const found = categories.find(c => c.id === catId);
+        return found ? found.label : "";
+      }
+
+      function renderCategories() {
+        const wrap = document.getElementById("categoryPills");
+        wrap.innerHTML = categories.map(c => `
+          <button type="button" class="cat-pill ${activeCategory === c.id ? "active" : ""}" data-cat="${c.id}">
+            ${c.label}
+          </button>
+        `).join("");
+
+        wrap.querySelectorAll(".cat-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.getAttribute("data-cat");
+            renderCategories();
+            renderTopics();
+          });
+        });
+      }
+
+      function renderCard(topic) {
+        const isReady = topic.status === "ready";
+        const catLabel = getCategoryLabel(topic.category);
+        const tagsHtml = (topic.highlights || []).map(t => `<span class="card-tag">${t}</span>`).join("");
+
+        return `
+          <a class="topic-card ${isReady ? "is-ready" : "is-planned"}" href="${topic.url}">
+            <div class="card-meta-row">
+              <span class="card-category">${catLabel}</span>
+              <span class="status-badge ${isReady ? "ready" : "planned"}">
+                ${isReady ? "已上線" : "籌備中"}
+              </span>
+            </div>
+            <h2 class="card-title">${topic.title}</h2>
+            <p class="card-summary">${topic.summary}</p>
+            <div class="card-footer">
+              <div class="card-tags">${tagsHtml}</div>
+              <span class="card-cta">${isReady ? "進入閱讀 →" : "查看規劃方向 →"}</span>
+            </div>
+          </a>
+        `;
+      }
+
+      function renderTopics() {
+        const filtered = activeCategory === "all"
+          ? topics
+          : topics.filter(t => t.category === activeCategory);
+
+        const readyList = filtered.filter(t => t.status === "ready");
+        const plannedList = filtered.filter(t => t.status !== "ready");
+
+        document.getElementById("topicCount").textContent =
+          `共 ${filtered.length} 個主題（已上線 ${readyList.length}）`;
+
+        const container = document.getElementById("topicsContainer");
+        let html = "";
+
+        if (readyList.length > 0) {
+          html += `
+            <div class="section-label">已上線主題</div>
+            <div class="topics-grid">
+              ${readyList.map(renderCard).join("")}
+            </div>
+          `;
+        }
+
+        if (plannedList.length > 0) {
+          html += `
+            <div class="section-label">規劃與籌備中的主題</div>
+            <div class="topics-grid two-col">
+              ${plannedList.map(renderCard).join("")}
+            </div>
+          `;
+        }
+
+        if (!html) {
+          html = `<p style="color:var(--ink-muted);text-align:center;padding:32px 0;">此分類目前尚無主題。</p>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      renderCategories();
+      renderTopics();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>主題籌備中 · 真道與足跡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="../index.html" class="site-mini-brand">
+        <span class="cross-mark" aria-hidden="true">✝</span>
+        <span id="topBrandTitle">真道與足跡</span>
+      </a>
+      <a href="../index.html" class="util-btn">← 返回主頁</a>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <article class="soon-box" id="soonBox">
+      <span class="status-badge planned">籌備中主題</span>
+      <h1 class="soon-title" id="soonTitle">主題整理中</h1>
+      <p class="card-summary" id="soonSummary">此主題正在禱告與資料預備中，完成後將第一時間在網站更新，敬請期待。</p>
+
+      <div class="soon-outline" id="soonOutlineWrap" style="display:none;">
+        <h2>預計整理方向</h2>
+        <ul id="soonOutlineList"></ul>
+      </div>
+
+      <a href="../index.html" class="back-home-btn">← 回到所有主題</a>
+    </article>
+  </main>
+
+  <script src="../topics.js"></script>
+  <script>
+    (function () {
+      const cfg = window.SITE_CONFIG || {};
+      const topics = window.TOPICS || [];
+      if (cfg.title) document.getElementById("topBrandTitle").textContent = cfg.title;
+
+      try {
+        if (localStorage.getItem("site_large_font") === "1") {
+          document.documentElement.classList.add("font-large");
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const topic = topics.find(t => t.id === id);
+
+      if (topic) {
+        document.title = topic.title + "（籌備中）· " + (cfg.title || "真道與足跡");
+        document.getElementById("soonTitle").textContent = topic.title;
+        document.getElementById("soonSummary").textContent = topic.summary;
+
+        if (topic.plannedOutline && topic.plannedOutline.length > 0) {
+          document.getElementById("soonOutlineWrap").style.display = "block";
+          document.getElementById("soonOutlineList").innerHTML = topic.plannedOutline
+            .map(item => `<li>${item}</li>`)
+            .join("");
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

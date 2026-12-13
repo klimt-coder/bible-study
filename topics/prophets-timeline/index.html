@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>大小先知書 · 南北國歷史時間軸與事奉地圖 · 真道與足跡</title>
+  <meta name="description" content="以北國諸王、西元前年分與大小先知、南國諸王三主軸呈現舊約歷史時間軸與發言對象輔助線，移入查看先知重要經文與南北王好壞行為，點擊先知於下方地圖顯示出現地點。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-page: #F6F1E7;
+      --bg-surface: #FCF9F3;
+      --bg-elevated: #FFFFFF;
+      --bg-muted: #EFE8D9;
+
+      --ink-primary: #26201A;
+      --ink-secondary: #564C40;
+      --ink-muted: #807364;
+      --border-soft: rgba(74, 59, 41, 0.14);
+      --border-strong: rgba(74, 59, 41, 0.28);
+
+      /* Semantic Colors */
+      --north: #255980;
+      --north-soft: #E5EFF6;
+      --south: #B14A2A;
+      --south-soft: #FAEBE6;
+      --both: #6D4482;
+      --both-soft: #F2EAF6;
+
+      --major: #8C2D2D;
+      --major-soft: #FCECEC;
+      --minor: #266A5A;
+      --minor-soft: #E5F4F0;
+
+      --king-good: #2E6B47;
+      --king-good-bg: #E7F3EB;
+      --king-mixed: #94631A;
+      --king-mixed-bg: #FAF0DC;
+      --king-bad: #9C3A3A;
+      --king-bad-bg: #F8E8E8;
+      --king-era: #5B5349;
+      --king-era-bg: #ECE7DD;
+
+      --accent-gold: #B08338;
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --header-h: 54px;
+      --base-size: 14.5px;
+      --shadow-md: 0 8px 24px rgba(34, 25, 16, 0.14);
+      --shadow-lg: 0 14px 36px rgba(24, 18, 12, 0.22);
+    }
+
+    html.font-large {
+      --base-size: 16.5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--base-size);
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .app-header {
+      height: var(--header-h);
+      background: linear-gradient(180deg, #2B231C 0%, #211A14 100%);
+      color: #F7EFE0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      border-bottom: 2px solid rgba(176, 131, 56, 0.45);
+      z-index: 900;
+      position: relative;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .home-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F2E7D3;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .home-back-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFF;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      color: #FDF7EB;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #C7B79D;
+      white-space: nowrap;
+    }
+
+    .header-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-filters::-webkit-scrollbar { display: none; }
+
+    .f-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #DED2BF;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .f-pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFF;
+    }
+    .f-pill.active {
+      background: #FAF3E3;
+      color: #211A14;
+      border-color: #FAF3E3;
+      font-weight: 700;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #EFE5D3;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .hdr-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #FFF;
+    }
+
+    /* ================= MAIN TWO-PART VERTICAL SPLIT ================= */
+    .split-layout {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - var(--header-h));
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ================= PART 1: UPPER TIMELINE SECTION ================= */
+    .timeline-section {
+      flex: 0 0 302px;
+      min-height: 294px;
+      max-height: 43vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 12px;
+      background: #F2EBDD;
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .era-jumps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .era-jumps::-webkit-scrollbar { display: none; }
+
+    .era-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFFDF9;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .era-btn:hover {
+      background: var(--ink-primary);
+      color: #FFF;
+      border-color: var(--ink-primary);
+    }
+
+    .timeline-legend {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .leg-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed currentColor;
+      display: inline-block;
+    }
+
+    .tl-zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tl-small-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #FFFDF9;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+    }
+    .tl-small-btn:hover {
+      background: #EAE0CC;
+    }
+
+    /* Timeline Viewport (Left Sticky Labels + Right Scrollable Canvas) */
+    .timeline-body {
+      flex: 1 1 auto;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .axis-labels-col {
+      width: 122px;
+      flex-shrink: 0;
+      background: #F4EEE1;
+      border-right: 1.5px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      box-shadow: 3px 0 10px rgba(34, 24, 14, 0.06);
+    }
+
+    .axis-lbl {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 9px;
+      border-bottom: 1px solid var(--border-soft);
+      line-height: 1.25;
+    }
+    .axis-lbl:last-child { border-bottom: none; }
+
+    .axis-lbl-north {
+      height: 66px;
+      border-left: 4px solid var(--north);
+      background: linear-gradient(90deg, rgba(37, 89, 128, 0.08), transparent);
+    }
+
+    .axis-lbl-mid {
+      flex: 1 1 auto;
+      min-height: 124px;
+      border-left: 4px solid var(--accent-gold);
+      background: linear-gradient(90deg, rgba(176, 131, 56, 0.08), transparent);
+    }
+
+    .axis-lbl-south {
+      height: 66px;
+      border-left: 4px solid var(--south);
+      background: linear-gradient(90deg, rgba(177, 74, 42, 0.08), transparent);
+    }
+
+    .axis-lbl strong {
+      font-family: var(--font-serif);
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+    }
+    .axis-lbl span {
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Horizontally Scrollable Timeline Track */
+    .timeline-scroll {
+      flex: 1 1 auto;
+      overflow-x: auto;
+      overflow-y: auto;
+      position: relative;
+      cursor: grab;
+      background: var(--bg-surface);
+      scroll-behavior: smooth;
+    }
+    .timeline-scroll:active {
+      cursor: grabbing;
+    }
+    .timeline-scroll::-webkit-scrollbar {
+      height: 9px;
+      width: 7px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: #EFE7D8;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: rgba(94, 76, 54, 0.34);
+      border-radius: 99px;
+    }
+
+    .timeline-canvas {
+      position: relative;
+      height: 100%;
+      min-height: 256px;
+      user-select: none;
+    }
+
+    /* Horizontal band backgrounds */
+    .track-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+
+    .track-north {
+      top: 0;
+      height: 66px;
+      background: rgba(37, 89, 128, 0.035);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .track-mid {
+      top: 66px;
+      bottom: 66px;
+      background: #FCF9F3;
+    }
+
+    .track-south {
+      bottom: 0;
+      height: 66px;
+      background: rgba(177, 74, 42, 0.035);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Central BC Ruler Strip inside middle band */
+    .year-ruler {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 66px;
+      height: 22px;
+      background: #F4EDE0;
+      border-bottom: 1px solid var(--border-soft);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .year-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(94, 76, 54, 0.22);
+      pointer-events: none;
+    }
+
+    .year-tick-label {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Vertical historical milestone bands */
+    .milestone-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 2px dotted rgba(156, 58, 58, 0.45);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .milestone-tag {
+      position: absolute;
+      top: 68px;
+      transform: translateX(-50%);
+      background: #8C2D2D;
+      color: #FFF9F0;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 12;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    .milestone-tag.return-tag {
+      background: #2E6B47;
+    }
+
+    /* SVG Guide Lines Layer (between middle prophets and North/South kings) */
+    .guide-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .guide-line {
+      fill: none;
+      stroke-width: 1.7;
+      stroke-dasharray: 4 3;
+      opacity: 0.56;
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .guide-line.dimmed {
+      opacity: 0.14;
+    }
+
+    .guide-line.highlighted {
+      opacity: 1;
+      stroke-width: 2.8;
+      stroke-dasharray: none;
+    }
+
+    /* King Blocks (Upper North & Lower South Axes) */
+    .king-node {
+      position: absolute;
+      height: 26px;
+      border-radius: 6px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      box-shadow: 0 1px 3px rgba(34, 24, 14, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      z-index: 8;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .king-node:hover,
+    .king-node.is-highlighted {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 4px 12px rgba(34, 24, 14, 0.22);
+      z-index: 25;
+    }
+
+    .king-node.rating-good {
+      background: var(--king-good-bg);
+      color: #1F4E33;
+      border-color: rgba(46, 107, 71, 0.42);
+    }
+
+    .king-node.rating-mixed {
+      background: var(--king-mixed-bg);
+      color: #6B450E;
+      border-color: rgba(148, 99, 26, 0.45);
+    }
+
+    .king-node.rating-bad {
+      background: var(--king-bad-bg);
+      color: #6E2323;
+      border-color: rgba(156, 58, 58, 0.36);
+    }
+
+    .king-node.rating-era {
+      background: var(--king-era-bg);
+      color: #443D35;
+      border-color: rgba(91, 83, 73, 0.35);
+      border-style: dashed;
+    }
+
+    .king-node.is-highlighted {
+      border-color: #D1942A;
+      box-shadow: 0 0 0 3px rgba(176, 131, 56, 0.32), 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .king-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .rating-good .king-dot { background: var(--king-good); }
+    .rating-mixed .king-dot { background: var(--king-mixed); }
+    .rating-bad .king-dot { background: var(--king-bad); }
+    .rating-era .king-dot { background: var(--king-era); }
+
+    .king-yr-mini {
+      font-size: 0.64rem;
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    /* Fall of Israel banner on North Axis after 722 BC */
+    .north-exile-banner {
+      position: absolute;
+      top: 16px;
+      height: 34px;
+      border-radius: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(140, 45, 45, 0.06),
+        rgba(140, 45, 45, 0.06) 10px,
+        rgba(140, 45, 45, 0.02) 10px,
+        rgba(140, 45, 45, 0.02) 20px
+      );
+      border: 1px dashed rgba(140, 45, 45, 0.28);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 0.75rem;
+      color: #7E3C3C;
+      font-weight: 700;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Prophet Pills (Middle Axis) */
+    .prophet-node {
+      position: absolute;
+      height: 28px;
+      border-radius: 999px;
+      padding: 0 9px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 1.8px solid transparent;
+      box-shadow: 0 2px 6px rgba(34, 24, 14, 0.12);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, opacity 0.16s ease;
+      z-index: 14;
+      white-space: nowrap;
+    }
+
+    .prophet-node.type-major {
+      background: var(--major-soft);
+      color: #6B1D1D;
+      border-color: rgba(140, 45, 45, 0.45);
+    }
+
+    .prophet-node.type-minor {
+      background: var(--minor-soft);
+      color: #164C3F;
+      border-color: rgba(38, 106, 90, 0.42);
+    }
+
+    .prophet-node:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 16px rgba(34, 24, 14, 0.22);
+      z-index: 30;
+    }
+
+    .prophet-node.is-selected {
+      transform: scale(1.08);
+      background: #26201A;
+      color: #FFF9EE;
+      border-color: #D49D42;
+      box-shadow: 0 0 0 4px rgba(176, 131, 56, 0.34), 0 6px 18px rgba(0, 0, 0, 0.28);
+      z-index: 35;
+    }
+
+    .prophet-node.is-dimmed {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .p-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: #FFF;
+      flex-shrink: 0;
+    }
+    .type-major .p-badge { background: var(--major); }
+    .type-minor .p-badge { background: var(--minor); }
+    .prophet-node.is-selected .p-badge { background: var(--accent-gold); }
+
+    .p-name {
+      font-family: var(--font-serif);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .p-dir-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* ================= PART 2: LOWER MAP & DETAIL SECTION ================= */
+    .lower-section {
+      flex: 1 1 auto;
+      min-height: 280px;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: #D8E2E6;
+    }
+
+    .map-pane {
+      flex: 1 1 68%;
+      position: relative;
+      height: 100%;
+    }
+
+    #prophetMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #CFE0E8;
+    }
+
+    #prophetMap.vintage-tint .leaflet-tile-pane {
+      filter: sepia(0.24) saturate(0.92) contrast(1.03);
+    }
+
+    .map-floating-title {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 450;
+      background: rgba(252, 249, 243, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 90px);
+    }
+
+    .map-floating-title strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+
+    .map-floating-title span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .map-style-fab {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 450;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(252, 249, 243, 0.95);
+      border: 1px solid var(--border-strong);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .map-style-fab:hover {
+      background: #FFF;
+    }
+
+    /* Custom Leaflet Prophet Location Pin */
+    .loc-pin-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loc-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--loc-color, #8C2D2D);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+    }
+
+    .loc-label {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(252, 249, 243, 0.96);
+      border: 1px solid rgba(56, 44, 30, 0.28);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #241E18;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .loc-pin-wrap.pos-top .loc-label {
+      top: auto;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .loc-pin-wrap.pos-left .loc-label {
+      top: 50%;
+      left: auto;
+      right: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+
+    .loc-pin-wrap.pos-right .loc-label {
+      top: 50%;
+      left: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+
+    .loc-label em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--loc-color, #8C2D2D);
+      margin-left: 4px;
+      font-size: 10px;
+    }
+
+    /* Selected Prophet Info Panel (Right side of lower half) */
+    .detail-pane {
+      flex: 0 0 348px;
+      width: 348px;
+      max-width: 40vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1.5px solid var(--border-strong);
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      z-index: 460;
+    }
+    .detail-pane::-webkit-scrollbar { width: 6px; }
+    .detail-pane::-webkit-scrollbar-thumb {
+      background: rgba(94, 76, 54, 0.24);
+      border-radius: 99px;
+    }
+
+    .dp-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .dp-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #FFF;
+    }
+
+    .dp-title {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 900;
+      margin: 0 0 6px;
+      color: var(--ink-primary);
+    }
+
+    .dp-meta {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .dp-verse-box {
+      background: #F5EEDB;
+      border: 1px solid rgba(176, 131, 56, 0.35);
+      border-left: 3.5px solid var(--accent-gold);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .dp-verse-text {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      line-height: 1.72;
+      color: #2A2116;
+      margin: 0 0 4px;
+    }
+
+    .dp-verse-ref {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #7D5312;
+      text-align: right;
+    }
+
+    .dp-subhead {
+      font-family: var(--font-serif);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 10px 0 6px;
+    }
+
+    .dp-loc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .dp-loc-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #FFF;
+      border: 1px solid var(--border-soft);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .dp-loc-btn:hover {
+      border-color: var(--accent-gold);
+      background: #FFFDF8;
+    }
+
+    .dp-loc-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      color: #FFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dp-loc-name {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+    }
+
+    .dp-loc-desc {
+      font-size: 0.77rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+      margin-top: 2px;
+    }
+
+    .dp-kings-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .dp-king-chip {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-soft);
+    }
+    .dp-king-chip:hover {
+      background: #26201A;
+      color: #FFF;
+    }
+
+    /* ================= FLOATING HOVER / TAP POPOVER CARD ================= */
+    .hover-card {
+      position: fixed;
+      z-index: 1400;
+      width: 345px;
+      max-width: calc(100vw - 24px);
+      background: rgba(255, 253, 248, 0.98);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      box-shadow: var(--shadow-lg);
+      padding: 13px 15px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .hover-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hover-card.pinned {
+      pointer-events: auto;
+    }
+
+    .hc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hc-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--ink-primary);
+    }
+
+    .hc-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #FFF;
+      white-space: nowrap;
+    }
+
+    .hc-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .hc-scripture {
+      background: #F6EFE0;
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-serif);
+      font-size: 0.89rem;
+      line-height: 1.68;
+      color: #2A2116;
+      margin-bottom: 6px;
+    }
+
+    .hc-scripture-ref {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7D5312;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .hc-hint {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hc-behavior-block {
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .hc-behavior-block:last-child { margin-bottom: 0; }
+
+    .hc-good {
+      background: #EAF5EE;
+      border-left: 3px solid var(--king-good);
+      color: #1F4A30;
+    }
+
+    .hc-bad {
+      background: #FAECEC;
+      border-left: 3px solid var(--king-bad);
+      color: #6B2323;
+    }
+
+    .hc-behavior-label {
+      font-weight: 800;
+      font-size: 0.75rem;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .hc-close-btn {
+      display: none;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .hover-card.pinned .hc-close-btn {
+      display: inline-block;
+    }
+
+    /* ================= MOBILE RESPONSIVE (<= 880px) ================= */
+    @media (max-width: 880px) {
+      html, body {
+        overflow-y: auto;
+        height: auto;
+      }
+
+      .app-header {
+        height: auto;
+        min-height: 52px;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.94rem; }
+
+      .header-filters {
+        order: 3;
+        width: 100%;
+        padding-top: 2px;
+      }
+
+      .split-layout {
+        height: auto;
+        overflow: visible;
+      }
+
+      .timeline-section {
+        flex: none;
+        height: 312px;
+        max-height: none;
+      }
+
+      .axis-labels-col {
+        width: 84px;
+      }
+
+      .axis-lbl {
+        padding: 4px 6px;
+      }
+      .axis-lbl strong { font-size: 0.75rem; }
+      .axis-lbl span { font-size: 0.63rem; }
+
+      .lower-section {
+        flex: none;
+        flex-direction: column;
+        height: auto;
+      }
+
+      .map-pane {
+        flex: none;
+        width: 100%;
+        height: 380px;
+      }
+
+      .detail-pane {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border-left: none;
+        border-top: 1.5px solid var(--border-strong);
+        overflow: visible;
+        padding: 16px 14px 30px;
+      }
+
+      .timeline-legend {
+        display: none;
+      }
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(252, 249, 243, 0.78) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="brand-group">
+      <a href="../../index.html" class="home-back-link" title="返回網站主頁">← 主頁</a>
+      <div>
+        <div class="brand-title">大小先知書 · 歷史時間軸與地圖</div>
+        <div class="brand-sub">BC 930–425 · 南北國君王與先知事奉對照</div>
+      </div>
+    </div>
+
+    <div class="header-filters" id="filterPills" role="group" aria-label="篩選先知類別">
+      <button type="button" class="f-pill active" data-filter="all">全部先知 (16)</button>
+      <button type="button" class="f-pill" data-filter="major">大先知書 (4位/5卷)</button>
+      <button type="button" class="f-pill" data-filter="minor">小先知書 (12卷)</button>
+      <button type="button" class="f-pill" data-filter="north">↑ 向北國發言</button>
+      <button type="button" class="f-pill" data-filter="south">↓ 向南國發言</button>
+    </div>
+
+    <div class="header-tools">
+      <button type="button" class="hdr-btn" id="btnFontSize" title="切換標準 / 大字閱讀">A+ 大字</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN VERTICAL SPLIT ================= -->
+  <main class="split-layout">
+    <!-- UPPER HALF: THREE-AXIS HISTORICAL TIMELINE -->
+    <section class="timeline-section" aria-label="南北國與大小先知歷史時間軸">
+      <div class="timeline-toolbar">
+        <div class="era-jumps">
+          <span style="font-size:0.74rem;font-weight:700;color:var(--ink-muted);white-space:nowrap;">快速定位：</span>
+          <button type="button" class="era-btn" data-jump-year="925">分裂初期 (BC 930)</button>
+          <button type="button" class="era-btn" data-jump-year="785">亞述危機 (BC 780)</button>
+          <button type="button" class="era-btn" data-jump-year="722">北國滅亡 (BC 722)</button>
+          <button type="button" class="era-btn" data-jump-year="625">巴比倫時期 (BC 620)</button>
+          <button type="button" class="era-btn" data-jump-year="538">被擄與歸回 (BC 538)</button>
+        </div>
+
+        <div class="timeline-legend" aria-label="圖例說明">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--major)"></span>大先知</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--minor)"></span>小先知</span>
+          <span class="leg-item" style="color:var(--north)"><span class="leg-line"></span>↑ 向北國</span>
+          <span class="leg-item" style="color:var(--south)"><span class="leg-line"></span>↓ 向南國</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--king-good)"></span>好王</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--king-mixed)"></span>先好後壞/悔改</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--king-bad)"></span>惡王</span>
+        </div>
+
+        <div class="tl-zoom-group">
+          <button type="button" class="tl-small-btn" id="btnZoomOut" title="縮小時間軸">－</button>
+          <button type="button" class="tl-small-btn" id="btnZoomIn" title="展開時間軸">＋</button>
+        </div>
+      </div>
+
+      <div class="timeline-body">
+        <!-- Sticky Left Axis Labels -->
+        <div class="axis-labels-col">
+          <div class="axis-lbl axis-lbl-north">
+            <strong>上方軸：北王</strong>
+            <span>以色列諸王 (930–722 BC)<br/>移入看善惡行為</span>
+          </div>
+          <div class="axis-lbl axis-lbl-mid">
+            <strong>中間軸：年分與先知</strong>
+            <span>西元前年分 &amp; 大小先知<br/>移入看經文・點擊看地圖</span>
+          </div>
+          <div class="axis-lbl axis-lbl-south">
+            <strong>下方軸：南王</strong>
+            <span>猶大諸王與歸回 (930–425)<br/>移入看善惡行為</span>
+          </div>
+        </div>
+
+        <!-- Scrollable 3-Axis Canvas -->
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-canvas" id="timelineCanvas">
+            <div class="track-band track-north"></div>
+            <div class="track-band track-mid"></div>
+            <div class="track-band track-south"></div>
+            <div class="year-ruler" id="yearRuler"></div>
+            <svg class="guide-svg" id="guideSvg"></svg>
+            <div id="milestonesLayer"></div>
+            <div id="northKingsLayer"></div>
+            <div id="prophetsLayer"></div>
+            <div id="southKingsLayer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOWER HALF: INTERACTIVE LOCATION MAP + SELECTED PROPHET PANEL -->
+    <section class="lower-section" aria-label="先知出現地點地圖與詳細導覽">
+      <div class="map-pane">
+        <div id="prophetMap" class="vintage-tint"></div>
+        <div class="map-floating-title" id="mapFloatingTitle">
+          <strong>請點選上方時間軸的先知</strong>
+          <span>下方地圖將顯示該先知出生、傳道或被擄的地點</span>
+        </div>
+        <button type="button" class="map-style-fab" id="btnToggleMapStyle" title="切換古地貌與現代地圖">🗺️ 古地貌</button>
+      </div>
+
+      <aside class="detail-pane" id="detailPane" aria-label="選定先知的地點與經文資訊"></aside>
+    </section>
+  </main>
+
+  <!-- FLOATING HOVER / TAP POPOVER (FOR PROPHET SCRIPTURE OR KING GOOD/BAD DEEDS) -->
+  <div class="hover-card" id="hoverCard" role="tooltip" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    /* =========================================================================
+       DATA: NORTHERN KINGS (19), SOUTHERN KINGS (20 + 2 POST-EXILIC ERAS),
+             MAJOR & MINOR PROPHETS (16 PROPHETS / 17 BOOKS)
+       ========================================================================= */
+
+    const TIMELINE_START = 935; // BC 935 (left)
+    const TIMELINE_END = 415;   // BC 415 (right)
+
+    const NORTH_KINGS = [
+      {
+        id: "n-jeroboam1", name: "耶羅波安一世", start: 930, end: 909, rating: "bad",
+        ref: "王上 12–14 章",
+        good: "早年勤勉幹練，曾獲所羅門賞識管理約瑟家工程；透過先知亞希雅領受十個支派應許。",
+        bad: "為怕百姓回耶路撒冷朝聖，在伯特利與但鑄造兩隻金牛犢、另立非利未人作祭司並私改節期，成為後代惡王效法的「耶羅波安的罪」。"
+      },
+      {
+        id: "n-nadab", name: "拿答", start: 909, end: 908, rating: "bad",
+        ref: "王上 15:25–31",
+        good: "聖經未記其屬靈善行，僅記其率軍圍攻非利士人的基比頓城。",
+        bad: "行耶和華眼中看為惡的事，效法父親耶羅波安拜金牛犢，使以色列人陷在罪裡，在位僅二年即被巴沙殺害。"
+      },
+      {
+        id: "n-baasha", name: "巴沙", start: 908, end: 886, rating: "bad",
+        ref: "王上 15:33–16:7",
+        good: "在位二十四年具軍事能力，除滅了耶羅波安犯罪的王朝（成就先知亞希雅預言）。",
+        bad: "卻步上同樣的偶像崇拜後塵，又殘暴流血、持續攻打南國猶大，遭先知耶戶嚴厲責備。"
+      },
+      {
+        id: "n-elah", name: "以拉", start: 886, end: 885, rating: "bad",
+        ref: "王上 16:8–14",
+        good: "聖經未記載其善行。",
+        bad: "繼續拜偶像惹神發怒；軍隊在外苦戰時卻在得撒宮中喝醉酒，遭臣僕心利趁機弒殺。"
+      },
+      {
+        id: "n-zimri", name: "心利", start: 885, end: 884.5, labelYear: "885 (7天)", rating: "bad",
+        ref: "王上 16:15–20",
+        good: "聖經未記載其善行。",
+        bad: "叛變弒君並殺盡巴沙全家，作王僅七天就被暗利圍攻，放火燒王宮自焚身亡。"
+      },
+      {
+        id: "n-omri", name: "暗利", start: 885, end: 874, rating: "bad",
+        ref: "王上 16:21–28",
+        good: "具卓越政治與軍事才能，買下撒瑪利亞山建造堅固的新都「撒瑪利亞」，奠定北國國際影響力。",
+        bad: "行惡比他以前的列王更甚，效法耶羅波安一切所行的，並與西頓聯姻為巴力崇拜大開門戶。"
+      },
+      {
+        id: "n-ahab", name: "亞哈", start: 874, end: 853, rating: "bad",
+        ref: "王上 16:29–22:40",
+        good: "曾大敗亞蘭軍隊、建造象牙宮；在先知以利亞宣告審判後，曾一度撕裂衣服、禁食披麻自卑，神因而暫緩降災。",
+        bad: "娶邪惡的耶洗別為妻，在撒瑪利亞建巴力廟、殺害耶和華先知、謀奪拿伯葡萄園，行惡勝過以前所有君王。"
+      },
+      {
+        id: "n-ahaziah-n", name: "亞哈謝", start: 853, end: 852, rating: "bad",
+        ref: "王上 22:51–王下 1:18",
+        good: "聖經未記載其屬靈善行。",
+        bad: "效法父母亞哈與耶洗別事奉巴力；從樓上摔傷後不求問耶和華，竟差人求問以革倫假神巴力西卜，受以利亞宣告必死。"
+      },
+      {
+        id: "n-joram-n", name: "約蘭", start: 852, end: 841, rating: "bad",
+        ref: "王下 3–9 章",
+        good: "除掉了父親亞哈所造的巴力柱像，偶爾願意聽從先知以利沙的軍事提醒。",
+        bad: "仍緊守耶羅波安的金牛犢偶像之罪不肯離開，陷入亞蘭圍城饑荒時甚至埋怨神、揚言殺害以利沙。"
+      },
+      {
+        id: "n-jehu", name: "耶戶", start: 841, end: 814, rating: "mixed",
+        ref: "王下 9–10 章",
+        good: "受膏執行神對亞哈家的審判，徹底拆毀巴力廟、從以色列中滅絕巴力崇拜，獲神應許子孫坐國位直到四代。",
+        bad: "並未盡心遵守耶和華律法，仍保留伯特利與但的金牛犢，且在耶斯列流血過於殘暴（遭何西阿書 1:4 追討）。"
+      },
+      {
+        id: "n-jehoahaz-n", name: "約哈斯", start: 814, end: 798, rating: "bad",
+        ref: "王下 13:1–9",
+        good: "在亞蘭王哈薛極度欺壓時，曾懇求耶和華的恩典，神看見以色列受苦便賜下拯救者。",
+        bad: "蒙拯救後仍不離棄金牛犢之罪，且讓亞舍拉木偶繼續留在撒瑪利亞。"
+      },
+      {
+        id: "n-jehoash-n", name: "約阿施", start: 798, end: 782, rating: "bad",
+        ref: "王下 13:10–14:16",
+        good: "對病危的先知以利沙極為敬重哭泣，並照先知預言三次打敗亞蘭收復失地。",
+        bad: "仍行耶和華眼中看為惡的事不離金牛犢；打敗南國猶大後驕傲拆毀耶路撒冷城牆並掠奪聖殿金銀。"
+      },
+      {
+        id: "n-jeroboam2", name: "耶羅波安二世", start: 793, end: 753, rating: "bad",
+        ref: "王下 14:23–29",
+        good: "照先知約拿的預言收復以色列自哈馬口至亞拉巴海的極盛疆界，帶來北國史上最繁榮安定的時期。",
+        bad: "在富足中信仰徹底腐化，縱容拜金牛犢、豪奢享樂、賄賂司法與欺壓窮人（阿摩司與何西阿嚴厲指責的時代）。"
+      },
+      {
+        id: "n-zechariah", name: "撒迦利亞", start: 753, end: 752, labelYear: "753 (6月)", rating: "bad",
+        ref: "王下 15:8–12",
+        good: "聖經未記載其善行（耶戶王朝第四代結束）。",
+        bad: "效法列祖行耶和華眼中看為惡的事，作王僅六個月就在百姓面前被沙龍謀殺。"
+      },
+      {
+        id: "n-shallum", name: "沙龍", start: 752, end: 751.5, labelYear: "752 (1月)", rating: "bad",
+        ref: "王下 15:13–15",
+        good: "聖經未記載其善行。",
+        bad: "結黨謀殺撒迦利亞篡位，在位僅一個月即被米拿現殺死，北國陷入政變動盪。"
+      },
+      {
+        id: "n-menahem", name: "米拿現", start: 752, end: 742, rating: "bad",
+        ref: "王下 15:16–22",
+        good: "聖經未記屬靈善行，僅以重金暫緩亞述王普勒（提革拉毘列色三世）的入侵。",
+        bad: "極度殘暴（攻城時竟剖開孕婦），且向國內富戶強徵重稅進貢亞述，終身不離金牛犢偶像之罪。"
+      },
+      {
+        id: "n-pekahiah", name: "比加轄", start: 742, end: 740, rating: "bad",
+        ref: "王下 15:23–26",
+        good: "聖經未記載其善行。",
+        bad: "行耶和華眼中看為惡的事，僅在位二年便在王宮衛所被將軍比加刺殺。"
+      },
+      {
+        id: "n-pekah", name: "比加", start: 740, end: 732, rating: "bad",
+        ref: "王下 15:27–31；賽 7 章",
+        good: "曾發起反抗亞述壓迫的聯盟（但方式不靠神）。",
+        bad: "拜金牛犢行惡，且與亞蘭王利汛聯手攻打南國兄弟猶大、大肆殺戮掠奪，招致亞述入侵擄走加利利等地百姓。"
+      },
+      {
+        id: "n-hoshea", name: "何細亞", start: 732, end: 722, rating: "bad",
+        ref: "王下 17:1–23",
+        good: "聖經評價他雖行惡，但「不如在他以前的以色列諸王」（沒有那麼極端）。",
+        bad: "暗中背叛亞述轉求埃及援助而不歸向耶和華，最終招致亞述圍攻撒瑪利亞三年，BC 722 北國正式滅亡被擄。"
+      }
+    ];
+
+    const SOUTH_KINGS = [
+      {
+        id: "s-rehoboam", name: "羅波安", start: 930, end: 913, rating: "bad",
+        ref: "王上 12, 14 章；代下 10–12 章",
+        good: "聽從先知示瑪雅的話免於內戰；修築猶大堅固城；遭埃及王示撒攻打時曾自卑悔改，使耶路撒冷免於全毀。",
+        bad: "棄絕老臣良言改聽少年傲慢建議，以重軛逼走十支派導致王國分裂；國中大築邱壇、拜偶像並容許廟妓。"
+      },
+      {
+        id: "s-abijam", name: "亞比央", start: 913, end: 910, rating: "bad",
+        ref: "王上 15:1–8；代下 13 章",
+        good: "與北國耶羅波安對陣時，曾高聲呼籲倚靠耶和華並指出猶大仍保有合法聖殿祭司，因而蒙神賜大勝。",
+        bad: "個人心不誠實像祖父大衛，仍行父親羅波安所行的一切惡與偶像陋習。"
+      },
+      {
+        id: "s-asa", name: "亞撒", start: 910, end: 869, rating: "good",
+        ref: "王上 15:9–24；代下 14–16 章",
+        good: "大行宗教改革！除盡偶像與孌童、大義滅親貶去拜偶像的祖母瑪迦太后位分；遇百萬古實大軍時迫切呼求神而大勝。",
+        bad: "晚年信心退步：遇北國巴沙威脅時竟挪用聖殿金銀賄賂亞蘭王，還惱怒囚禁指責他的先知哈拿尼，腳病時只求醫生不求神。"
+      },
+      {
+        id: "s-jehoshaphat", name: "約沙法", start: 872, end: 848, rating: "good",
+        ref: "王上 22 章；代下 17–20 章",
+        good: "差派領袖與利未人走遍猶大教導耶和華律法、建立公正司法；遇三國聯軍壓境時禁食禱告，派詩班在前歌唱讚美而大獲全勝！",
+        bad: "過度與北國惡王亞哈結親聯手（娶亞哈女兒亞她利雅為媳），險些在戰場喪命，也為南國引進了可怕的巴力毒害。"
+      },
+      {
+        id: "s-joram-s", name: "約蘭", start: 848, end: 841, rating: "bad",
+        ref: "王下 8:16–24；代下 21 章",
+        good: "聖經未記載其善行。",
+        bad: "受妻子亞她利雅影響效法亞哈家拜巴力，登基後殘殺親生六位兄弟，引誘猶大人行邪淫，遭以利亞書信警告，患腸病極苦而死。"
+      },
+      {
+        id: "s-ahaziah-s", name: "亞哈謝", start: 841, end: 840.5, labelYear: "841 (1年)", rating: "bad",
+        ref: "王下 8:25–9:28；代下 22 章",
+        good: "聖經未記載其善行。",
+        bad: "聽從惡母亞她利雅的惡謀，行亞哈家的道，在探望北王約蘭時一併被耶戶所殺。"
+      },
+      {
+        id: "s-athaliah", name: "亞她利雅", start: 841, end: 835, rating: "bad",
+        ref: "王下 11 章；代下 22–23 章",
+        good: "聖經未記載其善行（猶大唯一篡位女君主）。",
+        bad: "為奪取王位竟大肆剿滅大衛王室子孫（幸得約示巴藏起嬰兒約阿施），在耶路撒冷推崇巴力崇拜、拆毀聖殿物件。"
+      },
+      {
+        id: "s-joash-s", name: "約阿施", start: 835, end: 796, rating: "mixed",
+        ref: "王下 12 章；代下 24 章",
+        good: "在忠心大祭司耶何耶大教導下，前期行耶和華眼中看為正的事，發起百姓奉獻箱大舉修葺殘破的聖殿。",
+        bad: "耶何耶大去世後立刻聽從邪惡首領轉拜偶像，甚至忘恩負義，在聖殿院內用石頭打死勸戒他的耶何耶大兒子——先知撒迦利亞！"
+      },
+      {
+        id: "s-amaziah", name: "亞瑪謝", start: 796, end: 767, rating: "mixed",
+        ref: "王下 14 章；代下 25 章",
+        good: "前期遵守摩西律法（處決弒父者卻不株連其子），也曾聽神人的話放棄依靠北國雇傭軍而打敗以東。",
+        bad: "得勝以東後竟把戰敗國以東的偶像帶回敬拜，還狂妄挑戰北國約阿施，導致耶路撒冷城牆被拆、聖殿被掠。"
+      },
+      {
+        id: "s-uzziah", name: "烏西雅 (亞撒利雅)", start: 792, end: 740, rating: "mixed",
+        ref: "王下 15 章；代下 26 章",
+        good: "在位 52 年，尋求神的日子大大亨通！興修農牧水池、打造精良軍械、使猶大國勢達分裂後高峰（以賽亞於其崩年蒙召）。",
+        bad: "強盛後心高氣傲，無視祭司攔阻擅闖聖殿香壇燒香，額頭立刻長大痲瘋直到死日，與神殿隔絕。"
+      },
+      {
+        id: "s-jotham", name: "約坦", start: 750, end: 735, rating: "good",
+        ref: "王下 15:32–38；代下 27 章",
+        good: "行耶和華眼中看為正的事，在耶和華面前行正道而日益強盛；建造聖殿上門與堅固城邑，且記取父親教訓不擅入聖殿。",
+        bad: "仍未將百姓獻祭燒香的邱壇完全廢去，未能徹底遏止民間日益敗壞的風氣。"
+      },
+      {
+        id: "s-ahaz", name: "亞哈斯", start: 735, end: 715, rating: "bad",
+        ref: "王下 16 章；代下 28 章；賽 7 章",
+        good: "聖經未記屬靈善行（以賽亞曾向他賜下「以馬內利」兆頭，他卻假意推辭拒絕信靠）。",
+        bad: "猶大最敗壞的王之一！甚至使兒子經火獻祭、仿造大馬色異教祭壇擺進聖殿、封閉聖殿大門，並以聖殿金銀向亞述稱臣。"
+      },
+      {
+        id: "s-hezekiah", name: "希西家", start: 715, end: 686, rating: "good",
+        ref: "王下 18–20 章；賽 36–39 章",
+        good: "空前絕後的專心倚靠神！廢去邱壇、打碎被當作偶像的銅蛇、重開聖殿大守逾越節；遭亞述大軍壓境時把恐嚇信鋪在神前禱告，一夜奇蹟擊退十八萬五千敵軍！",
+        bad: "病癒蒙神延長十五年壽命後一度心高氣傲，向巴比倫使者炫耀國庫寶物，招致以賽亞預言日後巴比倫必來擄掠。"
+      },
+      {
+        id: "s-manasseh", name: "瑪拿西", start: 697, end: 642, rating: "mixed",
+        ref: "王下 21 章；代下 33 章",
+        good: "晚年被亞述用鐃鉤銅鍊擄到巴比倫後，在急難中「極其自卑、懇求耶和華」，蒙神垂聽帶回耶路撒冷後除掉外邦神像、重修祭壇。",
+        bad: "在位 55 年大部分時間行盡極惡：重建邱壇、在聖殿內立亞舍拉像、行邪術使兒女經火、大流無辜人的血（傳統認為鋸死以賽亞），導致猶大終致被擄的審判無可挽回。"
+      },
+      {
+        id: "s-amon", name: "亞們", start: 642, end: 640, rating: "bad",
+        ref: "王下 21:19–26；代下 33:21–25",
+        good: "聖經未記載其善行。",
+        bad: "專學父親瑪拿西早年的拜偶像大惡，卻不學父親晚年的謙卑悔改，在位僅二年即遭臣僕在宮中刺殺。"
+      },
+      {
+        id: "s-josiah", name: "約西亞", start: 640, end: 609, rating: "good",
+        ref: "王下 22–23 章；代下 34–35 章",
+        good: "八歲登基，十六歲即尋求神！徹底潔淨猶大與北國伯特利的偶像；修殿發現律法書時撕裂衣服悔改，率全國與神重新立約並守最盛大的逾越節。",
+        bad: "晚年未求問神，執意化裝出兵米吉多攔阻埃及法老尼哥北上，結果中箭重傷身亡，令耶利米與全國為他悲傷作哀歌。"
+      },
+      {
+        id: "s-jehoahaz-s", name: "約哈斯", start: 609, end: 608.7, labelYear: "609 (3月)", rating: "bad",
+        ref: "王下 23:31–34",
+        good: "聖經未記載其善行。",
+        bad: "未效法賢父約西亞，反行列祖所行一切惡事，作王僅三個月就被埃及法老尼哥鎖拿帶往埃及客死他鄉。"
+      },
+      {
+        id: "s-jehoiakim", name: "約雅敬", start: 609, end: 598, rating: "bad",
+        ref: "王下 23:36–24:6；耶 36 章",
+        good: "聖經未記載其善行。",
+        bad: "苛徵重稅又剝削工人蓋豪華王宮、殺害先知烏利亞；聽見耶利米的書卷宣讀時竟毫不畏懼，拿文士的刀割破書卷扔進火盆燒毀！"
+      },
+      {
+        id: "s-jehoiachin", name: "約雅斤", start: 598, end: 597.7, labelYear: "598 (3月)", rating: "bad",
+        ref: "王下 24:8–17；25:27–30",
+        good: "面對巴比倫王尼布甲尼撒圍城時出城投降，使耶路撒冷暫免立刻毀滅；被囚 37 年後獲巴比倫王恩待抬頭，存留大衛王室血脈。",
+        bad: "短暫在位三個月仍效法父親約雅敬行耶和華眼中看為惡的事，與先知以西結同批被擄往巴比倫。"
+      },
+      {
+        id: "s-zedekiah", name: "西底家", start: 597, end: 586, rating: "bad",
+        ref: "王下 24:18–25:7；耶 37–39 章",
+        good: "內心其實敬畏神話語，曾暗中求問耶利米並派古實人以伯米勒把耶利米從淤泥枯井中救上來。",
+        bad: "優柔寡斷怕人勝過怕神！背棄指著神起誓效忠巴比倫的盟約、一再拒絕耶利米的順服勸告，終致 BC 586 聖殿被焚、雙眼被剜擄往巴比倫。"
+      },
+      {
+        id: "s-exile", name: "被擄巴比倫時期", start: 586, end: 538, rating: "era",
+        ref: "代下 36:20–21；但以理書；以西結書",
+        good: "百姓在異鄉痛定思痛徹底戒除了偶像崇拜，興起會堂敬拜與抄寫聖經傳統，並湧現但以理、以西結等忠心見證人。",
+        bad: "原是因歷代君王與百姓硬著頸項拜偶像、藐視先知警告、不守安息年而承受的七十年管教。"
+      },
+      {
+        id: "s-return", name: "歸回重建（所羅巴伯・以斯拉・尼希米）", start: 538, end: 425, rating: "era",
+        ref: "以斯拉記；尼希米記；哈該書；瑪拉基書",
+        good: "波斯王古列下詔放回餘民；所羅巴伯重建第二聖殿、以斯拉宣讀教導律法、尼希米 52 天重建耶路撒冷城牆。",
+        bad: "重建初期一度因自顧蓋天花板房屋而停工十六年；後期又出現與外邦通婚、奉獻敷衍（獻瞎眼瘸腿祭物）與虧欠十一奉獻等靈性冷淡。"
+      }
+    ];
+
+    /* 16 Writing Prophets (covering all 17 Major & Minor Prophetic Books) */
+    const PROPHETS = [
+      {
+        id: "obadiah",
+        name: "俄巴底亞",
+        book: "俄巴底亞書（舊約最短）",
+        type: "minor",
+        start: 848, end: 841,
+        dateLabel: "約 BC 848–841（傳統約蘭時期；部分學者主張 BC 586）",
+        target: "south",
+        targetLabel: "審判以東・安慰南國猶大",
+        kings: ["南王：約蘭（或西底家時期）"],
+        verse: "「你這住在山穴中、居所在高處的啊，你因狂傲自欺……你雖如大鷹高飛，在星宿之間搭窩，我必從那裡拉下你來。這是耶和華說的。」",
+        verseRef: "俄巴底亞書 1:3–4",
+        theme: "宣告以東（以掃後裔）因在兄弟猶大遭難時幸災樂禍、趁火打劫而必受公義報應，並應許「國度就歸耶和華了」。",
+        locations: [
+          { name: "耶路撒冷／猶大", role: "先知背景與安慰對象", lat: 31.7767, lng: 35.2345, desc: "在猶大遭外敵掠奪時向南國百姓宣告神的公義與復興應許。" },
+          { name: "西拉／佩特拉（以東）", role: "預言審判之地", lat: 30.3285, lng: 35.4444, desc: "以東人居住在峻峭的紅岩山穴高處自以為固若金湯，先知宣告神必降卑他們的驕傲。" }
+        ]
+      },
+      {
+        id: "joel",
+        name: "約珥",
+        book: "約珥書",
+        type: "minor",
+        start: 835, end: 805,
+        dateLabel: "約 BC 835–805（約阿施早期）",
+        target: "south",
+        targetLabel: "向南國猶大發言",
+        kings: ["南王：約阿施（幼年・大祭司耶何耶大輔政期）"],
+        verse: "「你們要撕裂心腸，不撕裂衣服。歸向耶和華你們的神……以後，我要將我的靈澆灌凡有血氣的。」",
+        verseRef: "約珥書 2:13, 28",
+        theme: "借一場空前蝗災呼召猶大全國禁食悔改、預告「耶和華的日子」，並發出新約五旬節應驗的聖靈澆灌應許。",
+        locations: [
+          { name: "耶路撒冷（錫安山與約沙法谷）", role: "吹角召會與事奉中心", lat: 31.7767, lng: 35.2345, labelPos: "bottom", desc: "熟悉聖殿祭祀，在錫安吹角呼召祭司與百姓撕裂心腸歸向神，並預言萬民將於約沙法谷受審判。" }
+        ]
+      },
+      {
+        id: "jonah",
+        name: "約拿",
+        book: "約拿書",
+        type: "minor",
+        start: 785, end: 760,
+        dateLabel: "約 BC 785–760",
+        target: "north",
+        targetLabel: "北國先知・奉差往亞述尼尼微",
+        kings: ["北王：耶羅波安二世（王下 14:25 記載約拿預言其復土）"],
+        verse: "「我知道你是有恩典、有憐憫的神，不輕易發怒，有豐盛的慈愛，並且後悔不降所說的災。」",
+        verseRef: "約拿書 4:2",
+        theme: "展現神超越狹隘民族主義的普世憐憫——連殘暴敵國亞述首都尼尼微悔改，神都樂意赦免！",
+        locations: [
+          { name: "迦特希弗（北國加利利）", role: "出生地", lat: 32.7485, lng: 35.3315, labelPos: "top", desc: "位於北國西布倫支派境內（拿撒勒附近），約拿在此預言耶羅波安二世收復疆界。" },
+          { name: "約帕港", role: "逃跑上船之地", lat: 32.0543, lng: 34.7521, labelPos: "bottom", desc: "不願往東北去尼尼微，反倒買票搭船往地中海西方的他施逃避耶和華，途中遇大風被大魚吞下三日三夜。" },
+          { name: "尼尼微（亞述首都）", role: "奉差宣講悔改之地", lat: 36.3594, lng: 43.1528, labelPos: "bottom", desc: "今伊拉克摩蘇爾對岸。約拿宣告四十日必傾覆，竟使自君王至百姓披麻禁食悔改，全城十二萬餘人蒙神憐憫！" }
+        ]
+      },
+      {
+        id: "amos",
+        name: "阿摩司",
+        book: "阿摩司書",
+        type: "minor",
+        start: 765, end: 750,
+        dateLabel: "約 BC 765–750",
+        target: "north",
+        targetLabel: "南國牧人・北上向北國發言",
+        kings: ["北王：耶羅波安二世", "南王：烏西雅（同時期）"],
+        verse: "「惟願公平如大水滾滾，使公義如江河滔滔。」",
+        verseRef: "阿摩司書 5:24",
+        theme: "神呼召南國牧羊人兼修剪桑樹者北上，在北國經濟最繁榮之際，嚴厲斥責表面宗教熱誠卻欺壓窮人、踐踏公義的假敬虔。",
+        locations: [
+          { name: "提哥亞（南國猶大）", role: "故鄉與蒙召地", lat: 31.6365, lng: 35.2140, labelPos: "bottom", desc: "位於伯利恆南方曠野邊緣，阿摩司原本只是牧羊與修理桑樹的平民，卻蒙神呼召北上發預言。" },
+          { name: "伯特利（北國王室聖所）", role: "正面宣講與衝突地", lat: 31.9419, lng: 35.2219, labelPos: "right", desc: "在耶羅波安二世設立金牛犢的王室祭壇前直斥罪惡，遭祭司亞瑪謝驅逐仍不畏強權。" },
+          { name: "撒瑪利亞（北國首都）", role: "斥責奢華與不公之地", lat: 32.2764, lng: 35.1950, labelPos: "top", desc: "點名批判撒瑪利亞山中住象牙屋、躺象牙床卻出賣窮人的權貴（稱其為「巴珊母牛」）。" }
+        ]
+      },
+      {
+        id: "hosea",
+        name: "何西阿",
+        book: "何西阿書",
+        type: "minor",
+        start: 755, end: 715,
+        dateLabel: "約 BC 755–715",
+        target: "north",
+        targetLabel: "向北國以色列發言",
+        kings: ["北王：耶羅波安二世 → 何細亞（北國末世諸王）", "南王：烏西雅 → 希西家"],
+        verse: "「我喜愛良善（或譯：憐恤），不喜愛祭祀；喜愛認識神，勝於燔祭。」",
+        verseRef: "何西阿書 6:6",
+        theme: "藉著先知自己迎娶不忠妻子歌篾、又用重金贖回她的心碎婚姻經歷，刻畫神對背道以色列既痛心管教又不離不棄的忠貞大愛。",
+        locations: [
+          { name: "撒瑪利亞（北國以色列）", role: "主要事奉地", lat: 32.2764, lng: 35.1950, labelPos: "left", desc: "何西阿是唯一出身北國本土的寫作先知，親眼見證耶羅波安二世後六王政變與 BC 722 亡國悲劇。" },
+          { name: "耶斯列谷", role: "象徵命名與歷史場景", lat: 32.5580, lng: 35.3270, labelPos: "top", desc: "神命何西阿給長子取名「耶斯列」，既追討耶戶家流血之罪，也預言神將重新「栽種」歸回的百姓。" },
+          { name: "伯特利（伯亞文）", role: "批判偶像崇拜地", lat: 31.9419, lng: 35.2219, labelPos: "bottom", desc: "何西阿諷刺原本名為「神殿」的伯特利，因金牛犢淪為「罪孽之家（伯亞文）」。" }
+        ]
+      },
+      {
+        id: "isaiah",
+        name: "以賽亞",
+        book: "以賽亞書（大先知書）",
+        type: "major",
+        start: 740, end: 681,
+        dateLabel: "約 BC 740–681（事奉近 60 年）",
+        target: "south",
+        targetLabel: "向南國猶大王室與百姓發言",
+        kings: ["南王：烏西雅、約坦、亞哈斯、希西家（及瑪拿西初年）"],
+        verse: "「哪知他為我們的過犯受害，為我們的罪孽壓傷。因他受的刑罰，我們得平安；因他受的鞭傷，我們得醫治。」",
+        verseRef: "以賽亞書 53:5",
+        theme: "素有「第五福音書」美譽！前半部宣告對猶大與列國的審判、呼召信靠聖潔真神；後半部以極致光輝預言安慰歸回與受苦僕人彌賽亞的救贖。",
+        locations: [
+          { name: "耶路撒冷（聖殿與上池水溝頭）", role: "蒙召與終生事奉中心", lat: 31.7767, lng: 35.2345, labelPos: "top", desc: "烏西雅王崩年於聖殿見榮耀異象回應「我在這裡，請差遣我！」；畢生在耶路撒冷勸戒亞哈斯（賜下以馬內利預言）並堅固希西家。" },
+          { name: "拉吉（亞述威脅前線）", role: "西拿基立圍城歷史背景", lat: 31.5653, lng: 34.8492, labelPos: "bottom", desc: "以賽亞書 36 章記載亞述王西拿基立從拉吉派大軍威脅耶路撒冷，以賽亞堅定宣告神必保護聖城，一夜奇蹟擊退敵軍。" }
+        ]
+      },
+      {
+        id: "micah",
+        name: "彌迦",
+        book: "彌迦書",
+        type: "minor",
+        start: 735, end: 700,
+        dateLabel: "約 BC 735–700",
+        target: "both",
+        targetLabel: "向南國猶大（並警告北國撒瑪利亞）",
+        kings: ["南王：約坦、亞哈斯、希西家", "北王：比加、何細亞"],
+        verse: "「世人哪，耶和華已指示你何為善。他向你所要的是什麼呢？只要你行公義，好憐憫，存謙卑的心，與你的神同行。」",
+        verseRef: "彌迦書 6:8",
+        theme: "鄉村先知與貴族先知以賽亞同工呼應！痛斥地主官長貪婪剝削，同時宣告撒瑪利亞與耶路撒冷審判，並精準預言彌賽亞必降生於伯利恆。",
+        locations: [
+          { name: "摩利沙（猶大西南鄉間）", role: "故鄉", lat: 31.5928, lng: 34.8981, labelPos: "left", desc: "位於猶大低地（示非拉）的農村，使彌迦深刻體會弱勢農民被強權巧取豪奪的痛苦。" },
+          { name: "耶路撒冷", role: "向南國領袖宣講地", lat: 31.7767, lng: 35.2345, labelPos: "right", desc: "直接勸動希西家王悔改（耶 26:18–19 記載彌迦的預言曾免去當時耶路撒冷毀滅）。" },
+          { name: "伯利恆以法他", role: "預言彌賽亞降生地", lat: 31.7054, lng: 35.2024, labelPos: "bottom", desc: "彌迦書 5:2 提前七百年精準預言，那從亙古而出的君王必從微小的伯利恆出來！" },
+          { name: "撒瑪利亞（北國）", role: "同時警告審判之地", lat: 32.2764, lng: 35.1950, labelPos: "top", desc: "彌迦書 1:5–6 同時指向北國首都撒瑪利亞的罪孽與傾覆。" }
+        ]
+      },
+      {
+        id: "nahum",
+        name: "那鴻",
+        book: "那鴻書",
+        type: "minor",
+        start: 660, end: 615,
+        dateLabel: "約 BC 660–615（底比斯陷落後、尼尼微滅前）",
+        target: "south",
+        targetLabel: "宣告亞述滅亡・安慰南國猶大",
+        kings: ["南王：瑪拿西後期 / 約西亞"],
+        verse: "「耶和華本為善，在患難的日子為人的保障，並且認得那些投靠他的人。」",
+        verseRef: "那鴻書 1:7",
+        theme: "約拿之後約一百年，尼尼微故態復萌且更加殘暴。名字意為「安慰」的那鴻宣告公義的神必傾覆亞述帝國，讓飽受欺壓的猶大得享安慰。",
+        locations: [
+          { name: "伊勒歌斯（猶大／加利利）", role: "先知故鄉", lat: 31.6100, lng: 34.9100, desc: "那鴻為伊勒歌斯人（傳統位於猶大西南或加利利迦百農「那鴻之村」一帶），向受亞述壓迫的南國宣告好消息。" },
+          { name: "尼尼微（亞述首都）", role: "預言傾覆之地", lat: 36.3594, lng: 43.1528, desc: "那鴻以生動詩歌預言這座「流人血的城」必被洪水沖毀焚燒，果於 BC 612 應驗滅亡。" }
+        ]
+      },
+      {
+        id: "zephaniah",
+        name: "西番雅",
+        book: "西番雅書",
+        type: "minor",
+        start: 638, end: 622,
+        dateLabel: "約 BC 638–622（約西亞宗教改革前夕）",
+        target: "south",
+        targetLabel: "向南國猶大發言",
+        kings: ["南王：約西亞（希西家四代孫，具王室血統）"],
+        verse: "「耶和華你的神是施行拯救、大有能力的主。他在你中間必因你歡欣喜樂，默然愛你，且因你喜樂而歡呼。」",
+        verseRef: "西番雅書 3:17",
+        theme: "希西家的玄孫！在瑪拿西遺毒深重之際嚴肅宣告「耶和華大日」的審判，促成約西亞大復興，並以神對餘民「默然愛你」的絕美情歌收尾。",
+        locations: [
+          { name: "耶路撒冷（魚門・二城・瑪革提施）", role: "主要事奉地", lat: 31.7767, lng: 35.2345, desc: "對耶路撒冷各城區如數家珍，點名斥責在房頂敬拜天象、既拜耶和華又拜瑪勒堪的雙心信仰。" }
+        ]
+      },
+      {
+        id: "jeremiah",
+        name: "耶利米",
+        book: "耶利米書・耶利米哀歌（大先知書）",
+        type: "major",
+        start: 627, end: 580,
+        dateLabel: "約 BC 627–580（見證南國亡國）",
+        target: "south",
+        targetLabel: "向南國猶大末期五王發言",
+        kings: ["南王：約西亞、約哈斯、約雅敬、約雅斤、西底家"],
+        verse: "「耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。」",
+        verseRef: "耶利米書 29:11",
+        theme: "「流淚的先知」！孤身承受下獄、丟入淤泥枯井與通敵誣陷，仍忠心宣告審判並預言「七十年後歸回」與「寫在心版上的新約」。",
+        locations: [
+          { name: "亞拿突（便雅憫祭司城）", role: "出生地", lat: 31.8150, lng: 35.2630, desc: "位於耶路撒冷東北約 5 公里，耶利米出身祭司家族，卻連同鄉也曾密謀殺害他。" },
+          { name: "耶路撒冷（聖殿・護衛兵院）", role: "四十年哭泣事奉地", lat: 31.7767, lng: 35.2345, desc: "在聖殿門口呼籲悔改、在亡國前夕買地作歸回憑據、親眼目睹 BC 586 聖城焚毀寫下《耶利米哀歌》。" },
+          { name: "答比匿（埃及尼羅河三角洲）", role: "晚年被挾持前往之地", lat: 30.8617, lng: 32.1700, desc: "亡國後不顧耶利米勸阻逃往埃及的餘民將他強行帶至答比匿，他在埃及仍忠心預言到底。" }
+        ]
+      },
+      {
+        id: "habakkuk",
+        name: "哈巴谷",
+        book: "哈巴谷書",
+        type: "minor",
+        start: 612, end: 605,
+        dateLabel: "約 BC 612–605（迦勒底興起前夕）",
+        target: "south",
+        targetLabel: "向南國猶大發言（與神深度對話）",
+        kings: ["南王：約雅敬"],
+        verse: "「惟義人因信得生……雖然無花果樹不發旺，葡萄樹不結果……然而，我要因耶和華歡欣，因救我的神喜樂。」",
+        verseRef: "哈巴谷書 2:4；3:17–18",
+        theme: "極具哲理深度的「與神摔跤」書卷：先知坦誠質問神為何容許猶大不公、又為何用更殘暴的巴比倫懲罰猶大，最終從疑惑走向無條件信靠的讚美！",
+        locations: [
+          { name: "耶路撒冷（望樓與聖殿）", role: "禱告守望與獻詩之地", lat: 31.7767, lng: 35.2345, desc: "第 3 章結尾註明「交與伶長，用絲弦的樂器」，顯示哈巴谷極可能是熟悉聖殿詩班的利未人，站在望樓靜候神回應。" }
+        ]
+      },
+      {
+        id: "daniel",
+        name: "但以理",
+        book: "但以理書（大先知書）",
+        type: "major",
+        start: 605, end: 536,
+        dateLabel: "約 BC 605–536（橫跨巴比倫與波斯）",
+        target: "south",
+        targetLabel: "被擄猶大百姓・並向巴比倫波斯帝王見證",
+        kings: ["南王：約雅敬（被擄起點）→ 被擄時期 → 波斯古列王"],
+        verse: "「智慧人必發光，如同天上的光；那使多人歸義的，必發光如星，直到永永遠遠。」",
+        verseRef: "但以理書 12:3",
+        theme: "少年被擄卻立志不玷污自己，歷任巴比倫與瑪代波斯重臣，經歷獅子坑仍一日三次朝耶路撒冷禱告，並領受跨越帝國直到神永恆國度的宏大異象。",
+        locations: [
+          { name: "耶路撒冷", role: "出身與首次被擄起點", lat: 31.7767, lng: 35.2345, desc: "出身猶大王室貴族，約 BC 605 年在尼布甲尼撒第一次攻猶大時與三友一同被擄。" },
+          { name: "巴比倫城", role: "解夢、獅子坑與畢生見證地", lat: 32.5364, lng: 44.4208, desc: "在王宮解開大像夢與牆上文字，歷經烈火窯（三友）與獅子坑奇蹟，向尼布甲尼撒與大利烏見證至高神掌權。" },
+          { name: "書珊城（以攔省烏萊河邊）", role: "領受異象之地", lat: 32.1890, lng: 48.2578, desc: "但以理書第 8 章記載他在波斯王城書珊的烏萊河畔看見公綿羊與公山羊異象。" }
+        ]
+      },
+      {
+        id: "ezekiel",
+        name: "以西結",
+        book: "以西結書（大先知書）",
+        type: "major",
+        start: 593, end: 571,
+        dateLabel: "約 BC 593–571（被擄巴比倫期間）",
+        target: "south",
+        targetLabel: "向被擄巴比倫之南國猶大百姓發言",
+        kings: ["南王：約雅斤（同批被擄）、西底家 → 被擄初期"],
+        verse: "「我也要賜給你們一個新心，將新靈放在你們裡面，又從你們的肉體中除掉石心，賜給你們肉心。」",
+        verseRef: "以西結書 36:26",
+        theme: "被擄百姓的「守望者」！以震撼異象與行動劇宣告神榮耀雖因罪離開聖殿，但神必使「枯骨復生」、賜下新心，最終與百姓永遠同在（「耶和華的所在」）。",
+        locations: [
+          { name: "耶路撒冷", role: "出身祭司家族與異象所見之城", lat: 31.7767, lng: 35.2345, desc: "原在耶路撒冷預備事奉的祭司，BC 597 年與約雅斤王一同被擄，多次在靈裡被帶回察看聖殿。" },
+          { name: "迦巴魯河邊・提勒亞畢（巴比倫）", role: "蒙召與牧養被擄群體之地", lat: 32.1260, lng: 45.2310, desc: "位於巴比倫東南運河沿岸（近尼普爾），三十歲時天開看見四活物榮耀異象，成為被擄之民的牧者與守望者。" }
+        ]
+      },
+      {
+        id: "haggai",
+        name: "哈該",
+        book: "哈該書",
+        type: "minor",
+        start: 520, end: 520,
+        dateLabel: "BC 520（四個月精準日期記錄）",
+        target: "south",
+        targetLabel: "向歸回耶路撒冷的猶大餘民發言",
+        kings: ["歸回時期：省長所羅巴伯、大祭司約書亞（波斯大利烏王二年）"],
+        verse: "「這殿後來的榮耀必大過先前的榮耀；在這地方我必賜平安。這是萬軍之耶和華說的。」",
+        verseRef: "哈該書 2:9",
+        theme: "短短兩章四篇信息卻最具立即果效！責備歸回百姓「住天花板房屋卻任憑神殿荒涼」，激勵所羅巴伯與百姓短短 23 天內重新動工建殿！",
+        locations: [
+          { name: "耶路撒冷（第二聖殿工地）", role: "激勵重建聖殿之地", lat: 31.7767, lng: 35.2345, desc: "聖殿停工十六年後，哈該與撒迦利亞站出來宣告「你們要省察自己的行為」，喚醒全國重燃建殿熱情。" }
+        ]
+      },
+      {
+        id: "zechariah",
+        name: "撒迦利亞",
+        book: "撒迦利亞書",
+        type: "minor",
+        start: 520, end: 480,
+        dateLabel: "約 BC 520–480（與哈該同工起頭）",
+        target: "south",
+        targetLabel: "向歸回耶路撒冷的猶大餘民發言",
+        kings: ["歸回時期：所羅巴伯、大祭司約書亞"],
+        verse: "「萬軍之耶和華說：不是倚靠勢力，不是倚靠才能，乃是倚靠我的靈方能成事。」",
+        verseRef: "撒迦利亞書 4:6",
+        theme: "與哈該並肩激勵建殿！前半部以八個夜間異象安慰微小灰心的歸回群體，後半部密集預言和平君王騎驢進城、三十塊錢被賣與被扎的彌賽亞。",
+        locations: [
+          { name: "巴比倫（歸回起點）", role: "生於被擄時期", lat: 32.5364, lng: 44.4208, labelPos: "bottom", desc: "撒迦利亞生於巴比倫被擄祭司家族，年輕時隨祖父易多與省長所羅巴伯一同歸回猶大。" },
+          { name: "耶路撒冷與橄欖山", role: "建殿同工與八大異象之地", lat: 31.7767, lng: 35.2345, labelPos: "bottom", desc: "激勵歸回餘民重建聖殿，並於撒迦利亞書 14:4 預言那日耶和華的腳必站在耶路撒冷東面的橄欖山上。" }
+        ]
+      },
+      {
+        id: "malachi",
+        name: "瑪拉基",
+        book: "瑪拉基書（舊約壓軸）",
+        type: "minor",
+        start: 440, end: 425,
+        dateLabel: "約 BC 440–425（尼希米時期）",
+        target: "south",
+        targetLabel: "向歸回後期之猶大祭司與百姓發言",
+        kings: ["歸回後期：尼希米省長時期"],
+        verse: "「萬軍之耶和華說：你們要將當納的十分之一全然送入倉庫，使我家有糧，以此試試我，是否為你們敞開天上的窗戶，傾福與你們，甚至無處可容。」",
+        verseRef: "瑪拉基書 3:10",
+        theme: "舊約最後一位先知！以六場犀利問答直指聖殿重建一百年後百姓靈性冷淡、敷衍獻祭、休妻背約與虧欠奉獻，並預告「公義的日頭」與先鋒以利亞（施洗約翰）將臨！",
+        locations: [
+          { name: "耶路撒冷（第二聖殿）", role: "舊約最後呼喚悔改之地", lat: 31.7767, lng: 35.2345, desc: "在第二聖殿與祭司百姓對話，結束舊約啟示，開啟等待基督降生前約四百年的靜默預備期。" }
+        ]
+      }
+    ];
+
+    const MILESTONES = [
+      { year: 930, label: "BC 930 南北分裂", type: "warn" },
+      { year: 722, label: "BC 722 北國滅亡", type: "warn" },
+      { year: 586, label: "BC 586 南國被擄", type: "warn" },
+      { year: 538, label: "BC 538 歸回重建", type: "return" }
+    ];
+
+    /* =========================================================================
+       STATE & TIMELINE GEOMETRY ENGINE
+       ========================================================================= */
+    const state = {
+      pxPerYear: 6.8,
+      padLeft: 38,
+      padRight: 95,
+      filter: "all",          // all | major | minor | north | south
+      selectedProphetId: "isaiah",
+      hoveredProphetId: null,
+      mapStyle: "vintage",
+      leafletAvailable: typeof window.L !== "undefined",
+      pinnedCard: false
+    };
+
+    let map = null;
+    let tileLayer = null;
+    let markerGroup = null;
+    let routeGroup = null;
+
+    // Store computed DOM rects/centers for accurate SVG connector drawing
+    const prophetGeometry = new Map();
+    const northAxisAnchorY = 65; // bottom edge of North track (height 66)
+    let southAxisAnchorY = 192;  // dynamically updated based on canvas height
+
+    function yearToX(bcYear) {
+      return state.padLeft + (TIMELINE_START - bcYear) * state.pxPerYear;
+    }
+
+    function getCanvasWidth() {
+      return Math.ceil(state.padLeft + (TIMELINE_START - TIMELINE_END) * state.pxPerYear + state.padRight);
+    }
+
+    /* Collision-free lane packer: guarantees ZERO overlapping cards even for 7-day / 1-month reigns */
+    function packLanes(items, minWidth, maxLanes, getLabelWidth) {
+      const laneEnds = new Array(maxLanes).fill(-9999);
+      return items.map(item => {
+        const x1 = yearToX(item.start);
+        const x2 = yearToX(item.end);
+        const naturalW = Math.max(x2 - x1, 0);
+        const w = Math.max(naturalW, minWidth, getLabelWidth ? getLabelWidth(item) : 0);
+
+        // Pick the lane with the earliest available end (preferring a lane already free at x1)
+        let chosenLane = 0;
+        let earliestEnd = Infinity;
+        for (let l = 0; l < maxLanes; l++) {
+          if (x1 >= laneEnds[l] + 5) {
+            chosenLane = l;
+            earliestEnd = -Infinity;
+            break;
+          }
+          if (laneEnds[l] < earliestEnd) {
+            earliestEnd = laneEnds[l];
+            chosenLane = l;
+          }
+        }
+
+        const actualLeft = Math.max(x1, laneEnds[chosenLane] + 5);
+        laneEnds[chosenLane] = actualLeft + w;
+        return {
+          item,
+          left: actualLeft,
+          width: w,
+          lane: chosenLane,
+          exactAnchorX: x1
+        };
+      });
+    }
+
+    /* ================= RENDER THREE-AXIS TIMELINE ================= */
+    function renderTimeline() {
+      const canvas = document.getElementById("timelineCanvas");
+      const width = getCanvasWidth();
+      canvas.style.width = width + "px";
+
+      const canvasHeight = Math.max(canvas.clientHeight || 256, 256);
+      southAxisAnchorY = canvasHeight - 65;
+
+      // 1. Year Ruler Ticks
+      const ruler = document.getElementById("yearRuler");
+      const ticks = [];
+      for (let y = 930; y >= 420; y -= (state.pxPerYear >= 8 ? 25 : 50)) {
+        ticks.push(y);
+      }
+      ruler.innerHTML = ticks.map(y => `
+        <div class="year-tick" style="left:${yearToX(y)}px;height:${canvasHeight - 66}px;">
+          <span class="year-tick-label">BC ${y}</span>
+        </div>
+      `).join("");
+
+      // 2. Milestones
+      const msLayer = document.getElementById("milestonesLayer");
+      msLayer.innerHTML = MILESTONES.map(m => `
+        <div class="milestone-line" style="left:${yearToX(m.year)}px;"></div>
+        <div class="milestone-tag ${m.type === "return" ? "return-tag" : ""}" style="left:${yearToX(m.year)}px;">${m.label}</div>
+      `).join("");
+
+      // 3. Northern Kings (Upper Axis: 2 collision-free sub-lanes inside height 82px -> y=6 and y=43)
+      const northPacked = packLanes(NORTH_KINGS, 66, 2, k => k.name.length * 13 + 22);
+      const northLayer = document.getElementById("northKingsLayer");
+      const lastNorthEnd = Math.max(...northPacked.map(p => p.left + p.width), yearToX(722));
+      const northPostExileLeft = lastNorthEnd + 10;
+      const northPostExileW = Math.max(yearToX(425) - northPostExileLeft, 280);
+
+      northLayer.innerHTML = northPacked.map(({ item, left, width, lane }) => {
+        const top = lane === 0 ? 5 : 35;
+        const yrTxt = item.labelYear || `${Math.round(item.start)}–${Math.round(item.end)}`;
+        return `
+          <div class="king-node rating-${item.rating}" data-king-side="north" data-king-id="${item.id}"
+               style="left:${left}px;top:${top}px;width:${width}px;">
+            <span style="display:inline-flex;align-items:center;gap:4px;overflow:hidden;">
+              <span class="king-dot"></span>
+              <span>${item.name}</span>
+            </span>
+            ${width >= 112 ? `<span class="king-yr-mini">${yrTxt}</span>` : ""}
+          </div>
+        `;
+      }).join("") + `
+        <div class="north-exile-banner" style="left:${northPostExileLeft}px;width:${northPostExileW}px;">
+          BC 722 撒瑪利亞陷落 · 北國十支派被亞述擄去（北國歷史結束）
+        </div>
+      `;
+
+      // 4. Southern Kings (Lower Axis: 2 collision-free sub-lanes inside bottom 66px -> bottom: 35px and bottom: 5px)
+      const southPacked = packLanes(SOUTH_KINGS, 66, 2, k => k.name.length * 13 + 22);
+      const southLayer = document.getElementById("southKingsLayer");
+      southLayer.innerHTML = southPacked.map(({ item, left, width, lane }) => {
+        const bottom = lane === 0 ? 35 : 5;
+        const yrTxt = item.labelYear || `${Math.round(item.start)}–${Math.round(item.end)}`;
+        return `
+          <div class="king-node rating-${item.rating}" data-king-side="south" data-king-id="${item.id}"
+               style="left:${left}px;bottom:${bottom}px;width:${width}px;">
+            <span style="display:inline-flex;align-items:center;gap:4px;overflow:hidden;">
+              <span class="king-dot"></span>
+              <span>${item.name}</span>
+            </span>
+            ${width >= 108 ? `<span class="king-yr-mini">${yrTxt}</span>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      // 5. Middle Axis: Major & Minor Prophets (3 compact vertical sub-lanes between y=93 and south track)
+      const midTop = 93;
+      const midAvail = Math.max(canvasHeight - 66 - midTop - 6, 94);
+      const laneCount = 3;
+      const laneStep = Math.min(32, Math.floor(midAvail / laneCount));
+
+      const prophetsPacked = packLanes(PROPHETS, 102, laneCount, p => p.name.length * 13 + 62);
+      const pLayer = document.getElementById("prophetsLayer");
+      prophetGeometry.clear();
+
+      pLayer.innerHTML = prophetsPacked.map(({ item, left, width, lane }) => {
+        const top = midTop + lane * laneStep;
+        const isSelected = state.selectedProphetId === item.id;
+        const matchesFilter = doesProphetMatchFilter(item);
+        const dirSymbol = item.target === "north" ? "↑北" : (item.target === "both" ? "⇅南北" : "↓南");
+
+        // Save geometry for SVG guide lines
+        prophetGeometry.set(item.id, {
+          item,
+          anchorX: left + Math.min(width, 96) * 0.5,
+          topY: top,
+          bottomY: top + 28,
+          matchesFilter
+        });
+
+        return `
+          <button type="button"
+                  class="prophet-node type-${item.type} ${isSelected ? "is-selected" : ""} ${!matchesFilter ? "is-dimmed" : ""}"
+                  data-prophet-id="${item.id}"
+                  style="left:${left}px;top:${top}px;min-width:${width}px;">
+            <span class="p-badge">${item.type === "major" ? "大" : "小"}</span>
+            <span class="p-name">${item.name}</span>
+            <span class="p-dir-tag">${dirSymbol}</span>
+          </button>
+        `;
+      }).join("");
+
+      // 6. SVG Guide / Connector Lines between Prophets and North/South Kings Axes
+      renderGuideLines(width, canvasHeight);
+
+      // 7. Attach Hover & Click Events
+      bindTimelineNodeEvents();
+      highlightContemporaryKings();
+    }
+
+    function doesProphetMatchFilter(p) {
+      if (state.filter === "all") return true;
+      if (state.filter === "major") return p.type === "major";
+      if (state.filter === "minor") return p.type === "minor";
+      if (state.filter === "north") return p.target === "north" || p.target === "both";
+      if (state.filter === "south") return p.target === "south" || p.target === "both";
+      return true;
+    }
+
+    function renderGuideLines(width, height) {
+      const svg = document.getElementById("guideSvg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      const focusId = state.hoveredProphetId || state.selectedProphetId;
+
+      let paths = `
+        <defs>
+          <marker id="arrowNorth" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#255980"></path>
+          </marker>
+          <marker id="arrowSouth" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#B14A2A"></path>
+          </marker>
+        </defs>
+      `;
+
+      prophetGeometry.forEach((geo, pid) => {
+        const { item, anchorX, topY, bottomY, matchesFilter } = geo;
+        const isHighlighted = focusId === pid;
+        const isDimmed = !matchesFilter || (focusId && !isHighlighted);
+        const cls = `guide-line ${isHighlighted ? "highlighted" : (isDimmed ? "dimmed" : "")}`;
+
+        // Upward guide line -> Northern Kings Axis
+        if (item.target === "north" || item.target === "both") {
+          const targetY = northAxisAnchorY + 2;
+          paths += `<path class="${cls}" d="M ${anchorX} ${topY} L ${anchorX} ${targetY}" stroke="#255980" marker-end="url(#arrowNorth)" />`;
+          paths += `<circle cx="${anchorX}" cy="${topY}" r="${isHighlighted ? 3.5 : 2.3}" fill="#255980" opacity="${isDimmed ? 0.2 : 0.9}" />`;
+        }
+
+        // Downward guide line -> Southern Kings Axis
+        if (item.target === "south" || item.target === "both") {
+          const targetY = southAxisAnchorY - 2;
+          paths += `<path class="${cls}" d="M ${anchorX} ${bottomY} L ${anchorX} ${targetY}" stroke="#B14A2A" marker-end="url(#arrowSouth)" />`;
+          paths += `<circle cx="${anchorX}" cy="${bottomY}" r="${isHighlighted ? 3.5 : 2.3}" fill="#B14A2A" opacity="${isDimmed ? 0.2 : 0.9}" />`;
+        }
+      });
+
+      svg.innerHTML = paths;
+    }
+
+    function highlightContemporaryKings() {
+      const focusId = state.hoveredProphetId || state.selectedProphetId;
+      const p = PROPHETS.find(x => x.id === focusId);
+
+      document.querySelectorAll(".king-node").forEach(el => {
+        el.classList.remove("is-highlighted");
+        if (!p) return;
+        const side = el.getAttribute("data-king-side");
+        const kid = el.getAttribute("data-king-id");
+        const list = side === "north" ? NORTH_KINGS : SOUTH_KINGS;
+        const k = list.find(x => x.id === kid);
+        if (!k) return;
+
+        const sideMatches =
+          (side === "north" && (p.target === "north" || p.target === "both")) ||
+          (side === "south" && (p.target === "south" || p.target === "both"));
+
+        // Overlap in BC years (remember start >= end in BC)
+        const overlaps = k.start >= p.end && k.end <= p.start;
+        if (sideMatches && overlaps) {
+          el.classList.add("is-highlighted");
+        }
+      });
+    }
+
+    /* ================= HOVER / TAP POPOVER CARDS (REQUIREMENTS 4 & 5) ================= */
+    const hoverCard = document.getElementById("hoverCard");
+    const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
+
+    function positionHoverCard(anchorRect) {
+      const cardW = hoverCard.offsetWidth || 345;
+      const cardH = hoverCard.offsetHeight || 220;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 12;
+
+      let left = anchorRect.left + anchorRect.width / 2 - cardW / 2;
+      left = Math.max(margin, Math.min(vw - cardW - margin, left));
+
+      // Prefer placing below the hovered item if room, else above
+      let top = anchorRect.bottom + 10;
+      if (top + cardH > vh - margin) {
+        top = anchorRect.top - cardH - 10;
+      }
+      if (top < margin) {
+        top = Math.max(margin, Math.min(vh - cardH - margin, anchorRect.bottom + 8));
+      }
+
+      hoverCard.style.left = left + "px";
+      hoverCard.style.top = top + "px";
+    }
+
+    function showProphetHoverCard(prophet, targetEl, pinned = false) {
+      const badgeColor = prophet.type === "major" ? "var(--major)" : "var(--minor)";
+      hoverCard.classList.toggle("pinned", pinned);
+      hoverCard.innerHTML = `
+        <div class="hc-top">
+          <span class="hc-title">${prophet.name} · ${prophet.book.split("（")[0]}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="hc-badge" style="background:${badgeColor}">${prophet.type === "major" ? "大先知" : "小先知"}</span>
+            <button type="button" class="hc-close-btn" id="btnCloseHoverCard">✕</button>
+          </div>
+        </div>
+        <div class="hc-sub">📅 ${prophet.dateLabel} ｜ 🎯 ${prophet.targetLabel}</div>
+        <div class="hc-scripture">
+          ${prophet.verse}
+          <span class="hc-scripture-ref">—— ${prophet.verseRef}（和合本）</span>
+        </div>
+        <div class="hc-hint">
+          <span>📍 出現地點：${prophet.locations.map(l => l.name.split("（")[0]).join("、")}</span>
+          <strong style="color:var(--accent-gold);">點擊查看下方地圖</strong>
+        </div>
+      `;
+      hoverCard.classList.add("visible");
+      positionHoverCard(targetEl.getBoundingClientRect());
+      bindHoverCardClose();
+    }
+
+    function showKingHoverCard(king, side, targetEl, pinned = false) {
+      const sideLabel = side === "north" ? "北國以色列" : "南國猶大";
+      const sideColor = side === "north" ? "var(--north)" : "var(--south)";
+      const ratingMap = {
+        good: "聖經評價：行耶和華眼中看為正",
+        mixed: "聖經評價：前期良善／晚年轉折",
+        bad: "聖經評價：行耶和華眼中看為惡",
+        era: "歷史時期總覽"
+      };
+      const yrText = king.labelYear ? `BC ${king.labelYear}` : `BC ${Math.round(king.start)}–${Math.round(king.end)}`;
+
+      hoverCard.classList.toggle("pinned", pinned);
+      hoverCard.innerHTML = `
+        <div class="hc-top">
+          <span class="hc-title">${king.name}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="hc-badge" style="background:${sideColor}">${sideLabel}</span>
+            <button type="button" class="hc-close-btn" id="btnCloseHoverCard">✕</button>
+          </div>
+        </div>
+        <div class="hc-sub">⏳ ${yrText} ｜ 📖 ${king.ref} ｜ ${ratingMap[king.rating]}</div>
+        <div class="hc-behavior-block hc-good">
+          <span class="hc-behavior-label">✅ 好行為與正面作為</span>
+          ${king.good}
+        </div>
+        <div class="hc-behavior-block hc-bad">
+          <span class="hc-behavior-label">❌ 壞行為與警戒過犯</span>
+          ${king.bad}
+        </div>
+      `;
+      hoverCard.classList.add("visible");
+      positionHoverCard(targetEl.getBoundingClientRect());
+      bindHoverCardClose();
+    }
+
+    function hideHoverCard(force = false) {
+      if (state.pinnedCard && !force) return;
+      state.pinnedCard = false;
+      hoverCard.classList.remove("visible", "pinned");
+    }
+
+    function bindHoverCardClose() {
+      const btn = document.getElementById("btnCloseHoverCard");
+      if (btn) {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          hideHoverCard(true);
+        });
+      }
+    }
+
+    function bindTimelineNodeEvents() {
+      // Prophet nodes: Hover -> scripture popover + highlight guide lines; Click -> update bottom map!
+      document.querySelectorAll(".prophet-node").forEach(el => {
+        const pid = el.getAttribute("data-prophet-id");
+        const prophet = PROPHETS.find(p => p.id === pid);
+        if (!prophet) return;
+
+        el.addEventListener("mouseenter", () => {
+          if (isTouchDevice()) return;
+          state.hoveredProphetId = pid;
+          state.pinnedCard = false;
+          showProphetHoverCard(prophet, el, false);
+          renderGuideLines(getCanvasWidth(), Math.max(document.getElementById("timelineCanvas").clientHeight || 256, 256));
+          highlightContemporaryKings();
+        });
+
+        el.addEventListener("mouseleave", () => {
+          if (isTouchDevice()) return;
+          state.hoveredProphetId = null;
+          hideHoverCard();
+          renderGuideLines(getCanvasWidth(), Math.max(document.getElementById("timelineCanvas").clientHeight || 256, 256));
+          highlightContemporaryKings();
+        });
+
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          hideHoverCard(true);
+          selectProphet(pid, true);
+        });
+      });
+
+      // King nodes: Hover (or tap on mobile) -> Good & Bad deeds popover!
+      document.querySelectorAll(".king-node").forEach(el => {
+        const side = el.getAttribute("data-king-side");
+        const kid = el.getAttribute("data-king-id");
+        const king = (side === "north" ? NORTH_KINGS : SOUTH_KINGS).find(k => k.id === kid);
+        if (!king) return;
+
+        el.addEventListener("mouseenter", () => {
+          if (isTouchDevice()) return;
+          state.pinnedCard = false;
+          showKingHoverCard(king, side, el, false);
+        });
+
+        el.addEventListener("mouseleave", () => {
+          if (isTouchDevice()) return;
+          hideHoverCard();
+        });
+
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.pinnedCard = true;
+          showKingHoverCard(king, side, el, true);
+        });
+      });
+    }
+
+    /* ================= INTERACTIVE LOCATION MAP (REQUIREMENT 3) ================= */
+    const TILE_URLS = {
+      vintage: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
+        options: { maxZoom: 8, minZoom: 4, attribution: "地貌圖資 &copy; Esri" }
+      },
+      modern: {
+        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        options: { maxZoom: 13, minZoom: 4, subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }
+      }
+    };
+
+    function initMap() {
+      if (!state.leafletAvailable) return;
+      map = L.map("prophetMap", {
+        center: [32.2, 36.8],
+        zoom: 6,
+        zoomControl: false
+      });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      routeGroup = L.layerGroup().addTo(map);
+      markerGroup = L.layerGroup().addTo(map);
+      applyMapTiles();
+    }
+
+    function applyMapTiles() {
+      if (!map) return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const cfg = TILE_URLS[state.mapStyle];
+      tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+      document.getElementById("prophetMap").classList.toggle("vintage-tint", state.mapStyle === "vintage");
+      document.getElementById("btnToggleMapStyle").textContent = state.mapStyle === "vintage" ? "🗺️ 古地貌" : "🗺️ 現代圖";
+    }
+
+    function renderProphetOnMap(prophet) {
+      const titleBox = document.getElementById("mapFloatingTitle");
+      titleBox.innerHTML = `
+        <strong>${prophet.name}（${prophet.book.split("（")[0]}）· 出現與事奉地點</strong>
+        <span>共 ${prophet.locations.length} 處地點 · ${prophet.targetLabel}</span>
+      `;
+
+      const color = prophet.type === "major" ? "#8C2D2D" : "#266A5A";
+
+      if (!state.leafletAvailable || !map) {
+        renderOfflineSvgMap(prophet, color);
+        return;
+      }
+
+      markerGroup.clearLayers();
+      routeGroup.clearLayers();
+
+      const coordsList = prophet.locations.map(loc => [loc.lat, loc.lng]);
+
+      // Connect locations with subtle dashed journey arc if prophet appeared in multiple cities
+      if (coordsList.length > 1) {
+        L.polyline(coordsList, {
+          color: "#FFFFFF",
+          weight: 5,
+          opacity: 0.7
+        }).addTo(routeGroup);
+
+        L.polyline(coordsList, {
+          color,
+          weight: 2.8,
+          dashArray: "7 6",
+          opacity: 0.9
+        }).addTo(routeGroup);
+      }
+
+      prophet.locations.forEach((loc, idx) => {
+        const pos = loc.labelPos || (idx % 2 === 0 ? "bottom" : "top");
+        const html = `
+          <div class="loc-pin-wrap pos-${pos}" style="--loc-color:${color}">
+            <div class="loc-pin">${idx + 1}</div>
+            <div class="loc-label">${loc.name.split("（")[0]}<em>${loc.role.split("與")[0]}</em></div>
+          </div>
+        `;
+        const icon = L.divIcon({
+          className: "",
+          html,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const marker = L.marker([loc.lat, loc.lng], { icon }).addTo(markerGroup);
+        marker.bindPopup(`
+          <div style="font-family:var(--font-sans);max-width:230px;line-height:1.55;">
+            <div style="font-weight:800;font-size:0.92rem;color:${color};margin-bottom:3px;">${idx + 1}. ${loc.name}</div>
+            <div style="font-size:0.74rem;color:#7A6E60;margin-bottom:4px;">角色：${loc.role}</div>
+            <div style="font-size:0.8rem;color:#26201A;">${loc.desc}</div>
+          </div>
+        `);
+      });
+
+      if (coordsList.length === 1) {
+        map.flyTo(coordsList[0], 7, { duration: 0.65 });
+      } else {
+        const bounds = L.latLngBounds(coordsList);
+        map.fitBounds(bounds, { padding: [52, 52], maxZoom: 7, animate: true, duration: 0.65 });
+      }
+    }
+
+    function renderOfflineSvgMap(prophet, color) {
+      const el = document.getElementById("prophetMap");
+      const proj = (lat, lng) => [((lng - 30) / 20) * 640 + 40, ((38 - lat) / 9) * 260 + 25];
+      const pts = prophet.locations.map(l => proj(l.lat, l.lng));
+      el.innerHTML = `
+        <svg viewBox="0 0 720 310" style="width:100%;height:100%;background:#CFE0E8;">
+          ${pts.length > 1 ? `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="6 4"/>` : ""}
+          ${prophet.locations.map((l, i) => {
+            const [x, y] = pts[i];
+            return `<circle cx="${x}" cy="${y}" r="11" fill="${color}" stroke="#FFF" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">${i + 1}</text><text x="${x}" y="${y + 24}" text-anchor="middle" fill="#26201A" font-size="11" font-weight="700">${l.name.split("（")[0]}</text>`;
+          }).join("")}
+        </svg>
+      `;
+    }
+
+    function renderDetailPane(prophet) {
+      const pane = document.getElementById("detailPane");
+      const typeColor = prophet.type === "major" ? "var(--major)" : "var(--minor)";
+      const targetColor = prophet.target === "north" ? "var(--north)" : (prophet.target === "both" ? "var(--both)" : "var(--south)");
+
+      // Find exact contemporaneous king objects so user can click chips to view their good/bad deeds too
+      const relatedNorth = (prophet.target === "north" || prophet.target === "both")
+        ? NORTH_KINGS.filter(k => k.start >= prophet.end && k.end <= prophet.start)
+        : [];
+      const relatedSouth = (prophet.target === "south" || prophet.target === "both")
+        ? SOUTH_KINGS.filter(k => k.start >= prophet.end && k.end <= prophet.start)
+        : [];
+
+      const kingChipsHtml = [
+        ...relatedNorth.map(k => `<button type="button" class="dp-king-chip" data-chip-side="north" data-chip-king="${k.id}">↑ 北王：${k.name}</button>`),
+        ...relatedSouth.map(k => `<button type="button" class="dp-king-chip" data-chip-side="south" data-chip-king="${k.id}">↓ 南國：${k.name}</button>`)
+      ].join("");
+
+      pane.innerHTML = `
+        <div class="dp-head">
+          <span class="dp-pill" style="background:${typeColor}">${prophet.type === "major" ? "大先知書" : "小先知書"}</span>
+          <span class="dp-pill" style="background:${targetColor}">${prophet.targetLabel}</span>
+        </div>
+        <h1 class="dp-title">${prophet.name} · ${prophet.book}</h1>
+        <div class="dp-meta">📅 事奉時期：${prophet.dateLabel}</div>
+
+        <div class="dp-verse-box">
+          <p class="dp-verse-text">${prophet.verse}</p>
+          <div class="dp-verse-ref">—— ${prophet.verseRef}（和合本）</div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-secondary);line-height:1.65;">${prophet.theme}</p>
+
+        <div class="dp-subhead">📍 出現與事奉地點（點擊飛往地圖）</div>
+        <div class="dp-loc-list">
+          ${prophet.locations.map((loc, i) => `
+            <button type="button" class="dp-loc-btn" data-loc-idx="${i}">
+              <span class="dp-loc-num" style="background:${typeColor}">${i + 1}</span>
+              <div>
+                <div class="dp-loc-name">${loc.name} <span style="font-weight:500;font-size:0.74rem;color:var(--ink-muted);">· ${loc.role}</span></div>
+                <div class="dp-loc-desc">${loc.desc}</div>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+
+        ${kingChipsHtml ? `
+          <div class="dp-subhead">👑 對應時期之南北王（點擊看善惡行為）</div>
+          <div class="dp-kings-chips">${kingChipsHtml}</div>
+        ` : ""}
+      `;
+
+      // Click location list item to fly directly to that marker
+      pane.querySelectorAll(".dp-loc-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-loc-idx"));
+          const loc = prophet.locations[idx];
+          if (loc && map) {
+            map.flyTo([loc.lat, loc.lng], 8, { duration: 0.6 });
+          }
+        });
+      });
+
+      // Click king chip in detail pane to inspect good & bad deeds
+      pane.querySelectorAll(".dp-king-chip").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const side = btn.getAttribute("data-chip-side");
+          const kid = btn.getAttribute("data-chip-king");
+          const king = (side === "north" ? NORTH_KINGS : SOUTH_KINGS).find(k => k.id === kid);
+          if (king) {
+            state.pinnedCard = true;
+            showKingHoverCard(king, side, btn, true);
+          }
+        });
+      });
+    }
+
+    function selectProphet(prophetId, scrollTimelineTo = false) {
+      const prophet = PROPHETS.find(p => p.id === prophetId);
+      if (!prophet) return;
+
+      state.selectedProphetId = prophet.id;
+
+      document.querySelectorAll(".prophet-node").forEach(el => {
+        el.classList.toggle("is-selected", el.getAttribute("data-prophet-id") === prophet.id);
+      });
+
+      renderGuideLines(getCanvasWidth(), Math.max(document.getElementById("timelineCanvas").clientHeight || 256, 256));
+      highlightContemporaryKings();
+      renderProphetOnMap(prophet);
+      renderDetailPane(prophet);
+
+      if (scrollTimelineTo) {
+        const scroller = document.getElementById("timelineScroll");
+        const targetX = yearToX(prophet.start) - scroller.clientWidth * 0.35;
+        scroller.scrollTo({ left: Math.max(0, targetX), behavior: "smooth" });
+      }
+    }
+
+    /* ================= GLOBAL INTERACTION BINDINGS ================= */
+    function bindGlobalControls() {
+      // Category filter pills
+      document.querySelectorAll("#filterPills .f-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          document.querySelectorAll("#filterPills .f-pill").forEach(b => b.classList.toggle("active", b === btn));
+          renderTimeline();
+
+          // If current selected prophet is filtered out, select first matching prophet
+          const current = PROPHETS.find(p => p.id === state.selectedProphetId);
+          if (!current || !doesProphetMatchFilter(current)) {
+            const firstMatch = PROPHETS.find(doesProphetMatchFilter);
+            if (firstMatch) selectProphet(firstMatch.id, true);
+          }
+        });
+      });
+
+      // Quick era scroll buttons
+      document.querySelectorAll("[data-jump-year]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const y = Number(btn.getAttribute("data-jump-year"));
+          const scroller = document.getElementById("timelineScroll");
+          scroller.scrollTo({ left: Math.max(0, yearToX(y) - 90), behavior: "smooth" });
+        });
+      });
+
+      // Timeline Zoom in/out
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        state.pxPerYear = Math.min(11.5, +(state.pxPerYear + 1.4).toFixed(1));
+        renderTimeline();
+        selectProphet(state.selectedProphetId, true);
+      });
+
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        state.pxPerYear = Math.max(4.6, +(state.pxPerYear - 1.4).toFixed(1));
+        renderTimeline();
+        selectProphet(state.selectedProphetId, true);
+      });
+
+      // Map style toggle
+      document.getElementById("btnToggleMapStyle").addEventListener("click", () => {
+        state.mapStyle = state.mapStyle === "vintage" ? "modern" : "vintage";
+        applyMapTiles();
+      });
+
+      // Large Font toggle (shared preference with home page)
+      const fontBtn = document.getElementById("btnFontSize");
+      function applyFont(isLarge) {
+        document.documentElement.classList.toggle("font-large", isLarge);
+        fontBtn.classList.toggle("active", isLarge);
+        try { localStorage.setItem("site_large_font", isLarge ? "1" : "0"); } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem("site_large_font") === "1") applyFont(true);
+      } catch (e) {}
+      fontBtn.addEventListener("click", () => {
+        applyFont(!document.documentElement.classList.contains("font-large"));
+      });
+
+      // Click anywhere else closes pinned hover card
+      document.addEventListener("click", (e) => {
+        if (state.pinnedCard && !hoverCard.contains(e.target)) {
+          hideHoverCard(true);
+        }
+      });
+
+      // Drag-to-scroll on timeline canvas for comfortable desktop mouse panning
+      const scroller = document.getElementById("timelineScroll");
+      let isDown = false;
+      let startX = 0;
+      let scrollLeftStart = 0;
+
+      scroller.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".prophet-node, .king-node")) return;
+        isDown = true;
+        startX = e.pageX - scroller.offsetLeft;
+        scrollLeftStart = scroller.scrollLeft;
+      });
+      window.addEventListener("mouseup", () => { isDown = false; });
+      scroller.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - scroller.offsetLeft;
+        scroller.scrollLeft = scrollLeftStart - (x - startX) * 1.25;
+      });
+
+      // Resize recompute SVG guide lines and Leaflet size
+      window.addEventListener("resize", () => {
+        renderTimeline();
+        if (map) setTimeout(() => map.invalidateSize(), 150);
+      });
+    }
+
+    /* ================= BOOTSTRAP ================= */
+    function init() {
+      initMap();
+      bindGlobalControls();
+      renderTimeline();
+      // Start centered around the peak prophetic era (Isaiah / Amos / Hosea / Micah ~750 BC)
+      selectProphet("isaiah", true);
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

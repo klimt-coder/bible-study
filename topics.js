@@ -38,6 +38,16 @@ window.TOPICS = [
     highlights: ["四次宣教路線圖", "27 站故事與經文", "十三卷書信索引"]
   },
   {
+    id: "prophets-timeline",
+    title: "大小先知書：南北國歷史時間軸與事奉地圖",
+    category: "books",
+    status: "ready",
+    url: "topics/prophets-timeline/index.html",
+    updatedAt: "2026-12",
+    summary: "上下分欄對照：上方以北王、西元年分與大小先知、南王三主軸及輔助線呈現先知發言對象，移入可看重要經文與南北王善惡行為；下方點擊先知即呈現事奉地點地圖。",
+    highlights: ["三主軸歷史時間軸", "南北王善惡對照", "先知事奉地點地圖"]
+  },
+  {
     id: "jesus-footsteps",
     title: "耶穌的腳蹤：四福音書生平地圖",
     category: "jesus",

@@ -51,15 +51,11 @@ window.TOPICS = [
     id: "jesus-footsteps",
     title: "耶穌的腳蹤：四福音書生平地圖",
     category: "jesus",
-    status: "planned",
-    url: "topics/coming-soon.html?id=jesus-footsteps",
-    summary: "從伯利恆降生、拿撒勒成長、加利利海邊傳道與神蹟，一路走向耶路撒冷受難與復活，結合地理路線對照四福音記載。",
-    plannedOutline: [
-      "加利利事工路線與主要神蹟地點",
-      "撒瑪利亞與猶太地往返行程",
-      "受難週最後七日在耶路撒冷的足跡",
-      "四福音書平行經文對照"
-    ]
+    status: "ready",
+    url: "topics/jesus-footsteps/index.html",
+    updatedAt: "2026-12",
+    summary: "從伯利恆降生、拿撒勒成長、加利利海邊傳道與神蹟、撒瑪利亞與猶太地往返，一路走向受難週耶路撒冷與復活升天，結合互動地圖與四福音書平行經文對照。",
+    highlights: ["五大生平路線圖", "受難週七日足跡", "四福音平行對照表"]
   },
   {
     id: "exodus-wilderness",

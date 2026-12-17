@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>耶穌的腳蹤 · 四福音書生平地圖與平行經文對照 · 真道與足跡</title>
+  <meta name="description" content="互動式耶穌生平地圖，涵蓋降生預備、加利利事工與神蹟、撒瑪利亞與猶太地往返、受難週最後七日耶路撒冷足跡與復活升天，搭配完整四福音書平行經文對照。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-page: #F6F0E4;
+      --bg-surface: #FCF9F2;
+      --bg-elevated: #FFFFFF;
+      --bg-muted: #EFE7D6;
+      --bg-scripture: #F5EEDB;
+
+      --ink-primary: #241E18;
+      --ink-secondary: #53483D;
+      --ink-muted: #7C6F61;
+      --border-soft: rgba(94, 76, 54, 0.14);
+      --border-strong: rgba(94, 76, 54, 0.28);
+
+      --accent-gold: #B08338;
+      --accent-gold-soft: rgba(176, 131, 56, 0.14);
+
+      /* Five Stage Colors */
+      --s1: #B07D2B;
+      --s2: #1D637C;
+      --s3: #3A6F4E;
+      --s4: #9E3232;
+      --s5: #6A4282;
+
+      /* Four Gospels Colors */
+      --g-mt: #9C5A1E;
+      --g-mk: #26607B;
+      --g-lk: #366C4B;
+      --g-jn: #753B6B;
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --body-size: 15.5px;
+      --header-h: 60px;
+      --shadow-sm: 0 2px 8px rgba(42, 31, 18, 0.08);
+      --shadow-md: 0 8px 24px rgba(42, 31, 18, 0.12);
+      --shadow-lg: 0 16px 40px rgba(42, 31, 18, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    html.font-large {
+      --body-size: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--body-size);
+      line-height: 1.7;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      height: var(--header-h);
+      background: linear-gradient(180deg, #2B221B 0%, #211A14 100%);
+      color: #F7EFE0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 10px;
+      border-bottom: 2px solid rgba(176, 131, 56, 0.45);
+      position: relative;
+      z-index: 900;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #F2E7D3;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .home-back-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFF;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FDF7EB;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.69rem;
+      color: #C7B79D;
+      white-space: nowrap;
+    }
+
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .stage-tabs::-webkit-scrollbar { display: none; }
+
+    .s-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #DDD1BE;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .s-tab:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFF;
+    }
+    .s-tab.active {
+      background: #FAF3E3;
+      color: #211A14;
+      border-color: #FAF3E3;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .s-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #EFE5D3;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFF;
+    }
+    .hdr-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #FFF;
+    }
+
+    .mobile-stage-bar {
+      display: none;
+    }
+
+    /* ================= MAIN SPLIT LAYOUT ================= */
+    .app-main {
+      display: flex;
+      height: calc(100dvh - var(--header-h));
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-stage {
+      flex: 1 1 60%;
+      position: relative;
+      height: 100%;
+      background: #D8E2E6;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #CFE0E8;
+    }
+
+    #map.vintage-tint .leaflet-tile-pane {
+      filter: sepia(0.2) saturate(0.92) contrast(1.03);
+    }
+
+    .map-top-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(252, 249, 242, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 84px);
+    }
+
+    .pill-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .map-top-pill-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .map-top-pill-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .map-top-pill-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .map-fab-stack {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+    .map-fab:hover {
+      background: #FFF;
+      transform: translateY(-1px);
+    }
+    .map-fab.active {
+      background: var(--ink-primary);
+      color: #FAF3E5;
+      border-color: var(--ink-primary);
+    }
+
+    /* Desktop Bottom Controls Bar */
+    .map-controls-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 27, 21, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FAF3E5;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 83, 0.35);
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100% - 28px);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F7EFE0;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+    .ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ctrl-btn.primary { background: var(--accent-gold); color: #FFF; }
+    .ctrl-btn.primary:hover { background: #C49545; }
+
+    .ctrl-status {
+      font-size: 0.78rem;
+      color: #DFD2BC;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    /* Custom Map Marker */
+    .footstep-marker {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .footstep-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--pin-color, #1D637C);
+      color: #FFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 3px 10px rgba(24, 18, 12, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .footstep-pin.all-four::after {
+      content: "4";
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #E2A93B;
+      color: #241E18;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #FFFDF9;
+    }
+
+    .footstep-marker:hover .footstep-pin {
+      transform: scale(1.18);
+    }
+
+    .footstep-marker.is-active .footstep-pin {
+      transform: scale(1.26);
+      border-color: #FFE49E;
+      box-shadow: 0 0 0 6px rgba(176, 131, 56, 0.35), 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .footstep-label {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid rgba(56, 44, 30, 0.24);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #241E18;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .footstep-marker.pos-top .footstep-label {
+      top: auto;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .footstep-marker.pos-left .footstep-label {
+      top: 50%;
+      left: auto;
+      right: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+    .footstep-marker.pos-right .footstep-label {
+      top: 50%;
+      left: calc(100% + 6px);
+      transform: translateY(-50%);
+    }
+
+    .footstep-label .lbl-name { font-weight: 700; }
+    .footstep-label .lbl-sub { font-size: 10px; font-weight: 600; color: var(--pin-color, #1D637C); }
+
+    .footstep-marker.is-active .footstep-label {
+      background: #241E18;
+      color: #FFF8EA;
+      border-color: #C89B4F;
+      z-index: 5;
+    }
+    .footstep-marker.is-active .footstep-label .lbl-sub { color: #F0CA7A; }
+
+    .hide-labels .footstep-marker:not(.is-active):not(:hover) .footstep-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes routeDash {
+      to { stroke-dashoffset: -48; }
+    }
+    .animated-route {
+      animation: routeDash 3.6s linear infinite;
+    }
+
+    /* ================= READING PANEL ================= */
+    .reader-panel {
+      flex: 0 0 460px;
+      width: 460px;
+      max-width: 47vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 600;
+      box-shadow: -6px 0 24px rgba(34, 24, 14, 0.08);
+    }
+
+    .sheet-handle-bar { display: none; }
+
+    .panel-topbar {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+    }
+    .panel-back-btn:hover { background: #E5D9C3; color: var(--ink-primary); }
+
+    .panel-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-icon-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-muted);
+    }
+    .nav-icon-btn:hover:not(:disabled) { background: #E4D7C0; }
+    .nav-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .panel-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 18px 22px 36px;
+      scroll-behavior: smooth;
+    }
+    .panel-scroll::-webkit-scrollbar { width: 6px; }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: rgba(94, 76, 54, 0.22);
+      border-radius: 99px;
+    }
+
+    /* Overview Hero */
+    .overview-hero {
+      background: linear-gradient(145deg, #FFFDF8 0%, #F4ECDC 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .overview-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--hero-color, var(--accent-gold));
+    }
+
+    .overview-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #FFF;
+      background: var(--hero-color, var(--accent-gold));
+      margin-bottom: 8px;
+    }
+
+    .overview-title {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.35;
+    }
+
+    .overview-desc {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+    }
+
+    .overview-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.79rem;
+    }
+    .meta-cell strong { display: block; font-size: 0.71rem; color: var(--ink-muted); }
+    .meta-cell span { font-weight: 600; color: var(--ink-primary); }
+
+    /* Passion Week 7-Day Strip */
+    .passion-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .pw-day-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 3px;
+      border-radius: 8px;
+      background: #FFF;
+      border: 1px solid var(--border-soft);
+      font-size: 0.7rem;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+    .pw-day-btn strong { font-size: 0.76rem; color: var(--s4); }
+    .pw-day-btn span { font-size: 0.65rem; color: var(--ink-muted); }
+    .pw-day-btn:hover,
+    .pw-day-btn.active {
+      background: var(--s4);
+      border-color: var(--s4);
+      color: #FFF;
+    }
+    .pw-day-btn:hover strong,
+    .pw-day-btn:hover span,
+    .pw-day-btn.active strong,
+    .pw-day-btn.active span { color: #FFF; }
+
+    /* Timeline List */
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stop-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      text-align: left;
+      width: 100%;
+      transition: all 0.18s ease;
+    }
+    .stop-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stop-num-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stop-card-body { flex: 1; min-width: 0; }
+
+    .stop-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .stop-card-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stop-card-time {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stop-card-summary {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 7px;
+    }
+
+    /* Mini Four-Gospel indicator dots on stop card */
+    .gospel-mini-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .g-mini {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #FFF;
+    }
+    .g-mini.mt { background: var(--g-mt); }
+    .g-mini.mk { background: var(--g-mk); }
+    .g-mini.lk { background: var(--g-lk); }
+    .g-mini.jn { background: var(--g-jn); }
+    .g-mini.none {
+      background: #ECE6DA;
+      color: #ABA093;
+      font-weight: 500;
+    }
+
+    /* ================= STOP DETAIL VIEW ================= */
+    .detail-eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .stage-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #FFF;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .order-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+    }
+
+    .time-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-gold-soft);
+      color: #875C16;
+    }
+
+    .detail-city {
+      font-family: var(--font-serif);
+      font-size: 1.52rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0 0 5px;
+    }
+
+    .detail-modern {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 18px 0 10px;
+    }
+
+    .story-body {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 15px 17px;
+    }
+    .story-body p {
+      margin: 0 0 11px;
+      line-height: 1.84;
+      text-align: justify;
+    }
+    .story-body p:last-child { margin-bottom: 0; }
+
+    .story-highlight {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #FBF6EA;
+      border-left: 3px solid var(--accent-gold);
+      font-size: 0.87rem;
+      color: #544123;
+      line-height: 1.65;
+    }
+
+    /* ================= FOUR GOSPELS PARALLEL VIEWER ================= */
+    .parallel-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(42, 31, 18, 0.05);
+    }
+
+    .parallel-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #F3ECE0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .p-gospel-tab {
+      padding: 9px 4px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      border-bottom: 3px solid transparent;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .p-gospel-tab:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink-primary);
+    }
+    .p-gospel-tab:disabled {
+      opacity: 0.36;
+      cursor: default;
+    }
+    .p-gospel-tab.active {
+      background: #FFF;
+      color: var(--ink-primary);
+      border-bottom-color: var(--tab-accent, var(--accent-gold));
+    }
+
+    .parallel-content {
+      padding: 14px 16px;
+    }
+
+    .g-compare-card {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #FAF7F0;
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--g-color, var(--accent-gold));
+      margin-bottom: 10px;
+    }
+    .g-compare-card:last-child { margin-bottom: 0; }
+
+    .g-compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .g-book-name {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--g-color, var(--ink-primary));
+    }
+
+    .g-book-ref {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFF;
+      border: 1px solid var(--border-soft);
+      color: var(--ink-primary);
+    }
+
+    .g-focus-note {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      margin: 0 0 7px;
+      line-height: 1.62;
+    }
+
+    .g-quote {
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #2A2116;
+      margin: 0;
+      padding: 8px 11px;
+      background: #FFFDF8;
+      border-radius: 8px;
+      border: 1px solid rgba(176, 131, 56, 0.25);
+    }
+
+    /* Footer Prev/Next */
+    .detail-footer-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-nav-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+    }
+    .footer-nav-btn.next { text-align: right; }
+    .footer-nav-btn:hover:not(:disabled) { border-color: var(--accent-gold); background: #FFFDF7; }
+    .footer-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .footer-nav-dir { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; }
+    .footer-nav-city { font-family: var(--font-serif); font-size: 0.9rem; font-weight: 700; }
+
+    /* ================= FOUR GOSPELS HARMONY MATRIX MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 12, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 900px;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 15px 20px;
+      background: #251E18;
+      color: #FAF3E5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 700; margin: 0; }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      font-size: 1.1rem;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .modal-body {
+      padding: 14px 18px 22px;
+      overflow: auto;
+    }
+
+    .harmony-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.82rem;
+      min-width: 660px;
+    }
+
+    .harmony-table th {
+      position: sticky;
+      top: 0;
+      background: #EFE7D6;
+      color: var(--ink-primary);
+      font-family: var(--font-serif);
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--border-strong);
+      z-index: 2;
+    }
+
+    .harmony-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    .harmony-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .harmony-table tbody tr:hover {
+      background: #F8F1E2;
+    }
+
+    .h-stage-row td {
+      background: #F4EDE0 !important;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      color: var(--ink-primary);
+      cursor: default;
+    }
+
+    .h-ref-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #FFF;
+      border: 1px solid var(--border-soft);
+      line-height: 1.38;
+      white-space: normal;
+    }
+
+    .h-empty { color: #C1B7A9; }
+
+    /* Mobile Dock & Sheet */
+    .mobile-bottom-dock,
+    .mobile-close-sheet,
+    .sheet-backdrop { display: none; }
+
+    @media (max-width: 920px) {
+      :root { --header-h: 54px; }
+
+      .app-header { padding: 0 10px; gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.94rem; }
+      .home-back-link { padding: 5px 8px; font-size: 0.74rem; }
+      .app-header .stage-tabs { display: none; }
+      .hdr-btn .btn-label { display: none; }
+      .hdr-btn { padding: 6px 8px; }
+
+      .mobile-stage-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: #2E251D;
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(176, 131, 56, 0.35);
+        z-index: 880;
+        position: relative;
+      }
+      .mobile-stage-bar::-webkit-scrollbar { display: none; }
+
+      .app-main {
+        height: calc(100dvh - var(--header-h) - 46px);
+        flex-direction: column;
+      }
+
+      .map-stage { flex: 1 1 100%; width: 100%; height: 100%; }
+      .map-top-pill { top: 10px; left: 10px; padding: 6px 10px; max-width: calc(100% - 62px); }
+      .map-top-pill-title { font-size: 0.84rem; }
+      .map-top-pill-sub { font-size: 0.69rem; }
+      .map-fab-stack { top: 10px; right: 10px; }
+      .map-controls-bar { display: none; }
+
+      .leaflet-bottom.leaflet-right {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 4px !important;
+      }
+      .leaflet-control-attribution { display: none !important; }
+
+      .mobile-bottom-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 550;
+        background: rgba(34, 27, 21, 0.94);
+        backdrop-filter: blur(10px);
+        color: #FAF3E5;
+        padding: 9px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(196, 154, 83, 0.4);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .dock-open-list {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        color: #FAF3E5;
+      }
+      .dock-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: #FFF;
+        font-size: 0.8rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .dock-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+      .dock-title { font-family: var(--font-serif); font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dock-hint { font-size: 0.7rem; color: #D1C3AC; }
+
+      .dock-step-btns { display: flex; gap: 6px; flex-shrink: 0; }
+      .dock-step-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dock-step-btn:disabled { opacity: 0.35; }
+
+      .sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 15, 10, 0.36);
+        z-index: 910;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .sheet-backdrop.visible { opacity: 1; pointer-events: auto; }
+
+      .reader-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 83dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0;
+        transform: translateY(105%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s ease;
+        z-index: 950;
+      }
+      .reader-panel.mobile-open { transform: translateY(0); }
+      .reader-panel.mobile-full { height: 94dvh; }
+
+      .sheet-handle-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 0 4px;
+        background: var(--bg-surface);
+        border-radius: 22px 22px 0 0;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: rgba(94, 76, 54, 0.28); }
+
+      .mobile-close-sheet {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #241E18;
+        color: #FAF3E5;
+      }
+
+      .panel-scroll { padding: 14px 15px calc(32px + env(safe-area-inset-bottom, 0px)); }
+      .detail-city { font-size: 1.38rem; }
+    }
+
+    .leaflet-control-zoom {
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 10px !important;
+      overflow: hidden;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(252, 249, 242, 0.95) !important;
+      color: var(--ink-primary) !important;
+    }
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(252, 249, 242, 0.78) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <a href="../../index.html" class="home-back-link" title="返回網站主頁">← 主頁</a>
+      <div class="brand-text">
+        <span class="brand-title">耶穌的腳蹤</span>
+        <span class="brand-sub">四福音書生平地圖與平行對照</span>
+      </div>
+    </div>
+
+    <nav class="stage-tabs" id="desktopStageTabs" aria-label="選擇耶穌生平階段"></nav>
+
+    <div class="header-actions">
+      <button class="hdr-btn" id="btnHarmonyModal" title="開啟四福音書平行經文對照總表">
+        <span>📖</span>
+        <span class="btn-label">四福音對照表</span>
+      </button>
+      <button class="hdr-btn" id="btnMapStyle" title="切換地貌古風 / 現代地圖">
+        <span>🗺️</span>
+        <span class="btn-label" id="mapStyleLabel">古地貌</span>
+      </button>
+      <button class="hdr-btn" id="btnFontSize" title="切換標準 / 大字閱讀模式">
+        <span style="font-weight:700;">A+</span>
+        <span class="btn-label">大字</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-stage-bar" id="mobileStageTabs" aria-label="選擇耶穌生平階段（手機版）"></nav>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-main">
+    <section class="map-stage" aria-label="耶穌生平互動地圖">
+      <div id="map" class="vintage-tint"></div>
+
+      <div class="map-top-pill">
+        <span class="pill-dot" id="mapPillDot"></span>
+        <div class="map-top-pill-text">
+          <span class="map-top-pill-title" id="mapPillTitle">加利利事工與神蹟</span>
+          <span class="map-top-pill-sub" id="mapPillSub">點擊地圖編號標記，對照四福音平行經文（金色「4」代表四卷皆記）</span>
+        </div>
+      </div>
+
+      <div class="map-fab-stack">
+        <button class="map-fab" id="btnFitBounds" title="重設視野，顯示本階段完整路線">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+        </button>
+        <button class="map-fab active" id="btnToggleLabels" title="顯示或隱藏地名標籤">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        </button>
+      </div>
+
+      <div class="map-controls-bar">
+        <button class="ctrl-btn" id="btnPrevDesktop">‹ 上一站</button>
+        <button class="ctrl-btn primary" id="btnPlayTour">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">自動巡禮</span>
+        </button>
+        <span class="ctrl-status" id="ctrlStatus">點選站點開始閱讀</span>
+        <button class="ctrl-btn" id="btnNextDesktop">下一站 ›</button>
+      </div>
+
+      <div class="mobile-bottom-dock">
+        <button class="dock-open-list" id="btnOpenMobileSheet">
+          <span class="dock-badge" id="dockBadge">1</span>
+          <span class="dock-text">
+            <span class="dock-title" id="dockTitle">查看本階段站點與四福音對照</span>
+            <span class="dock-hint" id="dockHint">點擊地圖標記，或點此展開閱讀面板</span>
+          </span>
+        </button>
+        <div class="dock-step-btns">
+          <button class="dock-step-btn" id="btnPrevMobile" aria-label="上一站">‹</button>
+          <button class="dock-step-btn" id="btnNextMobile" aria-label="下一站">›</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <aside class="reader-panel" id="readerPanel" aria-label="故事與四福音平行經文面板">
+      <div class="sheet-handle-bar" id="sheetHandleBar"><div class="sheet-handle"></div></div>
+      <div class="panel-topbar">
+        <div id="panelTopLeft"></div>
+        <div class="panel-nav-group" id="panelTopRight"></div>
+      </div>
+      <div class="panel-scroll" id="panelContent"></div>
+    </aside>
+  </main>
+
+  <!-- ================= FOUR GOSPELS HARMONY MATRIX MODAL ================= -->
+  <div class="modal-backdrop" id="harmonyModal" role="dialog" aria-modal="true" aria-labelledby="harmonyTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="harmonyTitle">四福音書平行經文對照總表</h2>
+          <div style="font-size:0.76rem;color:#CBBBA3;margin-top:2px;">一覽馬太、馬可、路加、約翰四卷福音記載異同 · 點擊任一事件立即飛往地圖該站點</div>
+        </div>
+        <button class="modal-close" id="btnCloseModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="harmonyModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    /* =========================================================================
+       DATA: 5 STAGES, 28 STOPS WITH FOUR GOSPELS PARALLEL ACCOUNTS
+       ========================================================================= */
+
+    const GOSPEL_META = {
+      mt: { name: "馬太福音", short: "馬太", color: "#9C5A1E", lens: "君王彌賽亞・應驗舊約" },
+      mk: { name: "馬可福音", short: "馬可", color: "#26607B", lens: "受苦僕人・明快行動細節" },
+      lk: { name: "路加福音", short: "路加", color: "#366C4B", lens: "完全人子・憐憫弱勢與禱告" },
+      jn: { name: "約翰福音", short: "約翰", color: "#753B6B", lens: "神之獨生子・神蹟記號與「我是」" }
+    };
+
+    const STAGES = {
+      all: {
+        id: "all",
+        name: "耶穌生平總覽",
+        shortName: "全部",
+        period: "約 BC 5 – AD 30",
+        color: "#B08338",
+        region: "伯利恆・加利利・撒瑪利亞・猶太地・耶路撒冷",
+        focus: "四福音書合參全景",
+        summary: "從伯利恆馬槽降生、拿撒勒三十年隱藏成長、加利利海邊廣傳天國福音與行神蹟、往返撒瑪利亞與猶太地，到受難週在耶路撒冷走上十字架並榮耀復活升天。"
+      },
+      s1: {
+        id: "s1",
+        name: "降生與預備期",
+        shortName: "降生預備",
+        period: "降生至受洗 (約 30 年)",
+        color: "#B07D2B",
+        region: "伯利恆・耶路撒冷・埃及・拿撒勒・約旦河",
+        focus: "道成肉身・隱藏成長・受洗勝試探",
+        summary: "神子耶穌道成肉身降生於大衛之城伯利恆，逃避希律追殺下埃及後長於加利利拿撒勒；約三十歲於約旦河受約翰洗禮，並在曠野勝過魔鬼試探，正式展開救贖事工。"
+      },
+      s2: {
+        id: "s2",
+        name: "加利利事工與神蹟",
+        shortName: "加利利",
+        period: "傳道核心期 (約 2 年)",
+        color: "#1D637C",
+        region: "迦拿・迦百農・加利利海・伯賽大・該撒利亞腓立比",
+        focus: "呼召十二門徒・登山寶訓・醫病趕鬼與五餅二魚",
+        summary: "以迦百農為大本營，耶穌在加利利海周邊與會堂教訓人、宣講登山寶訓、平靜風浪、餵飽五千人，並在該撒利亞腓立比引領彼得認信「你是基督，是永生神的兒子」。"
+      },
+      s3: {
+        id: "s3",
+        name: "撒瑪利亞與猶太地往返",
+        shortName: "撒瑪利亞・猶太",
+        period: "赴節與定意向耶路撒冷行",
+        color: "#3A6F4E",
+        region: "敘加・耶路撒冷・比利亞・伯大尼・耶利哥",
+        focus: "活水江河・好撒瑪利亞人・拉撒路復活・撒該悔改",
+        summary: "耶穌屢次往返耶路撒冷守節，刻意經過撒瑪利亞以活水牧養婦人，在約旦河東與猶太地講述經典天國比喻，於伯大尼使拉撒路復活，並經耶利哥堅定走向十字架。"
+      },
+      s4: {
+        id: "s4",
+        name: "受難週最後七日：耶路撒冷足跡",
+        shortName: "受難週",
+        period: "棕枝主日至受難安葬",
+        color: "#9E3232",
+        region: "橄欖山・聖殿山・伯大尼・馬可樓・客西馬尼・各各他",
+        focus: "榮耀進城・最後晚餐・十架救贖",
+        summary: "四福音書用超過三分之一篇幅細緻記錄這改變人類歷史的一週！從週日騎驢進城、潔淨聖殿、馬可樓設立聖餐、客西馬尼血汗禱告，到週五在各各他擔當世人罪孽成就救恩。"
+      },
+      s5: {
+        id: "s5",
+        name: "復活顯現與升天差遣",
+        shortName: "復活升天",
+        period: "復活後四十日",
+        color: "#6A4282",
+        region: "空墳墓・以馬忤斯・耶路撒冷・提比哩亞海・橄欖山",
+        focus: "勝過死亡・堅固門徒・大使命升天",
+        summary: "七日的第一日清晨空墳墓宣告基督勝過死亡！四十日之久向馬利亞、以馬忤斯二門徒與使徒多次顯現，在加利利海邊挽回彼得，最終頒布大使命於橄欖山被接升天。"
+      }
+    };
+
+    /* 28 Chronological Stops with Four Gospels Parallel Data */
+    const STOPS = [
+      /* ==================== STAGE 1: 降生與預備期 ==================== */
+      {
+        id: "s1-1",
+        stage: "s1",
+        order: 1,
+        name: "伯利恆",
+        enName: "Bethlehem",
+        modern: "耶路撒冷南約 9 公里（大衛之城）",
+        timeLabel: "降生之夜",
+        lat: 31.7054,
+        lng: 35.2024,
+        labelPos: "left",
+        shortSummary: "應驗彌迦書預言，道成肉身降生於馬槽；牧羊人聞天使佳音來訪，東方博士隨星朝拜。",
+        story: [
+          "羅馬皇帝該撒亞古士督下旨報名上冊，約瑟帶著身孕已重的馬利亞從拿撒勒長途南下回到大衛之城伯利恆，正好應驗七百年前《彌迦書》5:2 的預言。",
+          "客店裡沒有地方，宇宙的創造主謙卑降生並放在馬槽裡。天使率先把大喜信息報給野地裡卑微的牧羊人；稍後又有東方博士見星而來，獻上黃金、乳香、沒藥，分別預表基督的君王、大祭司與受死身分。"
+        ],
+        highlight: "神學亮光：牧羊人代表猶太貧苦百姓，東方博士代表遠方外邦列國，見證耶穌從降生一刻起就是全人類的救主。",
+        parallels: {
+          mt: { ref: "太 1:18–2:12", focus: "強調應驗舊約《以賽亞書》「以馬內利」與《彌迦書》伯利恆預言，詳記東方博士朝拜。", quote: "「她將要生一個兒子，你要給他起名叫耶穌，因他要將自己的百姓從罪惡裡救出來。」（太 1:21）" },
+          mk: null,
+          lk: { ref: "路 2:1–20", focus: "詳記歷史背景、馬槽降生、野地牧羊人與天兵讚美「在至高之處榮耀歸與神」。", quote: "「因今天在大衛的城裡，為你們生了救主，就是主基督。」（路 2:11）" },
+          jn: { ref: "約 1:14", focus: "不述家譜馬槽，直接從永恆神性高度宣告太初之道成了肉身。", quote: "「道成了肉身，住在我們中間，充充滿滿的有恩典有真理。」（約 1:14）" }
+        }
+      },
+      {
+        id: "s1-2",
+        stage: "s1",
+        order: 2,
+        name: "耶路撒冷聖殿（獻嬰與十二歲）",
+        enName: "Jerusalem Temple",
+        modern: "耶路撒冷舊城聖殿山",
+        timeLabel: "出生40日・12歲",
+        lat: 31.7781,
+        lng: 35.2354,
+        labelPos: "top",
+        shortSummary: "照律法行潔淨禮，老西面與女先知亞拿認出救主；十二歲上城守節留殿問道「以父的事為念」。",
+        story: [
+          "嬰孩耶穌滿了四十天，約瑟與馬利亞照摩西律法帶祂上耶路撒冷聖殿獻給主，並按窮人條例獻上兩隻斑鳩。素常盼望以色列安慰的公義老人西面抱起嬰孩頌讚，也預言馬利亞的心將「被刀刺透」。",
+          "十二歲那年隨父母上耶路撒冷守逾越節，回程時耶穌竟留在聖殿裡坐在教師中間，一面聽一面問，眾人希奇祂的聰明。面對焦急尋回的父母，耶穌說出新約記載祂的第一句話：「豈不知我應當以我父的事為念嗎？」"
+        ],
+        highlight: "四福音獨有：這兩段珍貴的童年紀錄全由醫生路加細心訪談馬利亞而保存下來。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: { ref: "路 2:22–52", focus: "路加獨有記載：西面頌（Nunc Dimittis）、亞拿見證，以及十二歲留殿對答與順從父母。", quote: "「豈不知我應當以我父的事為念嗎？……耶穌的智慧和身量，並神和人喜愛他的心，都一齊增長。」（路 2:49, 52）" },
+          jn: null
+        }
+      },
+      {
+        id: "s1-3",
+        stage: "s1",
+        order: 3,
+        name: "埃及（逃避希律追殺）",
+        enName: "Egypt",
+        modern: "今埃及尼羅河三角洲一帶",
+        timeLabel: "嬰孩時期",
+        lat: 30.8000,
+        lng: 31.8500,
+        labelPos: "bottom",
+        shortSummary: "大希律嫉妒屠殺伯利恆男嬰，天使夢中指示約瑟連夜帶聖家逃往埃及避難。",
+        story: [
+          "多疑殘暴的大希律見博士沒有回報，竟下令將伯利恆城裡並四境兩歲以內的男孩全數殺盡。主的使者及時在夢中向約瑟顯現：「起來！帶著小孩子同他母親逃往埃及。」",
+          "聖家客居埃及直到大希律駕崩，正如當年以色列民也曾下埃及又蒙神領出，馬太特別指出這應驗了《何西阿書》11:1「我從埃及召出我的兒子來」——耶穌正是那位完全順服的新以色列。"
+        ],
+        highlight: "馬太視角：馬太福音常將耶穌與摩西及以色列歷史對照，顯明祂成就舊約全部救贖預表。",
+        parallels: {
+          mt: { ref: "太 2:13–21", focus: "馬太獨有記載，強調應驗《何西阿書》11:1 與《耶利米書》31:15 拉結哭兒女的預言。", quote: "「這是要應驗主藉先知所說的話，說：『我從埃及召出我的兒子來。』」（太 2:15）" },
+          mk: null,
+          lk: null,
+          jn: null
+        }
+      },
+      {
+        id: "s1-4",
+        stage: "s1",
+        order: 4,
+        name: "拿撒勒",
+        enName: "Nazareth",
+        modern: "今以色列北部下加利利山城拿撒勒",
+        timeLabel: "成長約 30 年",
+        lat: 32.7021,
+        lng: 35.2978,
+        labelPos: "left",
+        shortSummary: "在名不見經傳的加利利山城作木匠、順從父母三十年；傳道後回鄉讀以賽亞書卻遭鄉親厭棄。",
+        story: [
+          "從埃及歸回後，約瑟避開猶太殘暴的亞基老，定居於加利利山間小城拿撒勒。在這裡，神的兒子默默度過近三十年平凡歲月，親手承接木匠重活養家，真實體會人類日常辛勞。",
+          "開始公開事工後，耶穌回到拿撒勒會堂打開《以賽亞書》61 章宣告「今天這經應驗在你們耳中了！」鄉親卻因熟悉祂的木匠出身而厭棄祂，甚至把祂推到山崖想推下去，耶穌卻從他們中間直行過去。"
+        ],
+        highlight: "屬靈體會：拿撒勒的「隱藏三十年」告訴我們，神極看重日常平凡工作與家庭中的忠心。",
+        parallels: {
+          mt: { ref: "太 2:23；13:53–58", focus: "指出定居拿撒勒應驗「他將稱為拿撒勒人」；後記回鄉因眾人不信不多行異能。", quote: "「大凡先知，除了本地本家之外，沒有不被人尊敬的。」（太 13:57）" },
+          mk: { ref: "可 6:1–6", focus: "唯一直接稱耶穌本人為「那木匠」（而不只是木匠的兒子），並詳列祂弟兄名字。", quote: "「這不是那木匠嗎？不是馬利亞的兒子雅各、約西、猶大、西門的長兄嗎？」（可 6:3）" },
+          lk: { ref: "路 2:51；4:16–30", focus: "詳載拿撒勒會堂宣讀《以賽亞書》61:1–2 作為耶穌公開事工的「就職宣言」。", quote: "「主的靈在我身上，因為他用膏膏我，叫我傳福音給貧窮的人。」（路 4:18）" },
+          jn: { ref: "約 1:45–46", focus: "記拿但業初聞時脫口而出「拿撒勒還能出什麼好的嗎？」，腓力回「你來看！」", quote: "「拿但業對他說：『拿撒勒還能出什麼好的嗎？』腓力說：『你來看！』」（約 1:46）" }
+        }
+      },
+      {
+        id: "s1-5",
+        stage: "s1",
+        order: 5,
+        name: "約旦河與猶大曠野",
+        enName: "Jordan River & Judean Wilderness",
+        modern: "耶利哥東側約旦河受洗處與枯乾曠野",
+        timeLabel: "約 AD 27（30歲）",
+        lat: 31.8371,
+        lng: 35.5468,
+        labelPos: "right",
+        shortSummary: "在約旦河受施洗約翰洗禮，天開聖靈降臨、父神印證；隨即在曠野禁食四十日以聖經勝過試探。",
+        story: [
+          "耶穌約三十歲時從加利利來到約旦河受約翰的洗，並非因自己有罪，而是為「盡諸般的義」與罪人認同。剛從水裡上來，天開了，聖靈彷彿鴿子降在祂身上，天上有聲音宣告：「這是我的愛子，我所喜悅的！」三一真神同場顯明。",
+          "聖靈隨即引耶穌到猶大曠野禁食四十晝夜，面對魔鬼關於「變石成餅（肉體）」、「跳下殿頂（試探神）」、「拜魔鬼得萬國（捷徑榮華）」三重試探。耶穌三次皆以《申命記》經文「經上記著說」完勝仇敵！"
+        ],
+        highlight: "四福音合參：四卷福音都以施洗約翰見證與受洗揭開耶穌公開事工序幕！",
+        parallels: {
+          mt: { ref: "太 3:13–4:11", focus: "詳載約翰謙辭與耶穌回答「盡諸般的義」，以及曠野三次試探的完整對話。", quote: "「經上記著說：人活著，不是單靠食物，乃是靠神口裡所出的一切話。」（太 4:4）" },
+          mk: { ref: "可 1:9–13", focus: "筆法緊湊有力，用「天裂開了」與「與野獸同在一處」刻畫曠野真實險峻。", quote: "「你是我的愛子，我喜悅你。」（可 1:11）" },
+          lk: { ref: "路 3:21–22；4:1–13", focus: "特別強調耶穌在「正禱告的時候，天就開了」，並指出魔鬼暫時離開「等機會」。", quote: "「耶穌也受了洗。正禱告的時候，天就開了。」（路 3:21）" },
+          jn: { ref: "約 1:29–34", focus: "透過施洗約翰的口說出最震撼的救贖宣告：「看哪，神的羔羊，除去世人罪孽的！」", quote: "「看哪，神的羔羊，除去世人罪孽的！」（約 1:29）" }
+        }
+      },
+
+      /* ==================== STAGE 2: 加利利事工與神蹟 ==================== */
+      {
+        id: "s2-1",
+        stage: "s2",
+        order: 1,
+        name: "迦拿",
+        enName: "Cana of Galilee",
+        modern: "拿撒勒東北約 6–14 公里（加利利迦拿）",
+        timeLabel: "首個神蹟",
+        lat: 32.7469,
+        lng: 35.3392,
+        labelPos: "top",
+        shortSummary: "在婚宴上將六口石缸清水變美酒，顯出榮耀；日後又在此一句話遠距醫好迦百農大臣垂危之子。",
+        story: [
+          "耶穌帶著最初跟隨的門徒受邀赴迦拿婚宴，酒用盡了令主人陷入極大難堪。耶穌吩咐僕人把六口潔淨用的大石缸倒滿水，舀出來竟成了遠勝頭酒的極品好酒——這不只是體貼人的恩典，更象徵基督的新約喜樂遠勝舊約禮儀！",
+          "後來耶穌再回迦拿時，一名迦百農大臣長途奔波懇求救活瀕死愛子。耶穌沒有親自下山，只說一句：「回去吧，你的兒子活了！」那人信了這話回去，果然正是在那刻退燒痊癒。"
+        ],
+        highlight: "約翰專屬記號：約翰稱神蹟為「記號 (Sign)」，兩次迦拿神蹟皆由約翰獨家記載，見證耶穌掌管物質與距離。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: null,
+          jn: { ref: "約 2:1–11；4:46–54", focus: "約翰獨有記載！並列為耶穌在加利利所行的「頭一件」與「第二件」神蹟記號。", quote: "「這是耶穌所行的頭一件神蹟，是在加利利的迦拿行的，顯出他的榮耀來，他的門徒就信他了。」（約 2:11）" }
+        }
+      },
+      {
+        id: "s2-2",
+        stage: "s2",
+        order: 2,
+        name: "迦百農（加利利大本營）",
+        enName: "Capernaum",
+        modern: "加利利海西北岸迦百農考古遺址 (Kfar Nahum)",
+        timeLabel: "「自己的城」",
+        lat: 32.8803,
+        lng: 35.5753,
+        labelPos: "bottom",
+        shortSummary: "耶穌稱之為「自己的城」！呼召漁夫與稅吏馬太、拆屋頂醫癱子、醫彼得岳母與百夫長僕人。",
+        story: [
+          "迦百農位於國際商道「沿海大道」與加利利海漁業樞紐，成為耶穌加利利事工的中心基地。祂在海邊呼召西門彼得、安得烈、雅各、約翰撇網跟從，也在稅關呼召稅吏馬太。",
+          "這座城見證了無數動人奇蹟：安息日在會堂趕鬼、進屋拉手醫好彼得岳母熱病；四位朋友拆通屋頂把癱子縋下來，耶穌先赦他的罪再叫他拿褥子行走；還有愛猶太百姓的羅馬百夫長說「只要你說一句話，我的僕人就必好了」，令耶穌驚歎這般大信心！"
+        ],
+        highlight: "考古印證：今日在迦百農仍可見彼得家遺跡與宏偉白色會堂地基（下層即為第一世紀耶穌講道的黑玄武岩會堂）。",
+        parallels: {
+          mt: { ref: "太 4:13–22；8:5–17；9:1–9", focus: "強調遷居迦百農應驗《以賽亞書》9:1–2「外邦人的加利利」見大光，並詳載馬太蒙召。", quote: "「那坐在黑暗裡的百姓看見了大光……」（太 4:16）" },
+          mk: { ref: "可 1:16–39；2:1–17", focus: "生動記錄「迦百農忙碌的一日」：講道、趕鬼、醫岳母、黃昏全城聚門前、次日天未亮退到曠野禱告！", quote: "「次日早晨，天未亮的時候，耶穌起來，到曠野地方去，在那裡禱告。」（可 1:35）" },
+          lk: { ref: "路 4:31–44；5:1–28；7:1–10", focus: "詳記水深之處打魚神蹟使彼得俯伏認罪，並記長老為百夫長求情「他給我們建造會堂」。", quote: "「把船開到水深之處，下網打魚……從今以後，你要得人了。」（路 5:4, 10）" },
+          jn: { ref: "約 6:24–59", focus: "五餅二魚後在迦百農會堂發表「我是生命的糧」偉大講論。", quote: "「我就是生命的糧。到我這裡來的，必定不餓；信我的，永遠不渴。」（約 6:35）" }
+        }
+      },
+      {
+        id: "s2-3",
+        stage: "s2",
+        order: 3,
+        name: "八福山（登山寶訓）",
+        enName: "Mount of Beatitudes",
+        modern: "迦百農西側俯瞰加利利海的山坡",
+        timeLabel: "天國大憲章",
+        lat: 32.8860,
+        lng: 35.5240,
+        labelPos: "left",
+        shortSummary: "在俯瞰加利利海的翠綠山坡上，宣講「八福」、鹽與光、主禱文與愛仇敵的天國倫理。",
+        story: [
+          "面對從加利利、低加波利、耶路撒冷與約旦河外湧來的龐大人群，耶穌上了山坡坐下（當時拉比教導的姿勢），向門徒與眾人頒布震古鑠今的「登山寶訓」。",
+          "祂顛覆世人對成功的定義，宣告虛心、哀慟、溫柔、飢渴慕義、憐恤、清心、使人和睦、為義受逼迫的人有福了！並呼召門徒作世上的鹽與光、超越字面律法從內心聖潔、教導主禱文，鼓勵人「先求神的國和神的義」。"
+        ],
+        highlight: "天國價值觀：登山寶訓不是靠自己努力換取救恩的門檻，而是蒙恩成為天父兒女後的生命樣貌。",
+        parallels: {
+          mt: { ref: "太 5–7 章", focus: "最完整三整章記錄「登山寶訓」：八福、成全律法、主禱文、不要憂慮與磐石建屋。", quote: "「虛心的人有福了！因為天國是他們的……你們要先求他的國和他的義。」（太 5:3；6:33）" },
+          mk: null,
+          lk: { ref: "路 6:17–49", focus: "記為「平地寶訓」：與四福對應列出「四禍」（警告富足、飽足、喜笑者），格外凸顯憐憫與愛仇敵。", quote: "「只是我告訴你們這聽道的人，你們的仇敵，要愛他！恨你們的，要待他好！」（路 6:27）" },
+          jn: null
+        }
+      },
+      {
+        id: "s2-4",
+        stage: "s2",
+        order: 4,
+        name: "加利利海（平靜風浪・海面行走）",
+        enName: "Sea of Galilee",
+        modern: "今以色列太巴列湖（低於海平面 210 公尺）",
+        timeLabel: "掌管自然權柄",
+        lat: 32.8150,
+        lng: 35.5950,
+        labelPos: "left",
+        shortSummary: "斥責突如其來的狂風巨浪使湖面大大平靜；又於四更天履海而行，拉住因看風浪下沉的彼得。",
+        story: [
+          "加利利海四周高山環繞，冷空氣常由戈蘭高地驟降湖面引發致命暴風。一日黃昏渡海時暴風大作、船將灌滿水，耶穌卻在船尾枕著枕頭安睡。門徒驚慌叫醒祂，耶穌起來斥責風和海：「住了吧！靜了吧！」風浪頓時大大平靜，門徒震撼互問：「這到底是誰，連風和海也聽從他了？」",
+          "另一次五餅二魚後，門徒搖櫓甚苦，夜裡四更天耶穌竟在海面上走來安慰「是我，不要怕！」彼得求走在水面，定睛耶穌時行在水上，一看風甚大便下沉，耶穌立刻伸手拉住他。"
+        ],
+        highlight: "信心的功課：風浪來臨時，平安不在於環境沒有風暴，而在於船上有主同在、雙眼定睛於祂。",
+        parallels: {
+          mt: { ref: "太 8:23–27；14:22–33", focus: "獨家記載彼得走在水面與下沉蒙救的細膩過程，並記船上的人拜祂說「你真是神的兒子」。", quote: "「耶穌趕緊伸手拉住他，說：『你這小信的人哪，為什麼疑惑呢？』」（太 14:31）" },
+          mk: { ref: "可 4:35–41；6:45–52", focus: "保存最生動的目擊細節：「船尾枕著枕頭睡覺」、「住了吧！靜了吧！」原文語氣鮮活。", quote: "「這到底是誰，連風和海也聽從他了？」（可 4:41）" },
+          lk: { ref: "路 8:22–25", focus: "記載平靜風浪，強調耶穌反問門徒「你們的信心在哪裡呢？」（未記海面行走）。", quote: "「他睡著了。湖上忽然起了暴風，船將滿了水，甚是危險。」（路 8:23）" },
+          jn: { ref: "約 6:16–21", focus: "記夜裡行水約十里多遠，門徒接祂上船「船立時到了他們所要去的地方」，顯明祂是「我是（I AM）」。", quote: "「耶穌對他們說：『是我，不要怕！』」（約 6:20）" }
+        }
+      },
+      {
+        id: "s2-5",
+        stage: "s2",
+        order: 5,
+        name: "格拉森／加大拉（加利利海東岸）",
+        enName: "Gergesa / Gadara (Kursi)",
+        modern: "加利利海東岸庫爾西一帶（低加波利外邦區）",
+        timeLabel: "跨海釋放外邦人",
+        lat: 32.8256,
+        lng: 35.6497,
+        labelPos: "right",
+        shortSummary: "專程渡海到外邦人地區，釋放被名叫「群」的污鬼附身、住在墳塋中的人，差派他回家見證大恩。",
+        story: [
+          "平靜風浪後船靠東岸外邦人地區（養豬正是外邦地區特徵）。一名被「群」鬼附身、連鐵鍊腳鐐都掙斷、晝夜在墳塋喊叫拿石頭砍自己的苦命人迎面跑來。",
+          "耶穌大有權柄趕出污鬼，准許牠們進入山坡上約兩千頭豬群闖下山崖投海。這人立刻穿上衣服、心裡明白過來！當地人因怕損失財物竟央求耶穌離開，唯獨得釋放者渴慕跟從，耶穌卻差遣他成為低加波利十城的第一位外邦宣教士：「你回家去，到你的親屬那裡，將主為你所做的是何等大的事告訴他們。」"
+        ],
+        highlight: "人的價值：在耶穌眼中，一個被社會遺棄、痛苦破碎的靈魂，比兩千頭豬的經濟價值更為寶貴。",
+        parallels: {
+          mt: { ref: "太 8:28–34", focus: "地名記作「加大拉人地方」，並提到其實有「兩個」被鬼附的人（馬可與路加聚焦於代表發言的那一位）。", quote: "「神的兒子，我們與你有什麼相干？時候還沒有到，你就上這裡來叫我們受苦嗎？」（太 8:29）" },
+          mk: { ref: "可 5:1–20", focus: "篇幅最詳盡！記污鬼名叫「群 (Legion)」、豬數約二千頭，及此人走遍低加波利傳揚耶穌。", quote: "「你回家去，到你的親屬那裡，將主為你所做的是何等大的事，是怎樣憐憫你，都告訴他們。」（可 5:19）" },
+          lk: { ref: "路 8:26–39", focus: "溫柔刻畫他得救後「坐在耶穌腳前，穿上衣服，心裡明白過來」的醫治景象。", quote: "「這人就去，滿城傳揚耶穌為他做了何等大的事。」（路 8:39）" },
+          jn: null
+        }
+      },
+      {
+        id: "s2-6",
+        stage: "s2",
+        order: 6,
+        name: "拿因城",
+        enName: "Nain",
+        modern: "拿撒勒東南約 10 公里摩利山北麓",
+        timeLabel: "生命勝過死亡",
+        lat: 32.6305,
+        lng: 35.3472,
+        labelPos: "right",
+        shortSummary: "在城門口遇見送葬隊伍，動了慈心按住棺材，使無依寡婦的獨生子從死裡復活！",
+        story: [
+          "耶穌走了約一天路程來到小山城拿因，剛將近城門，迎面遇見極為哀慟的一幕：一個死人被抬出來，他是他母親獨生的兒子，他母親又是寡婦——這意味著這位母親失去了一切生活依靠與盼望。",
+          "還沒等任何人開口祈求，「主看見那寡婦，就憐憫她」，溫柔說：「不要哭！」隨即不顧接觸死屍在禮儀上會沾染不潔，伸手按住抬棺的槓說：「少年人，我吩咐你，起來！」那死人立刻坐起說話，耶穌就把他交給母親，滿城眾人驚奇歸榮耀與神！"
+        ],
+        highlight: "路加的溫柔筆觸：耶穌不等被懇求就主動「動了慈心」，成為一切孤苦無依者的生命之主。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: { ref: "路 7:11–17", focus: "路加福音獨有記載！細膩呈現耶穌對寡婦的主動憐憫，是三卷符類中首次直接稱耶穌為「主」的敘事段落。", quote: "「主看見那寡婦，就憐憫她，對她說：『不要哭！』……少年人，我吩咐你，起來！」（路 7:13–14）" },
+          jn: null
+        }
+      },
+      {
+        id: "s2-7",
+        stage: "s2",
+        order: 7,
+        name: "伯賽大東北曠野（五餅二魚）",
+        enName: "Bethsaida Plains",
+        modern: "加利利海東北岸（今以北平原一帶）",
+        timeLabel: "四福音皆記神蹟",
+        lat: 32.9120,
+        lng: 35.6360,
+        labelPos: "right",
+        shortSummary: "除了復活外唯一四卷福音書全部記載的神蹟！用孩童的五個大麥餅兩條魚餵飽五千男人（加婦女孩童逾萬人）。",
+        story: [
+          "使徒剛外出傳道回來，又聽聞施洗約翰遭希律斬首，耶穌便帶門徒退到伯賽大附近的曠野歇一歇。然而渴望聽道的群眾徒步沿湖岸先趕到了，耶穌見他們如同羊沒有牧人，便憐憫教訓醫治他們直到傍晚。",
+          "門徒請耶穌叫眾人散去買食物，耶穌卻考驗他們：「你們給他們吃吧！」安得烈帶來一個孩童僅有的五個大麥餅、兩條魚。耶穌吩咐眾人一排排坐在青草地上，望天祝謝擘開遞給門徒分發，竟叫五千男丁（連婦女孩童逾萬人）全數吃飽，還收拾了滿滿十二籃零碎！"
+        ],
+        highlight: "門徒功課：我們手中所有的看似微不足道，但只要交在主手裡經過祂的祝謝與擘開，就能成為萬人的祝福。",
+        parallels: {
+          mt: { ref: "太 14:13–21", focus: "特別補充「除了婦女孩子，約有五千」，凸顯群眾規模之龐大。", quote: "「吃的人，除了婦女孩子，約有五千。」（太 14:21）" },
+          mk: { ref: "可 6:30–44", focus: "生動描寫門徒算帳「二十兩銀子」，及眾人分組坐在「青草地上」如花園畦塊（意為春季逾越節前）。", quote: "「耶穌出來，見有許多的人，就憐憫他們，因為他們如同羊沒有牧人一般。」（可 6:34）" },
+          lk: { ref: "路 9:10–17", focus: "清楚標明地點在「伯賽大」，並連繫使徒剛完成首次差遣歸來的脈絡。", quote: "「眾人都吃，並且吃飽了；把剩下的零碎收拾起來，裝滿了十二籃子。」（路 9:17）" },
+          jn: { ref: "約 6:1–15", focus: "獨家點名「腓力」與「安得烈」、獻出「五個大麥餅」的孩童，以及群眾想強逼耶穌作王時祂獨自退去。", quote: "「在這裡有一個孩童，帶著五個大麥餅、兩條魚，只是分給這許多人，還算什麼呢？」（約 6:9）" }
+        }
+      },
+      {
+        id: "s2-8",
+        stage: "s2",
+        order: 8,
+        name: "推羅西頓・該撒利亞腓立比",
+        enName: "Tyre, Sidon & Caesarea Philippi",
+        modern: "黎巴嫩南部與以色列最北端黑門山麓巴尼亞斯 (Banias)",
+        timeLabel: "事工最高轉折點",
+        lat: 33.2484,
+        lng: 35.6944,
+        labelPos: "left",
+        shortSummary: "行至外邦推羅西頓讚賞迦南婦人信心；在該撒利亞腓立比引領彼得認信「你是基督」，並於高山顯出變像榮光！",
+        story: [
+          "耶穌帶門徒退往北方外邦境內休整並專心訓練十二使徒。在推羅、西頓境內，一位希臘外邦婦人為被鬼附的女兒謙卑懇求「狗也吃桌上掉下來的碎渣兒」，耶穌大為稱讚：「婦人，你的信心是大的！」",
+          "來到黑門山腳、佈滿希臘神廟與該撒聖殿的該撒利亞腓立比，耶穌發出靈魂深處的關鍵提問：「你們說我是誰？」西門彼得蒙天父指示回答：「你是基督，是永生神的兒子！」耶穌從此明確預告自己必上耶路撒冷受苦、被殺、第三日復活。六天後，祂帶彼得、雅各、約翰上高山（傳統指黑門山或他泊山）改變形像，面貌明亮如日頭，摩西與以利亞同祂談論去世的事。"
+        ],
+        highlight: "福音書分水嶺：自該撒利亞腓立比認信起，耶穌的腳步與教導全面轉向十字架與跟隨主「捨己背十字架」的呼召。",
+        parallels: {
+          mt: { ref: "太 15:21–28；16:13–17:13", focus: "完整記錄「你是基督，是永生神的兒子」及「我要把我的教會建造在這磐石上」。", quote: "「西門彼得回答說：『你是基督，是永生神的兒子。』」（太 16:16）" },
+          mk: { ref: "可 7:24–30；8:27–9:13", focus: "全書結構核心！前半部問「耶穌是誰」，自 8:29 起進入後半部「人子必須受苦」。", quote: "「若有人要跟從我，就當捨己，背起他的十字架來跟從我。」（可 8:34）" },
+          lk: { ref: "路 9:18–36", focus: "強調彼得認信與登山變像都發生在耶穌「正禱告的時候」，並記摩西以利亞談論祂在耶路撒冷將要「去世（原文：出埃及）」的事。", quote: "「正禱告的時候，他的面貌就改變了，衣服潔白放光。」（路 9:29）" },
+          jn: { ref: "約 6:68–69（相呼應認信）", focus: "記門徒多有退去時，彼得在迦百農同樣發出深情認信。", quote: "「主啊，你有永生之道，我們還歸從誰呢？」（約 6:68）" }
+        }
+      },
+
+      /* ==================== STAGE 3: 撒瑪利亞與猶太地往返 ==================== */
+      {
+        id: "s3-1",
+        stage: "s3",
+        order: 1,
+        name: "敘加・雅各井",
+        enName: "Sychar (Jacob's Well, Samaria)",
+        modern: "撒瑪利亞中部示劍谷旁（今納布盧斯東側）",
+        timeLabel: "打破族群隔閡",
+        lat: 32.2094,
+        lng: 35.2853,
+        labelPos: "left",
+        shortSummary: "刻意經過猶太人避之唯恐不及的撒瑪利亞，正午於雅各井旁向孤單婦人賜下「活水」與敬拜真義。",
+        story: [
+          "當時猶太人與撒瑪利亞人彼此仇視不相往來，往返加利利與猶太地常寧可繞道約旦河東。但聖經說耶穌「必須經過撒瑪利亞」——因為那裡有一個破碎的靈魂正等著祂。",
+          "正午烈日下，走路困乏的耶穌坐在雅各井旁，主動向一位刻意避開人群來打水、曾有五個丈夫的婦人要水喝。祂溫柔引導她從井水看見「直湧到永生的活水」，啟示敬拜不在於特定山頭而在於「用心靈和誠實拜父」，更向她直白承認「這和你說話的就是他（彌賽亞）」！婦人立刻丟下水罐跑進城作見證，使許多撒瑪利亞人信主並留耶穌同住兩天。"
+        ],
+        highlight: "跨文化宣教示範：耶穌一次打破種族、性別與道德標籤三重高牆，把第一個最清楚的彌賽亞身分啟示賜給了一位邊緣婦人。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: { ref: "路 9:51–56；17:11–19（撒瑪利亞行程）", focus: "另記耶穌定意向耶路撒冷去經撒瑪利亞遭拒時責備門徒求火燒城，以及十個長大痲瘋得醫治中唯一回來感謝的竟是撒瑪利亞人！", quote: "「除了這外族人，再沒有別人回來歸榮耀與神嗎？」（路 17:18）" },
+          jn: { ref: "約 4:1–42", focus: "約翰獨家完整記載雅各井談道，展現耶穌如慈愛牧者般逐層喚醒乾渴靈魂。", quote: "「人若喝我所賜的水就永遠不渴。我所賜的水要在他裡頭成為泉源，直湧到永生。」（約 4:14）" }
+        }
+      },
+      {
+        id: "s3-2",
+        stage: "s3",
+        order: 2,
+        name: "耶路撒冷（畢士大池與西羅亞池）",
+        enName: "Jerusalem (Bethesda & Siloam)",
+        modern: "耶路撒冷舊城東北畢士大池與南端西羅亞池",
+        timeLabel: "多次赴節事工",
+        lat: 31.7813,
+        lng: 35.2360,
+        labelPos: "left",
+        shortSummary: "多次上耶路撒冷守逾越節、住棚節與修殿節；醫好三十八年癱子與生來瞎眼者，宣告「我是世界的光」！",
+        story: [
+          "約翰福音特別記錄耶穌在三年傳道期間多次往返耶路撒冷過節。在羊門旁的畢士大池，耶穌看見一個病了三十八年、總沒人幫忙下水池的絕望病人，問他「你要痊癒嗎？」隨即叫他拿起褥子行走。",
+          "住棚節盛大點燈與澆水禮中，耶穌高聲呼喚「人若渴了，可以到我這裡來喝」，並宣告「我是世界的光」。祂又用唾沫和泥抹在生來瞎眼者的眼睛上，叫他往西羅亞池（「奉差遣」之意）一洗就看見了！面對法利賽人逼問，這曾瞎眼的人說出樸實卻震撼的見證：「有一件事我知道，從前我是眼瞎的，如今能看見了！」"
+        ],
+        highlight: "四福音互補：若只讀馬太、馬可、路加，會以為耶穌只在最後受難前去過一次耶路撒冷；約翰福音補上了祂屢次南下過節的完整時間線（正是推算三年傳道的關鍵！）。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: null,
+          jn: { ref: "約 5, 7–10 章", focus: "約翰詳記耶路撒冷節期神蹟與偉大「我是」宣告：世界的光、羊的門、好牧人。", quote: "「我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。」（約 8:12）" }
+        }
+      },
+      {
+        id: "s3-3",
+        stage: "s3",
+        order: 3,
+        name: "比利亞（約旦河東往返路途）",
+        enName: "Perea (Beyond the Jordan)",
+        modern: "今約旦河東岸丘陵地帶（死海東北）",
+        timeLabel: "往耶路撒冷路上",
+        lat: 32.0200,
+        lng: 35.6300,
+        labelPos: "right",
+        shortSummary: "在走向耶路撒冷的旅程中差遣七十人，並講述好撒瑪利亞人、浪子回頭、法利賽人與稅吏禱告等不朽比喻。",
+        story: [
+          "路加福音用整整十章（9:51–19:27）珍藏了耶穌「定意向耶路撒冷去」期間，往返猶太地與約旦河東比利亞的寶貴教導。祂差遣七十個門徒兩個兩個先往各城開路，教導他們歡喜不在於鬼服了，而在於「你們的名記錄在天上」。",
+          "幾乎所有最深入人心的經典比喻都在這段旅程中誕生：好撒瑪利亞人、失羊失錢與慈父迎接浪子回頭、不義管家、財主與拉撒路、謙卑捶胸求憐憫的稅吏，還有耶穌抱起小孩子按手祝福、回答少年財主如何承受永生。"
+        ],
+        highlight: "路加的珍寶：這段「大插曲」展現了耶穌面對十字架陰影漸近，仍一路溫柔尋找失喪靈魂、細心裝備門徒的牧者心腸。",
+        parallels: {
+          mt: { ref: "太 19:1–20:16", focus: "記耶穌離開加利利來到猶太境外約旦河外，論婚姻、祝福小孩、少年財主與葡萄園做工比喻。", quote: "「讓小孩子到我這裡來，不要禁止他們；因為在天國的，正是這樣的人。」（太 19:14）" },
+          mk: { ref: "可 10:1–31", focus: "記少年財主求問時，耶穌「看著他，就愛他」，並明言「在人不能，在神卻不然」。", quote: "「耶穌看著他，就愛他，對他說：『你還缺少一件……』」（可 10:21）" },
+          lk: { ref: "路 10–18 章", focus: "最豐盛的比喻寶庫！獨家保存好撒瑪利亞人、馬大馬利亞、浪子回頭、稅吏禱告等篇章。", quote: "「相離還遠，他父親看見，就動了慈心，跑去抱著他的頸項，連連與他親嘴。」（路 15:20）" },
+          jn: { ref: "約 10:40–42", focus: "記耶穌退回約旦河外從前約翰施洗的地方居住，許多人在那裡信了祂。", quote: "「約翰一件神蹟沒有行過，但約翰指著這人所說的一切話都是真的。」（約 10:41）" }
+        }
+      },
+      {
+        id: "s3-4",
+        stage: "s3",
+        order: 4,
+        name: "伯大尼（拉撒路復活）",
+        enName: "Bethany",
+        modern: "橄欖山東坡（距耶路撒冷約 3 公里）",
+        timeLabel: "受難前夕高峰",
+        lat: 31.7712,
+        lng: 35.2611,
+        labelPos: "right",
+        shortSummary: "摯友馬大、馬利亞與拉撒路的家；耶穌為摯友「哭了」，隨即大聲呼叫已死四日的拉撒路走出墳墓！",
+        story: [
+          "每逢耶穌上耶路撒冷，常在橄欖山東坡寧靜小村伯大尼歇息，這裡住著深愛祂的馬大、馬利亞和拉撒路一家（路加曾記馬利亞在主腳前聽道選擇了上好的福分）。",
+          "拉撒路病重時耶穌刻意多住兩天，等祂抵達時拉撒路已在墳墓裡四天。耶穌向哀傷的馬大宣告：「復活在我，生命也在我！」看見馬利亞與眾人哭泣，神的兒子也流下真情淚水——「耶穌哭了」。隨即吩咐滾開墓石，大聲呼叫：「拉撒路出來！」那死人就裹著布走出墳墓！這件震撼京城的神蹟成為祭司長決意殺害耶穌的直接導火線。"
+        ],
+        highlight: "最深情的兩面：在同一幕中，我們看見耶穌最真實的人性悲憫（「耶穌哭了」）與至高無上的神性大能（「拉撒路出來！」）。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: { ref: "路 10:38–42（馬大馬利亞之家）", focus: "記馬大伺候忙亂，馬利亞安坐主腳前聽道，獲主稱讚「選擇了那上好的福分」。", quote: "「不可少的只有一件；馬利亞已經選擇那上好的福分，是不能奪去的。」（路 10:42）" },
+          jn: { ref: "約 11:1–54", focus: "約翰第七個壓軸神蹟記號！預演基督自己的復活，並直接觸發公會密謀殺害耶穌。", quote: "「耶穌對她說：『復活在我，生命也在我。信我的人雖然死了，也必復活。』」（約 11:25）" }
+        }
+      },
+      {
+        id: "s3-5",
+        stage: "s3",
+        order: 5,
+        name: "耶利哥（巴底買與撒該）",
+        enName: "Jericho",
+        modern: "約旦河谷綠洲城耶利哥（往耶路撒冷上山必經口）",
+        timeLabel: "進聖城最後一站",
+        lat: 31.8667,
+        lng: 35.4500,
+        labelPos: "right",
+        shortSummary: "從約旦河谷最後一次上耶路撒冷途中，回應瞎子巴底買的呼求叫他看見，並抬頭呼喚桑樹上的稅吏長撒該！",
+        story: [
+          "耶利哥位於海平面下兩百多公尺，往西爬坡二十餘公里就直達耶路撒冷。當無數逾越節朝聖客簇擁耶穌經過時，路旁討飯的瞎子巴底買放聲大喊「大衛的子孫耶穌啊，可憐我吧！」眾人責備他不許作聲，他卻越發大喊；耶穌立刻站住，醫好他的眼睛，巴底買便一路跟隨。",
+          "進城後，個子矮小、遭全城鄙視的稅吏長撒該為了看耶穌，不顧體面爬上桑樹。耶穌走到樹下抬頭直呼他的名字：「撒該，快下來！今天我必住在你家裡。」這份不帶定罪的接納徹底融化了撒該的心，他當場歡喜悔改，把一半家財給窮人、訛詐的還四倍！"
+        ],
+        highlight: "宣教總結：耶穌在撒該家說出祂一生使命的黃金句——「人子來，為要尋找、拯救失喪的人。」",
+        parallels: {
+          mt: { ref: "太 20:29–34", focus: "記出耶利哥時有兩個瞎子蒙醫治（如加大拉一樣，馬可與路加特寫最突出的巴底買）。", quote: "「耶穌就動了慈心，把他們的眼睛一摸，他們立刻看見，就跟從了耶穌。」（太 20:34）" },
+          mk: { ref: "可 10:46–52", focus: "保留瞎子本名「底買的兒子巴底買」及他「丟下衣服，跳起來」奔向耶穌的生動細節。", quote: "「你去吧！你的信救了你了。」（可 10:52）" },
+          lk: { ref: "路 18:35–19:10", focus: "除瞎子得看見外，更獨家珍藏「桑樹上的稅吏長撒該」徹底悔改得救的動人故事！", quote: "「人子來，為要尋找、拯救失喪的人。」（路 19:10）" },
+          jn: null
+        }
+      },
+
+      /* ==================== STAGE 4: 受難週最後七日（耶路撒冷） ==================== */
+      {
+        id: "s4-1",
+        stage: "s4",
+        order: 1,
+        passionDay: "週日",
+        passionTitle: "棕枝主日",
+        name: "伯法其與橄欖山（榮耀進城）",
+        enName: "Bethphage & Mount of Olives",
+        modern: "耶路撒冷舊城正東橄欖山坡",
+        timeLabel: "受難週・週日",
+        lat: 31.7782,
+        lng: 35.2495,
+        labelPos: "top",
+        shortSummary: "【棕枝主日】騎著和平的驢駒從橄欖山緩緩進城，眾人揮棕枝喊「和散那！」耶穌卻望著耶路撒冷哀哭。",
+        story: [
+          "逾越節前五天（週日），耶穌差門徒往對面村子伯法其牽來一匹從未被人騎過的驢駒，應驗《撒迦利亞書》9:9「你的王來到你這裡，他是溫柔的，又騎著驢」——不是駕戰馬征服的霸主，而是帶來和平的謙卑君王。",
+          "群眾把衣服鋪在路上、砍下棕樹枝歡呼「和散那！奉主名來的是應當稱頌的！」但當耶穌下橄欖山坡望見金碧輝煌的耶路撒冷時，竟為城哀哭，因為百姓將拒絕賜平安的救主。"
+        ],
+        highlight: "四福音全數記載：從棕枝主日起，四卷福音的敘事腳步完全聚焦於耶路撒冷的最後七日！",
+        parallels: {
+          mt: { ref: "太 21:1–11", focus: "直接引用《撒迦利亞書》9:9，並記全城震動問「這是誰？」。", quote: "「和散那歸於大衛的子孫！奉主名來的是應當稱頌的！」（太 21:9）" },
+          mk: { ref: "可 11:1–11", focus: "細記驢駒「拴在門外街道上」，以及耶穌進聖殿周圍看了各樣物件後回伯大尼住宿。", quote: "「那將要來的我祖大衛之國是應當稱頌的！高高在上和散那！」（可 11:10）" },
+          lk: { ref: "路 19:28–44", focus: "獨家記載法利賽人責備門徒時耶穌說「石頭必要呼叫起來」，以及耶穌望著聖城哀哭。", quote: "「耶穌快到耶路撒冷，看見城，就為他哀哭。」（路 19:41）" },
+          jn: { ref: "約 12:12–19", focus: "唯一點出群眾手中拿著「棕樹枝」（棕枝主日由來），並指出許多人是因拉撒路復活前來迎接。", quote: "「就拿著棕樹枝出去迎接他，喊著說：『和散那！』」（約 12:13）" }
+        }
+      },
+      {
+        id: "s4-2",
+        stage: "s4",
+        order: 2,
+        passionDay: "週一二",
+        passionTitle: "權柄教誨",
+        name: "耶路撒冷聖殿院內（潔淨與辯論）",
+        enName: "Jerusalem Temple Mount",
+        modern: "耶路撒冷舊城東側聖殿山",
+        timeLabel: "受難週・週一至週二",
+        lat: 31.7781,
+        lng: 35.2354,
+        labelPos: "bottom",
+        shortSummary: "【權柄與教誨日】潔淨聖殿驅趕兌換銀錢者、稱讚窮寡婦兩個小錢、舌戰宗教領袖，並於橄欖山論末世警醒。",
+        story: [
+          "週一耶穌進入聖殿外邦人院，看見本該供萬民禱告的聖所成了暴利買賣市場，便推倒兌換銀錢的桌子宣告：「我的殿必稱為萬國禱告的殿，你們倒使它成為賊窩了！」瞎子瘸子隨即來到殿裡得醫治，連孩童都在殿裡歡呼和散那。",
+          "週二是受難週教導最密集的一日：面對祭司長、法利賽人與撒都該人連環設局（納稅給該撒、復活問題、最大誡命），耶穌以「凱撒的物當歸給凱撒，神的物當歸給神」及「愛神愛人」總綱折服眾人；又注視奉獻庫稱讚投入兩個小錢的窮寡婦，並在離開聖殿後於橄欖山講論末世與警醒等候（十個童女、按才幹受託、綿羊與山羊）。"
+        ],
+        highlight: "敬拜的本質：聖殿不是形式交易場所，而是心靈禱告之地；神看重的不是奉獻金額多寡，而是完全擺上的心。",
+        parallels: {
+          mt: { ref: "太 21:12–25:46", focus: "最完整收錄週二五整章講論：七禍責文士法利賽人、橄欖山末世預言與三個經典警醒比喻。", quote: "「你要盡心、盡性、盡意愛主你的神……其次也相仿，就是要愛人如己。」（太 22:37, 39）" },
+          mk: { ref: "可 11:15–13:37", focus: "記潔淨聖殿與無花果樹枯乾夾敘（三明治結構），凸顯表面繁茂卻無敬拜果子的悲哀，並記窮寡婦奉獻。", quote: "「這窮寡婦投入庫裡的，比眾人所投的更多……她是自己不足，把她一切養生的都投上了。」（可 12:43–44）" },
+          lk: { ref: "路 19:45–21:38", focus: "記耶穌「每日在殿裡教訓人，每夜出城在一座山名叫橄欖山住宿」，百姓清早就來聽祂。", quote: "「眾百姓都側耳聽他。」（路 19:48）" },
+          jn: { ref: "約 12:20–50（及 2:13–22 初期潔殿）", focus: "記希臘人求見耶穌時，祂說出感人宣告：「一粒麥子不落在地裡死了，仍舊是一粒；若是死了，就結出許多子粒來。」", quote: "「一粒麥子不落在地裡死了，仍舊是一粒；若是死了，就結出許多子粒來。」（約 12:24）" }
+        }
+      },
+      {
+        id: "s4-3",
+        stage: "s4",
+        order: 3,
+        passionDay: "週三",
+        passionTitle: "膏主靜默",
+        name: "伯大尼西門家（打破香膏）",
+        enName: "Bethany (House of Simon)",
+        modern: "橄欖山東坡伯大尼村",
+        timeLabel: "受難週・週三（或前夕）",
+        lat: 31.7712,
+        lng: 35.2611,
+        labelPos: "bottom",
+        shortSummary: "【膏主預備日】馬利亞打破值一整年工資的真哪噠香膏澆在耶穌身上；同日猶大暗與祭司長約定三十塊銀子出賣主。",
+        story: [
+          "在伯大尼長大痲瘋的西門家坐席時，拉撒路的妹妹馬利亞拿著一玉瓶極貴重的真哪噠香膏（值三十兩銀子，相當當時工人整年工資），打破玉瓶澆在耶穌頭上與腳上，屋裡頓時滿了膏的香氣。",
+          "門徒（特別是管錢囊的猶大）責備她「何用這樣枉費」。耶穌卻溫柔護衛她：「由她吧！她在我身上做的是一件美事……她是為我安葬的事把香膏預先澆在我身上。」形成極大對比的是，猶大就在這時去見祭司長，以區區三十塊銀子（一個奴隸的價銀）立約出賣主。"
+        ],
+        highlight: "愛與算計的對照：馬利亞把最貴重的完全獻上不計代價；猶大卻把萬王之王當作三十塊銀子出賣。",
+        parallels: {
+          mt: { ref: "太 26:6–16", focus: "緊接把伯大尼膏主與猶大三十塊銀子出賣並列，強化鮮明對比。", quote: "「普天之下，無論在什麼地方傳這福音，也要述說這女人所行的，作個紀念。」（太 26:13）" },
+          mk: { ref: "可 14:3–11", focus: "特別記載她「打破玉瓶」（毫無保留），並記耶穌讚美「她所做的，是盡她所能的」。", quote: "「她所做的，是盡她所能的；她是為我安葬的事把香膏預先澆在我身上。」（可 14:8）" },
+          lk: { ref: "路 22:1–6", focus: "記載撒但入了加略人猶大的心，去和祭司長商議出賣耶穌（路 7 章另記早期加利利有罪女人膏主）。", quote: "「他們歡喜，就約定給他銀子。」（路 22:5）" },
+          jn: { ref: "約 12:1–8", focus: "點名膏主者就是伯大尼的「馬利亞」，並點明批評枉費的是管錢囊的猶大，且記「屋裡就滿了膏的香氣」。", quote: "「馬利亞就拿著一斤極貴的真哪噠香膏，抹耶穌的腳，又用自己頭髮去擦，屋裡就滿了膏的香氣。」（約 12:3）" }
+        }
+      },
+      {
+        id: "s4-4",
+        stage: "s4",
+        order: 4,
+        passionDay: "週四晚",
+        passionTitle: "最後晚餐",
+        name: "錫安山馬可樓（最後晚餐）",
+        enName: "Upper Room (Mount Zion)",
+        modern: "耶路撒冷舊城西南錫安山傳統馬可樓",
+        timeLabel: "受難週・週四晚",
+        lat: 31.7718,
+        lng: 35.2291,
+        labelPos: "bottom",
+        shortSummary: "【團契之夜】耶穌束腰為門徒洗腳、設立新約聖餐（擘餅與立約之杯），並發表臨別講論與大祭司禱告。",
+        story: [
+          "週四黃昏，耶穌與十二使徒在耶路撒冷城內擺設整齊的大樓房共進最後一次逾越節晚餐。門徒當時竟還在爭論誰為大，耶穌卻離席脫衣束手巾，跪下來一一為包括將要出賣祂的猶大在內的門徒洗腳，留下謙卑服事的榜樣。",
+          "席間祂拿起餅祝謝擘開說：「這是我的身體，為你們捨的」，又舉起杯說：「這杯是用我血所立的新約」，設立了歷代教會記念祂的聖餐！隨後祂以溫柔深情的臨別談話安慰門徒：「我賜給你們一條新命令，乃是叫你們彼此相愛……我去原是為你們預備地方去。」"
+        ],
+        highlight: "四福音最溫柔的一夜：約翰福音用整整五章（13–17 章）保存了這晚洗腳、葡萄樹、保惠師聖靈應許與大祭司合一代禱。",
+        parallels: {
+          mt: { ref: "太 26:17–30", focus: "強調「這是我立約的血，為多人流出來，使罪得赦」，指出救贖赦罪核心。", quote: "「因為這是我立約的血，為多人流出來，使罪得赦。」（太 26:28）" },
+          mk: { ref: "可 14:12–26", focus: "詳載門徒憑「拿著一瓶水的人」找到預備好的大樓房，唱完詩便往橄欖山去。", quote: "「這是我的身體……這是我立約的血，為多人流出來的。」（可 14:22, 24）" },
+          lk: { ref: "路 22:7–38", focus: "記耶穌說「我很願意在受害以先和你們吃這逾越節的筵席」，並記「你們也應當如此行，為的是記念我」。", quote: "「這是我的身體，為你們捨的，你們也應當如此行，為的是記念我。」（路 22:19）" },
+          jn: { ref: "約 13–17 章", focus: "獨家詳記耶穌束腰洗腳、彼此相愛新命令、「我是道路真理生命」、真葡萄樹與第 17 章大祭司禱告！", quote: "「我賜給你們一條新命令，乃是叫你們彼此相愛；我怎樣愛你們，你們也要怎樣相愛。」（約 13:34）" }
+        }
+      },
+      {
+        id: "s4-5",
+        stage: "s4",
+        order: 5,
+        passionDay: "週四夜",
+        passionTitle: "客西馬尼",
+        name: "客西馬尼園",
+        enName: "Garden of Gethsemane",
+        modern: "汲淪溪東岸、橄欖山腳千年橄欖園",
+        timeLabel: "受難週・週四深夜",
+        lat: 31.7794,
+        lng: 35.2398,
+        labelPos: "top",
+        shortSummary: "【血汗禱告與被捕】「客西馬尼」意為榨油池！耶穌在極度傷痛中順服父旨，隨後被猶大親嘴出賣被捕。",
+        story: [
+          "唱完逾越節詩篇後，耶穌過汲淪溪來到橄欖山腳的客西馬尼園（「榨油池」之意）。祂帶著彼得、雅各、約翰稍微往前，心裡甚是憂傷幾乎要死，俯伏在地三次迫切禱告：「我父啊，倘若可行，求你叫這杯離開我。然而，不要照我的意思，只要照你的意思。」",
+          "門徒因困倦三度沉睡，耶穌卻在天使加添力量中汗珠如大血點滴在地上，完全降服天父救贖旨意。隨即火把刀棒映亮夜空，猶大以親嘴為暗號出賣恩師；彼得揮刀削掉大祭司僕人馬勒古的右耳，耶穌卻溫柔摸他的耳朵醫治他，從容交出自己以保護門徒平安離去。"
+        ],
+        highlight: "最深的順服：如果伊甸園是始祖說「照我的意思」而墮落的地方，客西馬尼園就是末後的亞當說「照你的意思」而扭轉人類命運的起點。",
+        parallels: {
+          mt: { ref: "太 26:36–56", focus: "記耶穌告誡收刀入鞘，因祂本可求父差遣「十二營多天使」來保護自己，卻為應驗經上話甘願被捕。", quote: "「然而，不要照我的意思，只要照你的意思。」（太 26:39）" },
+          mk: { ref: "可 14:32–52", focus: "保留耶穌親暱呼喚「阿爸！父啊！」，並獨家插記一名披麻布的少年人赤身逃跑（多認為即馬可本人）。", quote: "「阿爸！父啊！在你凡事都能；求你將這杯撤去。然而，不要從我的意思，只要從你的意思。」（可 14:36）" },
+          lk: { ref: "路 22:39–53", focus: "醫生路加獨家記錄「天使顯現加添他的力量」、「汗珠如大血點滴在地上」以及耶穌伸手醫好被削的右耳！", quote: "「耶穌極其傷痛，禱告更加懇切，汗珠如大血點滴在地上。」（路 22:44）" },
+          jn: { ref: "約 18:1–11", focus: "凸顯耶穌的主動尊嚴：當祂回答「我就是（I AM）」，整隊羅馬兵丁竟退後倒在地上，且點名彼得與馬勒古。", quote: "「耶穌一說『我就是』，他們就退後倒在地上……我父所給我的那杯，我豈可不喝呢？」（約 18:6, 11）" }
+        }
+      },
+      {
+        id: "s4-6",
+        stage: "s4",
+        order: 6,
+        passionDay: "週五晨",
+        passionTitle: "受審鞭打",
+        name: "該亞法宅邸與彼拉多衙門",
+        enName: "Caiaphas House & Praetorium",
+        modern: "錫安山雞鳴堂與聖殿西北安東尼亞堡（苦路起點）",
+        timeLabel: "受難週・週五清晨",
+        lat: 31.7804,
+        lng: 35.2335,
+        labelPos: "top",
+        shortSummary: "【不公審訊與鞭打】夜間遭大祭司公會非法審訊、彼得雞叫前三次不認主；天亮押至羅馬巡撫彼拉多衙門受鞭打、戴荊棘冠冕。",
+        story: [
+          "耶穌先被押到亞那與大祭司該亞法宅邸接受夜間非法審訊，被吐唾沫蒙眼拳打。院子烤火處，曾豪言誓死同去的彼得因懼怕三次否認「我不認得那個人」，正說著雞就叫了——耶穌轉過身來看彼得，彼得便想起主的話出去痛哭。",
+          "天一亮公會把耶穌解送羅馬巡撫彼拉多（亦曾轉解希律安提帕受戲弄）。彼拉多明知祂無罪，三次公開宣告「我查不出這人有什麼罪來」，卻迫於祭司長挑唆群眾高喊「釘他十字架」的政治壓力，竟在眾人面前洗手卸責，釋放叛亂兇手巴拉巴，把耶穌鞭打戲弄、戴上荊棘冠冕，交給兵丁釘十字架。"
+        ],
+        highlight: "替代的恩典：有罪的巴拉巴得釋放、無罪的耶穌走上刑場——巴拉巴正是我們每個罪人蒙替代拯救的縮影。",
+        parallels: {
+          mt: { ref: "太 26:57–27:31", focus: "獨家記載猶大後悔把銀錢丟在殿裡、彼拉多夫人做夢勸夫「不可管這義人」及彼拉多洗手。", quote: "「彼拉多見說也無濟於事……就拿水在眾人面前洗手。」（太 27:24）" },
+          mk: { ref: "可 14:53–15:20", focus: "強調雞叫「兩遍」才叫彼得醒悟，並生動刻畫羅馬全營兵丁披紫袍戲弄祂的殘酷。", quote: "「大祭司又問他說：『你是那當稱頌者的兒子基督不是？』耶穌說：『我是。』」（可 14:61–62）" },
+          lk: { ref: "路 22:54–23:25", focus: "獨家記錄「主轉過身來看彼得」的揪心一眼，以及彼拉多把耶穌解給希律受審的經過。", quote: "「主轉過身來看彼得，彼得便想起主對他所說的話……就出去痛哭。」（路 22:61–62）" },
+          jn: { ref: "約 18:12–19:16", focus: "詳記彼拉多與耶穌關於「真理是什麼」的深刻對話，以及彼拉多帶戴荊棘冠冕的耶穌出來宣告「你們看這個人！」", quote: "「我的國不屬這世界……我為此而生，也為此來到世間，特為給真理作見證。」（約 18:36–37）" }
+        }
+      },
+      {
+        id: "s4-7",
+        stage: "s4",
+        order: 7,
+        passionDay: "週五午",
+        passionTitle: "十架受難",
+        name: "各各他（髑髏地）與新墳墓",
+        enName: "Golgotha & Tomb",
+        modern: "耶路撒冷舊城聖墓教堂／花園塚傳統地點",
+        timeLabel: "受難週・週五 9:00–15:00",
+        lat: 31.7785,
+        lng: 35.2297,
+        labelPos: "left",
+        shortSummary: "【十架救贖】上午九時被釘十字架，在黑暗中說出十架七言，午後三時喊「成了！」殿裡幔子從上到下裂為兩半，安葬於新墳墓。",
+        story: [
+          "耶穌背負沉重十字架經過耶路撒冷街巷（體力不支時由古利奈人西門代背），來到城外名為各各他（髑髏地）的山丘，上午九時（巳初）與兩名強盜同釘，耶穌居於中間。祂沒有咒詛，反倒在劇痛中祈求：「父啊，赦免他們！因為他們所做的，他們不曉得。」",
+          "正午十二時至午後三時遍地黑暗，耶穌擔當全人類的罪孽，呼喊「我的神！我的神！為什麼離棄我？」最後高聲宣告得勝凱歌「成了！」並將靈魂交在父神手裡。霎時聖殿裡隔絕人與至聖所的厚重幔子「從上到下裂為兩半」，羅馬百夫長驚歎：「這真是神的兒子！」黃昏前，亞利馬太的約瑟與尼哥底母前來領屍，細麻布裹好安葬在附近磐石鑿成的新墳墓裡，周六安息日墓門封石嚴守。"
+        ],
+        highlight: "十架七言合參：只有把四卷福音書合在一起讀，才能拼出完整的「十架七言」（赦免之言、應許強盜、託母於約翰、被棄呼喊、我渴了、成了、靈魂交父）！",
+        parallels: {
+          mt: { ref: "太 27:32–66", focus: "記十架第四言「以利，以利！拉馬撒巴各大尼」，以及地震磐石崩裂、聖殿幔子裂為兩半與兵丁封墓看守。", quote: "「忽然，殿裡的幔子從上到下裂為兩半，地也震動，磐石也崩裂……百夫長說：『這真是神的兒子了！』」（太 27:51, 54）" },
+          mk: { ref: "可 15:21–47", focus: "清楚標記時辰（巳初釘十架、午正遍地黑暗、申初斷氣），並記外邦百夫長成為全書第一位宣認祂是神兒子的人。", quote: "「對面站著的百夫長看見耶穌這樣喊叫斷氣，就說：『這人真是神的兒子！』」（可 15:39）" },
+          lk: { ref: "路 23:26–56", focus: "獨家保存三句最溫柔的十架之言：求父赦免、應許悔改強盜「今日同在樂園」、將靈魂交在父手裡。", quote: "「父啊！赦免他們；因為他們所做的，他們不曉得……我實在告訴你，今日你要同我在樂園裡了。」（路 23:34, 43）" },
+          jn: { ref: "約 19:17–42", focus: "獨家記錄把母親託付愛徒約翰、「我渴了」、凱旋宣告「成了！(Tetelestai 債已還清)」及兵丁扎肋旁流出水與血、尼哥底母參與安葬。", quote: "「耶穌嘗了那醋，就說：『成了！』便低下頭，將靈魂交付神了。」（約 19:30）" }
+        }
+      },
+
+      /* ==================== STAGE 5: 復活顯現與升天差遣 ==================== */
+      {
+        id: "s5-1",
+        stage: "s5",
+        order: 1,
+        name: "空墳墓與耶路撒冷門徒聚會處",
+        enName: "Empty Tomb & Upper Room",
+        modern: "耶路撒冷舊城",
+        timeLabel: "復活主日及第八日",
+        lat: 31.7785,
+        lng: 35.2297,
+        labelPos: "top",
+        shortSummary: "七日的第一日清晨石頭已滾開！天使宣告「他已經復活了」，主先向抹大拉的馬利亞顯現，晚上穿門進屋向門徒說「願你們平安」，並堅固多馬！",
+        story: [
+          "七日的第一日黎明，抹大拉的馬利亞與幾位忠心婦女帶著香膏來到墓前，驚見大石頭早已滾開、墳墓空了！天使宣告：「為什麼在死人中找活人呢？他不在這裡，已經復活了！」復活的主首先呼喚痛哭的抹大拉馬利亞的名字「馬利亞！」，讓她成為歷史上第一位復活見證人。",
+          "當晚門徒因怕猶太人把門緊閉，耶穌忽然站在當中說：「願你們平安！」把受釘的手和肋旁指給他們看。八天後，耶穌特別再來關顧先前懷疑的多馬，邀請他伸手探入釘痕，多馬頓時俯伏發出新約最高峰的認信：「我的主！我的神！」"
+        ],
+        highlight: "四福音共同高潮：婦女是第一批復活見證人——在當時婦女證詞不被法庭採信的社會裡，這恰恰成為四福音真實記錄而非杜撰的鐵證！",
+        parallels: {
+          mt: { ref: "太 28:1–15", focus: "記地震與天使降下滾開石頭、兵丁嚇得渾身亂戰，以及耶穌迎見婦女說「願你們平安」。", quote: "「他不在這裡，照他所說的，已經復活了。你們來看安放主的地方。」（太 28:6）" },
+          mk: { ref: "可 16:1–14", focus: "天使特別點名「你們可以去告訴他的門徒和彼得」——溫柔宣告三次不認主的彼得並未被主棄絕！", quote: "「你們可以去告訴他的門徒和彼得，說：『他在你們以先往加利利去。』」（可 16:7）" },
+          lk: { ref: "路 24:1–12, 36–49", focus: "記復活的主為證明自己不是魂，在門徒面前吃了一片燒魚，並「開他們的心竅，使他們能明白聖經」。", quote: "「為什麼在死人中找活人呢？他不在這裡，已經復活了。」（路 24:5–6）" },
+          jn: { ref: "約 20:1–31", focus: "深情描繪彼得約翰奔跑空墓、園中輕喚「馬利亞！」、吹氣賜聖靈，以及多馬宣告「我的主！我的神！」。", quote: "「你因看見了我才信；那沒有看見就信的有福了。」（約 20:29）" }
+        }
+      },
+      {
+        id: "s5-2",
+        stage: "s5",
+        order: 2,
+        name: "以馬忤斯之路",
+        enName: "Road to Emmaus",
+        modern: "耶路撒冷西北約 11 公里（傳統阿布哥許／尼科波利斯）",
+        timeLabel: "復活主日午後",
+        lat: 31.8380,
+        lng: 34.9900,
+        labelPos: "left",
+        shortSummary: "與兩位垂頭喪氣離開耶路撒冷的門徒同行，從摩西和眾先知開始講解聖經，晚上掰餅時眼睛明亮認出主！",
+        story: [
+          "復活主日當天下午，革流巴和另一位門徒因盼望破滅，滿臉愁容步行約十一公里回鄉下以馬忤斯。復活的主悄悄走近與他們同行，細心傾聽他們的失落，接著從摩西和眾先知起，凡經上所指著基督的話都給他們講解明白。",
+          "日頭平西，他們熱情強留這位同行者同住。坐席時耶穌拿起餅祝謝擘開遞給他們，他們的眼睛頓時明亮認出是主！耶穌隨即隱去，二人回味說：「在路上他和我們說話，給我們講解聖經的時候，我們的心豈不是火熱的嗎？」立刻連夜趕回耶路撒冷報喜信！"
+        ],
+        highlight: "讀經的鑰匙：整本舊約聖經從摩西五經、先知書到詩篇，最終的中心主角都是受苦並進入榮耀的基督。",
+        parallels: {
+          mt: null,
+          mk: { ref: "可 16:12–13", focus: "簡短呼應復活的主「變了形像，向他們中間兩個人顯現」，二人回去告訴其餘門徒。", quote: "「這事以後，門徒中間有兩個人往鄉下去。走路的時候，耶穌變了形像，向他們顯現。」（可 16:12）" },
+          lk: { ref: "路 24:13–35", focus: "路加福音最令人動容的壓軸傑作！完整重現一路談心、講解聖經與掰餅認出主的美麗場景。", quote: "「在路上，他和我們說話，給我們講解聖經的時候，我們的心豈不是火熱的嗎？」（路 24:32）" },
+          jn: null
+        }
+      },
+      {
+        id: "s5-3",
+        stage: "s5",
+        order: 3,
+        name: "提比哩亞海邊（加利利海）",
+        enName: "Sea of Tiberias (Galilee)",
+        modern: "加利利海西北岸（傳統彼得授職堂 Tabgha）",
+        timeLabel: "復活後顯現",
+        lat: 32.8719,
+        lng: 35.5494,
+        labelPos: "top",
+        shortSummary: "門徒整夜打魚無所獲，主在岸邊指示撒網船右邊得 153 條大魚；升炭火烤魚招待早餐，三次問彼得「你愛我嗎？」挽回並託付牧羊！",
+        story: [
+          "彼得和六位門徒回到熟悉的加利利海重操舊業，整夜勞碌卻一條沒打著。天將亮時，岸上一位身影呼喚「把網撒在船的右邊」，網立刻裝滿了 153 條大魚卻沒有破！約翰立刻認出「是主！」，性急的彼得束衣跳海游上岸。",
+          "岸上早已生起炭火，上面烤著魚與餅——正是當初彼得在大祭司院裡烤著炭火三次否認主的鏡像場景！吃過早飯，耶穌溫柔而鄭重地三次問彼得：「約翰的兒子西門，你愛我嗎？」每一次彼得的回應，主都重新託付他「你餵養我的小羊……你牧養我的羊」，徹底醫治了他的羞愧與跌倒！"
+        ],
+        highlight: "恩典的挽回：主不在炭火旁揭露彼得的失敗，而是用三次「你愛我嗎」塗抹了他三次不認主的傷口，重新差遣他成為教會的柱石。",
+        parallels: {
+          mt: null,
+          mk: null,
+          lk: null,
+          jn: { ref: "約 21:1–25", focus: "約翰福音溫柔的終章！呈現復活之主細膩的生活關懷（預備炭火早餐）與對彼得深沉的愛與挽回。", quote: "「耶穌對他說：『你餵養我的羊……你跟從我吧！』」（約 21:17, 19）" }
+        }
+      },
+      {
+        id: "s5-4",
+        stage: "s5",
+        order: 4,
+        name: "加利利大使命與橄欖山升天",
+        enName: "Galilee Mountain & Mount of Olives",
+        modern: "耶路撒冷東側橄欖山（伯大尼對面）",
+        timeLabel: "復活後第 40 日",
+        lat: 31.7788,
+        lng: 35.2452,
+        labelPos: "right",
+        shortSummary: "在加利利山上頒布普世「大使命」應許常同在；第四十日在橄欖山舉手為門徒祝福，眾目睽睽下被雲彩接上升天！",
+        story: [
+          "在加利利約定的山上，復活的萬王之王向門徒宣告「天上地下所有的權柄都賜給我了」，頒布歷代教會的終極使命：「所以，你們要去，使萬民作我的門徒，奉父、子、聖靈的名給他們施洗……我就常與你們同在，直到世界的末了。」",
+          "復活後第四十天，耶穌領門徒出耶路撒冷直到橄欖山伯大尼對面，應許聖靈降臨必得能力「在耶路撒冷、猶太全地和撒瑪利亞，直到地極，作我的見證」。正舉手為他們祝福的時候，祂就在眾目睽睽下被接上升，有一朵雲彩把祂接去。門徒拜了祂，大大歡喜地回耶路撒冷恆切禱告等候聖靈——隨後便展開了《使徒行傳》與保羅宣教的壯闊篇章！"
+        ],
+        highlight: "完美銜接：耶穌在橄欖山升天留下的「直到地極」大使命，正直接銜接本站另一主題《保羅宣教旅程》！",
+        parallels: {
+          mt: { ref: "太 28:16–20", focus: "以加利利山上壯麗的「大使命」與「常與你們同在，直到世界的末了」（呼應開篇「以馬內利」）完美收尾。", quote: "「所以，你們要去，使萬民作我的門徒……我就常與你們同在，直到世界的末了。」（太 28:19–20）" },
+          mk: { ref: "可 16:15–20", focus: "記主升天坐在神右邊，門徒出去到處宣傳，「主和他們同工，用神蹟隨著，證實所傳的道」。", quote: "「你們往普天下去，傳福音給萬民聽。」（可 16:15）" },
+          lk: { ref: "路 24:50–53（續見徒 1:6–11）", focus: "記錄最動人的升天畫面：耶穌「舉手給他們祝福，正祝福的時候就離開他們被帶到天上去了」。", quote: "「耶穌領他們到伯大尼的對面，就舉手給他們祝福。正祝福的時候，他就離開他們，被帶到天上去了。」（路 24:50–51）" },
+          jn: { ref: "約 20:30–31（寫作總結）", focus: "闡明記錄神蹟的目的，使讀者「信耶穌是基督，是神的兒子，並且叫你們信了他，就可以因他的名得生命」。", quote: "「但記這些事要叫你們信耶穌是基督，是神的兒子，並且叫你們信了他，就可以因他的名得生命。」（約 20:31）" }
+        }
+      }
+    ];
+
+    /* =========================================================================
+       STATE & MAP ENGINE
+       ========================================================================= */
+    const state = {
+      activeStage: "s2", // Default to Galilee Ministry for rich regional spread
+      activeStopId: null,
+      activeGospelTab: "all", // "all" | "mt" | "mk" | "lk" | "jn"
+      mapStyle: "vintage",
+      showLabels: true,
+      largeFont: false,
+      isPlaying: false,
+      playTimer: null,
+      mobileSheetOpen: false,
+      mobileSheetFull: false,
+      leafletAvailable: typeof window.L !== "undefined"
+    };
+
+    let map = null;
+    let tileLayer = null;
+    let routeLayerGroup = null;
+    let markerLayerGroup = null;
+
+    // Both layers support high zoom (up to 18) so Old City Jerusalem in Passion Week stays razor sharp!
+    const TILE_URLS = {
+      vintage: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        options: {
+          maxZoom: 18,
+          minZoom: 5,
+          attribution: "地形圖資 &copy; Esri"
+        }
+      },
+      modern: {
+        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        options: {
+          maxZoom: 18,
+          minZoom: 5,
+          subdomains: "abcd",
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        }
+      }
+    };
+
+    function getVisibleStops() {
+      if (state.activeStage === "all") return STOPS;
+      return STOPS.filter(s => s.stage === state.activeStage);
+    }
+
+    function getStopById(id) {
+      return STOPS.find(s => s.id === id) || null;
+    }
+
+    function countGospels(stop) {
+      return ["mt", "mk", "lk", "jn"].filter(k => Boolean(stop.parallels[k])).length;
+    }
+
+    /* Slight offset in "All Stages" mode when multiple stops share Jerusalem coordinates */
+    function getDisplayCoords(stop) {
+      if (state.activeStage !== "all") return [stop.lat, stop.lng];
+      const nearby = STOPS.filter(s => Math.abs(s.lat - stop.lat) < 0.025 && Math.abs(s.lng - stop.lng) < 0.025);
+      if (nearby.length <= 1) return [stop.lat, stop.lng];
+      const idx = nearby.findIndex(s => s.id === stop.id);
+      const angle = (idx / nearby.length) * Math.PI * 2 + 0.4;
+      return [stop.lat + Math.sin(angle) * 0.035, stop.lng + Math.cos(angle) * 0.035];
+    }
+
+    function initMap() {
+      if (!state.leafletAvailable) return;
+      map = L.map("map", {
+        center: [32.78, 35.52],
+        zoom: 10,
+        zoomControl: false
+      });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      routeLayerGroup = L.layerGroup().addTo(map);
+      markerLayerGroup = L.layerGroup().addTo(map);
+      applyTileLayer();
+    }
+
+    function applyTileLayer() {
+      if (!map) return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const cfg = TILE_URLS[state.mapStyle];
+      tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+      document.getElementById("map").classList.toggle("vintage-tint", state.mapStyle === "vintage");
+      const lbl = document.getElementById("mapStyleLabel");
+      if (lbl) lbl.textContent = state.mapStyle === "vintage" ? "古地貌" : "現代圖";
+    }
+
+    function renderMapElements(fitView = true) {
+      if (!state.leafletAvailable || !map) {
+        renderOfflineSvgFallback();
+        return;
+      }
+
+      routeLayerGroup.clearLayers();
+      markerLayerGroup.clearLayers();
+
+      const stagesToDraw = state.activeStage === "all" ? ["s1", "s2", "s3", "s4", "s5"] : [state.activeStage];
+
+      // Draw chronological routes per stage
+      stagesToDraw.forEach(sid => {
+        const sInfo = STAGES[sid];
+        const stageStops = STOPS.filter(s => s.stage === sid);
+        const pts = stageStops.map(getDisplayCoords);
+        if (pts.length > 1) {
+          L.polyline(pts, {
+            color: "#FFFFFF",
+            weight: state.activeStage === "all" ? 4.5 : 6,
+            opacity: 0.65,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false
+          }).addTo(routeLayerGroup);
+
+          L.polyline(pts, {
+            color: sInfo.color,
+            weight: state.activeStage === "all" ? 2.4 : 3.4,
+            opacity: state.activeStage === "all" ? 0.78 : 0.94,
+            dashArray: "9 6",
+            className: "animated-route",
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false
+          }).addTo(routeLayerGroup);
+        }
+      });
+
+      const stops = getVisibleStops();
+      const boundsPts = [];
+
+      stops.forEach(stop => {
+        const sInfo = STAGES[stop.stage];
+        const coords = getDisplayCoords(stop);
+        boundsPts.push(coords);
+
+        const isActive = state.activeStopId === stop.id;
+        const isAllFour = countGospels(stop) === 4;
+        const badgeText = state.activeStage === "all"
+          ? `${stop.stage.replace("s", "")}-${stop.order}`
+          : `${stop.order}`;
+        const shortName = stop.name.split("（")[0].split("・")[0].trim();
+        const subTag = stop.passionDay || stop.timeLabel.split("（")[0];
+        const pos = stop.labelPos || "bottom";
+
+        const html = `
+          <div class="footstep-marker pos-${pos} ${isActive ? "is-active" : ""}" style="--pin-color:${sInfo.color}">
+            <div class="footstep-pin ${isAllFour ? "all-four" : ""}" style="${badgeText.length > 2 ? 'font-size:10px;' : ''}">${badgeText}</div>
+            <div class="footstep-label">
+              <span class="lbl-name">${shortName}</span>
+              <span class="lbl-sub">${subTag}</span>
+            </div>
+          </div>
+        `;
+
+        const icon = L.divIcon({
+          className: "",
+          html,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+
+        const marker = L.marker(coords, {
+          icon,
+          zIndexOffset: isActive ? 1000 : stop.order * 10
+        }).addTo(markerLayerGroup);
+
+        marker.on("click", () => {
+          stopTour();
+          selectStop(stop.id, { openMobileSheet: true, flyTo: true });
+        });
+      });
+
+      document.getElementById("map").classList.toggle("hide-labels", !state.showLabels);
+
+      if (fitView && boundsPts.length > 0) {
+        const bounds = L.latLngBounds(boundsPts);
+        const pad = window.innerWidth <= 920 ? [56, 56] : [68, 68];
+        const maxZ = state.activeStage === "s4" ? 15 : (state.activeStage === "s2" ? 11 : 10);
+        map.fitBounds(bounds, { padding: pad, maxZoom: maxZ, animate: true, duration: 0.7 });
+      }
+    }
+
+    function renderOfflineSvgFallback() {
+      const mapEl = document.getElementById("map");
+      const stops = getVisibleStops();
+      const proj = (lat, lng) => [((lng - 31.5) / 4.8) * 660 + 40, ((33.5 - lat) / 3.0) * 440 + 40];
+      mapEl.innerHTML = `
+        <svg viewBox="0 0 740 520" style="width:100%;height:100%;background:#CFE0E8;">
+          <text x="370" y="28" text-anchor="middle" fill="#53483D" font-size="13">離線簡易聖地示意圖（連線後將自動載入詳細地圖）</text>
+          ${stops.map(s => {
+            const [x, y] = proj(s.lat, s.lng);
+            const c = STAGES[s.stage].color;
+            return `<g class="svg-stop" data-id="${s.id}" style="cursor:pointer;"><circle cx="${x}" cy="${y}" r="12" fill="${c}" stroke="#FFF" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">${s.order}</text><text x="${x}" y="${y + 24}" text-anchor="middle" fill="#241E18" font-size="11" font-weight="700">${s.name.split("（")[0]}</text></g>`;
+          }).join("")}
+        </svg>
+      `;
+      mapEl.querySelectorAll(".svg-stop").forEach(el => {
+        el.addEventListener("click", () => selectStop(el.getAttribute("data-id"), { openMobileSheet: true, flyTo: false }));
+      });
+    }
+
+    /* ================= RENDER TABS & CHROME ================= */
+    function renderStageTabs() {
+      const order = ["all", "s1", "s2", "s3", "s4", "s5"];
+      const html = order.map(id => {
+        const s = STAGES[id];
+        return `
+          <button class="s-tab ${state.activeStage === id ? "active" : ""}" data-stage="${id}" title="${s.name}">
+            <span class="s-dot" style="background:${s.color}"></span>
+            <span>${s.shortName}</span>
+          </button>
+        `;
+      }).join("");
+
+      const desk = document.getElementById("desktopStageTabs");
+      const mob = document.getElementById("mobileStageTabs");
+      desk.innerHTML = html;
+      mob.innerHTML = html;
+
+      [desk, mob].forEach(c => {
+        c.querySelectorAll(".s-tab").forEach(btn => {
+          btn.addEventListener("click", () => selectStage(btn.getAttribute("data-stage")));
+        });
+        const act = c.querySelector(".s-tab.active");
+        if (act && act.scrollIntoView) act.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+    }
+
+    function updateMapOverlayChrome() {
+      const s = STAGES[state.activeStage];
+      const stops = getVisibleStops();
+      const activeStop = getStopById(state.activeStopId);
+
+      document.getElementById("mapPillDot").style.background = s.color;
+      document.getElementById("mapPillTitle").textContent = `${s.name}（${s.period}）`;
+      document.getElementById("mapPillSub").textContent = activeStop
+        ? `目前位置：第 ${activeStop.order} 站 ${activeStop.name}`
+        : `共 ${stops.length} 個足跡站點 · 金色「4」標記代表四卷福音書皆有記載`;
+
+      const idx = activeStop ? stops.findIndex(x => x.id === activeStop.id) : -1;
+      document.getElementById("btnPrevDesktop").disabled = idx <= 0;
+      document.getElementById("btnNextDesktop").disabled = idx >= stops.length - 1;
+      document.getElementById("ctrlStatus").textContent = activeStop
+        ? `${idx + 1} / ${stops.length} · ${activeStop.name.split("（")[0]}`
+        : `共 ${stops.length} 站 · 點選站點或按巡禮`;
+
+      document.getElementById("dockBadge").style.background = activeStop ? STAGES[activeStop.stage].color : s.color;
+      document.getElementById("dockBadge").textContent = activeStop ? activeStop.order : stops.length;
+      document.getElementById("dockTitle").textContent = activeStop
+        ? `${activeStop.name}（${activeStop.timeLabel}）`
+        : `${s.name} · 瀏覽 ${stops.length} 個站點`;
+      document.getElementById("dockHint").textContent = activeStop
+        ? "點擊此處展開事蹟與四福音平行對照"
+        : "點地圖圓標或點此展開行程清單";
+
+      document.getElementById("btnPrevMobile").disabled = idx <= 0;
+      document.getElementById("btnNextMobile").disabled = idx >= stops.length - 1;
+    }
+
+    /* ================= RENDER READER PANEL ================= */
+    function renderGospelMiniBar(stop) {
+      return ["mt", "mk", "lk", "jn"].map(k => {
+        const rec = stop.parallels[k];
+        if (!rec) return `<span class="g-mini none">${GOSPEL_META[k].short}—</span>`;
+        return `<span class="g-mini ${k}">${rec.ref.split("；")[0]}</span>`;
+      }).join("");
+    }
+
+    function renderParallelContent(stop) {
+      const keys = ["mt", "mk", "lk", "jn"].filter(k => Boolean(stop.parallels[k]));
+      const toShow = state.activeGospelTab === "all" ? keys : keys.filter(k => k === state.activeGospelTab);
+
+      return toShow.map(k => {
+        const meta = GOSPEL_META[k];
+        const rec = stop.parallels[k];
+        return `
+          <div class="g-compare-card" style="--g-color:${meta.color}">
+            <div class="g-compare-head">
+              <span class="g-book-name">${meta.name}</span>
+              <span class="g-book-ref">${rec.ref}</span>
+            </div>
+            <p class="g-focus-note"><strong>視角亮光（${meta.lens}）：</strong>${rec.focus}</p>
+            <blockquote class="g-quote">${rec.quote}</blockquote>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReaderPanel() {
+      const topLeft = document.getElementById("panelTopLeft");
+      const topRight = document.getElementById("panelTopRight");
+      const content = document.getElementById("panelContent");
+
+      const stops = getVisibleStops();
+      const stop = getStopById(state.activeStopId);
+
+      if (!stop) {
+        const s = STAGES[state.activeStage];
+        topLeft.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+            <strong style="font-family:var(--font-serif);font-size:0.95rem;">${s.name}</strong>
+          </div>
+        `;
+        topRight.innerHTML = `<button class="mobile-close-sheet" id="btnCloseSheetOverview">回到地圖 ✕</button>`;
+
+        // If viewing Passion Week, show the crisp 7-day quick selector strip!
+        const passionStripHtml = state.activeStage === "s4" ? `
+          <div class="section-heading" style="margin-top:0;"><span>受難週七日足跡快選</span></div>
+          <div class="passion-strip">
+            ${stops.map(pw => `
+              <button class="pw-day-btn" data-stop-id="${pw.id}">
+                <strong>${pw.passionDay}</strong>
+                <span>${pw.passionTitle}</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        content.innerHTML = `
+          <div class="overview-hero" style="--hero-color:${s.color}">
+            <span class="overview-badge">${s.period}</span>
+            <h1 class="overview-title">${s.name}</h1>
+            <p class="overview-desc">${s.summary}</p>
+            <div class="overview-meta-grid">
+              <div class="meta-cell"><strong>主要地理區域</strong><span>${s.region}</span></div>
+              <div class="meta-cell"><strong>核心焦點</strong><span>${s.focus}</span></div>
+            </div>
+          </div>
+
+          ${passionStripHtml}
+
+          <div class="section-heading">
+            <span>依足跡順序瀏覽（含四福音出處標籤）</span>
+            <span style="font-family:var(--font-sans);font-size:0.75rem;color:var(--ink-muted);font-weight:500;">共 ${stops.length} 站</span>
+          </div>
+
+          <div class="timeline-list">
+            ${stops.map(item => {
+              const st = STAGES[item.stage];
+              const bNum = state.activeStage === "all" ? `${item.stage.replace("s", "")}-${item.order}` : item.order;
+              return `
+                <button class="stop-card" data-stop-id="${item.id}">
+                  <span class="stop-num-badge" style="background:${st.color};${String(bNum).length > 2 ? 'font-size:0.7rem;' : ''}">${bNum}</span>
+                  <div class="stop-card-body">
+                    <div class="stop-card-head">
+                      <span class="stop-card-title">${item.name}</span>
+                      <span class="stop-card-time">${item.passionDay || item.timeLabel}</span>
+                    </div>
+                    <div class="stop-card-summary">${item.shortSummary}</div>
+                    <div class="gospel-mini-bar">${renderGospelMiniBar(item)}</div>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        content.querySelectorAll("[data-stop-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            stopTour();
+            selectStop(btn.getAttribute("data-stop-id"), { openMobileSheet: true, flyTo: true });
+          });
+        });
+
+        const closeOv = document.getElementById("btnCloseSheetOverview");
+        if (closeOv) closeOv.addEventListener("click", closeMobileSheet);
+        content.scrollTop = 0;
+        return;
+      }
+
+      /* ===== STOP DETAIL VIEW WITH FOUR GOSPELS PARALLEL VIEWER ===== */
+      const st = STAGES[stop.stage];
+      const idx = stops.findIndex(x => x.id === stop.id);
+      const prevStop = idx > 0 ? stops[idx - 1] : null;
+      const nextStop = idx >= 0 && idx < stops.length - 1 ? stops[idx + 1] : null;
+      const recordedCount = countGospels(stop);
+
+      // Ensure activeGospelTab is valid for this stop
+      if (state.activeGospelTab !== "all" && !stop.parallels[state.activeGospelTab]) {
+        state.activeGospelTab = "all";
+      }
+
+      topLeft.innerHTML = `<button class="panel-back-btn" id="btnBackToList">‹ 階段總覽</button>`;
+      topRight.innerHTML = `
+        <button class="nav-icon-btn" id="btnPanelPrev" ${!prevStop ? "disabled" : ""}>‹ 上一站</button>
+        <button class="nav-icon-btn" id="btnPanelNext" ${!nextStop ? "disabled" : ""}>下一站 ›</button>
+        <button class="mobile-close-sheet" id="btnCloseSheetDetail">地圖 ✕</button>
+      `;
+
+      content.innerHTML = `
+        <article>
+          <div class="detail-eyebrow">
+            <span class="stage-pill" style="background:${st.color}">${st.name}</span>
+            <span class="order-pill">第 ${stop.order} 站</span>
+            <span class="time-pill">${stop.timeLabel}</span>
+          </div>
+
+          <h1 class="detail-city">${stop.name}</h1>
+          <div class="detail-modern">📍 ${stop.enName} · ${stop.modern}</div>
+
+          <h2 class="card-kicker">✝ 耶穌在此處的足跡與事蹟</h2>
+          <div class="story-body">
+            ${stop.story.map(p => `<p>${p}</p>`).join("")}
+            <div class="story-highlight">💡 ${stop.highlight}</div>
+          </div>
+
+          <h2 class="card-kicker">📖 四福音書平行經文對照（共 ${recordedCount} 卷記載）</h2>
+          <div class="parallel-box">
+            <div class="parallel-tabs" id="parallelTabs">
+              <button type="button" class="p-gospel-tab ${state.activeGospelTab === "all" ? "active" : ""}" data-gtab="all" style="--tab-accent:var(--accent-gold)">
+                全部 (${recordedCount})
+              </button>
+              ${["mt", "mk", "lk", "jn"].map(k => {
+                const has = Boolean(stop.parallels[k]);
+                return `
+                  <button type="button" class="p-gospel-tab ${state.activeGospelTab === k ? "active" : ""}"
+                          data-gtab="${k}" ${!has ? "disabled" : ""}
+                          style="--tab-accent:${GOSPEL_META[k].color}">
+                    ${GOSPEL_META[k].short}${has ? "" : "—"}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div class="parallel-content" id="parallelContent">
+              ${renderParallelContent(stop)}
+            </div>
+          </div>
+
+          <div class="detail-footer-nav">
+            <button class="footer-nav-btn prev" id="btnFootPrev" ${!prevStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">← 上一站</span>
+              <span class="footer-nav-city">${prevStop ? `${prevStop.order}. ${prevStop.name.split("（")[0]}` : "本階段起點"}</span>
+            </button>
+            <button class="footer-nav-btn next" id="btnFootNext" ${!nextStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">下一站 →</span>
+              <span class="footer-nav-city">${nextStop ? `${nextStop.order}. ${nextStop.name.split("（")[0]}` : "本階段終點"}</span>
+            </button>
+          </div>
+        </article>
+      `;
+
+      // Bind Gospel comparison tab switching
+      document.querySelectorAll("#parallelTabs .p-gospel-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeGospelTab = btn.getAttribute("data-gtab");
+          document.querySelectorAll("#parallelTabs .p-gospel-tab").forEach(b => b.classList.toggle("active", b === btn));
+          document.getElementById("parallelContent").innerHTML = renderParallelContent(stop);
+        });
+      });
+
+      document.getElementById("btnBackToList").addEventListener("click", () => {
+        stopTour();
+        state.activeStopId = null;
+        renderMapElements(false);
+        renderReaderPanel();
+        updateMapOverlayChrome();
+      });
+
+      const goPrev = () => { if (prevStop) { stopTour(); selectStop(prevStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+      const goNext = () => { if (nextStop) { stopTour(); selectStop(nextStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+
+      document.getElementById("btnPanelPrev").addEventListener("click", goPrev);
+      document.getElementById("btnPanelNext").addEventListener("click", goNext);
+      document.getElementById("btnFootPrev").addEventListener("click", goPrev);
+      document.getElementById("btnFootNext").addEventListener("click", goNext);
+
+      const closeDet = document.getElementById("btnCloseSheetDetail");
+      if (closeDet) closeDet.addEventListener("click", closeMobileSheet);
+      content.scrollTop = 0;
+    }
+
+    /* ================= FOUR GOSPELS HARMONY MATRIX MODAL ================= */
+    function renderHarmonyModal() {
+      const stageOrder = ["s1", "s2", "s3", "s4", "s5"];
+      let rowsHtml = "";
+
+      stageOrder.forEach(sid => {
+        const st = STAGES[sid];
+        rowsHtml += `
+          <tr class="h-stage-row">
+            <td colspan="5">
+              <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${st.color};margin-right:7px;"></span>
+              ${st.name}（${st.period}）
+            </td>
+          </tr>
+        `;
+        STOPS.filter(s => s.stage === sid).forEach(stop => {
+          const cell = k => stop.parallels[k]
+            ? `<span class="h-ref-pill" style="border-left:3px solid ${GOSPEL_META[k].color}">${stop.parallels[k].ref}</span>`
+            : `<span class="h-empty">—</span>`;
+
+          rowsHtml += `
+            <tr data-harmony-jump="${stop.id}" title="點擊飛往地圖查看 ${stop.name}">
+              <td><strong>${stop.order}. ${stop.name}</strong><div style="font-size:0.72rem;color:var(--ink-muted);">${stop.timeLabel}</div></td>
+              <td>${cell("mt")}</td>
+              <td>${cell("mk")}</td>
+              <td>${cell("lk")}</td>
+              <td>${cell("jn")}</td>
+            </tr>
+          `;
+        });
+      });
+
+      const body = document.getElementById("harmonyModalBody");
+      body.innerHTML = `
+        <table class="harmony-table">
+          <thead>
+            <tr>
+              <th style="width:32%;">事蹟與地點（點擊跳轉地圖）</th>
+              <th style="width:17%;color:var(--g-mt);">馬太福音</th>
+              <th style="width:17%;color:var(--g-mk);">馬可福音</th>
+              <th style="width:17%;color:var(--g-lk);">路加福音</th>
+              <th style="width:17%;color:var(--g-jn);">約翰福音</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      body.querySelectorAll("[data-harmony-jump]").forEach(row => {
+        row.addEventListener("click", () => {
+          const sid = row.getAttribute("data-harmony-jump");
+          document.getElementById("harmonyModal").classList.remove("open");
+          selectStop(sid, { openMobileSheet: true, flyTo: true });
+        });
+      });
+    }
+
+    /* ================= INTERACTIONS ================= */
+    function selectStage(stageId) {
+      stopTour();
+      state.activeStage = stageId;
+      state.activeStopId = null;
+      renderStageTabs();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+    }
+
+    function selectStop(stopId, { openMobileSheet = false, flyTo = true } = {}) {
+      const stop = getStopById(stopId);
+      if (!stop) return;
+
+      if (state.activeStage !== "all" && state.activeStage !== stop.stage) {
+        state.activeStage = stop.stage;
+        renderStageTabs();
+      }
+
+      state.activeStopId = stop.id;
+      state.activeGospelTab = "all";
+      renderMapElements(false);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+
+      if (flyTo && map) {
+        const coords = getDisplayCoords(stop);
+        const targetZ = stop.stage === "s4" ? 15 : (stop.stage === "s2" ? 11 : 10);
+        map.flyTo(coords, targetZ, { duration: 0.72 });
+      }
+
+      if (openMobileSheet && window.innerWidth <= 920) {
+        openMobileReader();
+      }
+    }
+
+    function stepStop(delta) {
+      const stops = getVisibleStops();
+      if (!stops.length) return;
+      const curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      const nextIdx = curIdx === -1
+        ? (delta > 0 ? 0 : stops.length - 1)
+        : Math.max(0, Math.min(stops.length - 1, curIdx + delta));
+      selectStop(stops[nextIdx].id, { openMobileSheet: state.mobileSheetOpen, flyTo: true });
+    }
+
+    function toggleTour() {
+      if (state.isPlaying) { stopTour(); return; }
+      state.isPlaying = true;
+      updatePlayUi();
+      const stops = getVisibleStops();
+      const curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      selectStop(stops[curIdx < 0 || curIdx >= stops.length - 1 ? 0 : curIdx + 1].id, { openMobileSheet: false, flyTo: true });
+
+      state.playTimer = setInterval(() => {
+        const list = getVisibleStops();
+        const idx = list.findIndex(s => s.id === state.activeStopId);
+        if (idx < list.length - 1) {
+          selectStop(list[idx + 1].id, { openMobileSheet: false, flyTo: true });
+        } else {
+          stopTour();
+        }
+      }, 4200);
+    }
+
+    function stopTour() {
+      if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; }
+      state.isPlaying = false;
+      updatePlayUi();
+    }
+
+    function updatePlayUi() {
+      document.getElementById("playLabel").textContent = state.isPlaying ? "暫停巡禮" : "自動巡禮";
+      document.getElementById("playIcon").textContent = state.isPlaying ? "❚❚" : "▶";
+    }
+
+    function openMobileReader() {
+      state.mobileSheetOpen = true;
+      document.getElementById("readerPanel").classList.add("mobile-open");
+      document.getElementById("sheetBackdrop").classList.add("visible");
+    }
+
+    function closeMobileSheet() {
+      state.mobileSheetOpen = false;
+      state.mobileSheetFull = false;
+      document.getElementById("readerPanel").classList.remove("mobile-open", "mobile-full");
+      document.getElementById("sheetBackdrop").classList.remove("visible");
+    }
+
+    function bindEvents() {
+      document.getElementById("btnMapStyle").addEventListener("click", () => {
+        state.mapStyle = state.mapStyle === "vintage" ? "modern" : "vintage";
+        applyTileLayer();
+      });
+
+      const fontBtn = document.getElementById("btnFontSize");
+      function applyFont(isLarge) {
+        state.largeFont = isLarge;
+        document.documentElement.classList.toggle("font-large", isLarge);
+        fontBtn.classList.toggle("active", isLarge);
+        try { localStorage.setItem("site_large_font", isLarge ? "1" : "0"); } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem("site_large_font") === "1") applyFont(true);
+      } catch (e) {}
+      fontBtn.addEventListener("click", () => applyFont(!state.largeFont));
+
+      document.getElementById("btnHarmonyModal").addEventListener("click", () => {
+        document.getElementById("harmonyModal").classList.add("open");
+      });
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        document.getElementById("harmonyModal").classList.remove("open");
+      });
+      document.getElementById("harmonyModal").addEventListener("click", e => {
+        if (e.target.id === "harmonyModal") e.currentTarget.classList.remove("open");
+      });
+
+      document.getElementById("btnFitBounds").addEventListener("click", () => { stopTour(); renderMapElements(true); });
+      document.getElementById("btnToggleLabels").addEventListener("click", e => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.classList.toggle("active", state.showLabels);
+        document.getElementById("map").classList.toggle("hide-labels", !state.showLabels);
+      });
+
+      document.getElementById("btnPlayTour").addEventListener("click", toggleTour);
+      document.getElementById("btnPrevDesktop").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextDesktop").addEventListener("click", () => { stopTour(); stepStop(1); });
+
+      document.getElementById("btnOpenMobileSheet").addEventListener("click", openMobileReader);
+      document.getElementById("btnPrevMobile").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextMobile").addEventListener("click", () => { stopTour(); stepStop(1); });
+      document.getElementById("sheetBackdrop").addEventListener("click", closeMobileSheet);
+      document.getElementById("sheetHandleBar").addEventListener("click", () => {
+        state.mobileSheetFull = !state.mobileSheetFull;
+        document.getElementById("readerPanel").classList.toggle("mobile-full", state.mobileSheetFull);
+      });
+
+      let touchStartY = 0;
+      const handle = document.getElementById("sheetHandleBar");
+      handle.addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+      handle.addEventListener("touchend", e => {
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (dy > 55) closeMobileSheet();
+        else if (dy < -40) { state.mobileSheetFull = true; document.getElementById("readerPanel").classList.add("mobile-full"); }
+      }, { passive: true });
+
+      document.addEventListener("keydown", e => {
+        const modalOpen = document.getElementById("harmonyModal").classList.contains("open");
+        if (e.key === "Escape") {
+          if (modalOpen) document.getElementById("harmonyModal").classList.remove("open");
+          else if (state.mobileSheetOpen) closeMobileSheet();
+          return;
+        }
+        if (modalOpen) return;
+        if (e.key === "ArrowRight") { stopTour(); stepStop(1); }
+        if (e.key === "ArrowLeft") { stopTour(); stepStop(-1); }
+      });
+
+      window.addEventListener("resize", () => {
+        if (map) setTimeout(() => map.invalidateSize(), 150);
+        if (window.innerWidth > 920 && state.mobileSheetOpen) closeMobileSheet();
+      });
+    }
+
+    function init() {
+      initMap();
+      renderStageTabs();
+      renderHarmonyModal();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+      bindEvents();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

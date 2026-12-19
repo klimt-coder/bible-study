@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>出埃及與曠野四十年 · 以色列人行進路線與會幕圖解 · 真道與足跡</title>
+  <meta name="description" content="互動式出埃及與曠野四十年地圖，涵蓋埃及十災與逾越節預表、過紅海、西乃山立約與互動會幕結構藍圖、曠野四十年信心功課直到進入迦南應許之地。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-page: #F6F0E4;
+      --bg-surface: #FCF9F2;
+      --bg-elevated: #FFFFFF;
+      --bg-muted: #EFE7D6;
+      --bg-scripture: #F5EEDB;
+
+      --ink-primary: #241E18;
+      --ink-secondary: #53483D;
+      --ink-muted: #7C6F61;
+      --border-soft: rgba(94, 76, 54, 0.14);
+      --border-strong: rgba(94, 76, 54, 0.28);
+
+      --accent-gold: #B08338;
+      --accent-gold-soft: rgba(176, 131, 56, 0.14);
+
+      /* Four Stage Colors */
+      --e1: #B3422B; /* 埃及過紅海 */
+      --e2: #A87224; /* 西乃立約 */
+      --e3: #4A6B46; /* 曠野四十年 */
+      --e4: #2B587A; /* 摩押進迦南 */
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --body-size: 15.5px;
+      --header-h: 60px;
+      --shadow-sm: 0 2px 8px rgba(42, 31, 18, 0.08);
+      --shadow-md: 0 8px 24px rgba(42, 31, 18, 0.12);
+      --shadow-lg: 0 16px 40px rgba(42, 31, 18, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    html.font-large {
+      --body-size: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--body-size);
+      line-height: 1.7;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      height: var(--header-h);
+      background: linear-gradient(180deg, #2B221B 0%, #211A14 100%);
+      color: #F7EFE0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 9px;
+      border-bottom: 2px solid rgba(176, 131, 56, 0.45);
+      position: relative;
+      z-index: 900;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #F2E7D3;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .home-back-link:hover { background: rgba(255, 255, 255, 0.22); color: #FFF; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 0.99rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #FDF7EB;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: #C7B79D;
+      white-space: nowrap;
+    }
+
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .stage-tabs::-webkit-scrollbar { display: none; }
+
+    .s-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: #DDD1BE;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .s-tab:hover { background: rgba(255, 255, 255, 0.16); color: #FFF; }
+    .s-tab.active {
+      background: #FAF3E3;
+      color: #211A14;
+      border-color: #FAF3E3;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .s-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #EFE5D3;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.2); color: #FFF; }
+    .hdr-btn.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #FFF; }
+    .hdr-btn.special { background: rgba(176, 131, 56, 0.24); border-color: rgba(212, 166, 86, 0.45); color: #FCEFD4; }
+    .hdr-btn.special:hover { background: rgba(176, 131, 56, 0.42); }
+
+    .mobile-stage-bar { display: none; }
+
+    /* ================= MAIN SPLIT LAYOUT ================= */
+    .app-main {
+      display: flex;
+      height: calc(100dvh - var(--header-h));
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-stage {
+      flex: 1 1 60%;
+      position: relative;
+      height: 100%;
+      background: #D8E2E6;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #CFE0E8;
+    }
+
+    #map.vintage-tint .leaflet-tile-pane {
+      filter: sepia(0.22) saturate(0.92) contrast(1.03);
+    }
+
+    .map-top-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(252, 249, 242, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 84px);
+    }
+
+    .pill-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .map-top-pill-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .map-top-pill-title { font-family: var(--font-serif); font-weight: 700; font-size: 0.9rem; color: var(--ink-primary); }
+    .map-top-pill-sub { font-size: 0.73rem; color: var(--ink-muted); }
+
+    .map-fab-stack {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+    .map-fab:hover { background: #FFF; transform: translateY(-1px); }
+    .map-fab.active { background: var(--ink-primary); color: #FAF3E5; border-color: var(--ink-primary); }
+
+    .map-controls-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 27, 21, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FAF3E5;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 154, 83, 0.35);
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100% - 28px);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #F7EFE0;
+      background: rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+    .ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ctrl-btn.primary { background: var(--accent-gold); color: #FFF; }
+    .ctrl-btn.primary:hover { background: #C49545; }
+
+    .ctrl-status {
+      font-size: 0.78rem;
+      color: #DFD2BC;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    /* Custom Camp Marker */
+    .camp-marker {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .camp-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--pin-color, #B3422B);
+      color: #FFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 3px 10px rgba(24, 18, 12, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .camp-pin.has-special::after {
+      content: "★";
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #E7B342;
+      color: #241E18;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #FFFDF9;
+    }
+
+    .camp-marker:hover .camp-pin { transform: scale(1.18); }
+    .camp-marker.is-active .camp-pin {
+      transform: scale(1.26);
+      border-color: #FFE49E;
+      box-shadow: 0 0 0 6px rgba(176, 131, 56, 0.35), 0 6px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .camp-label {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid rgba(56, 44, 30, 0.24);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #241E18;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .camp-marker.pos-top .camp-label { top: auto; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+    .camp-marker.pos-left .camp-label { top: 50%; left: auto; right: calc(100% + 6px); transform: translateY(-50%); }
+    .camp-marker.pos-right .camp-label { top: 50%; left: calc(100% + 6px); transform: translateY(-50%); }
+
+    .camp-label .lbl-name { font-weight: 700; }
+    .camp-label .lbl-sub { font-size: 10px; font-weight: 600; color: var(--pin-color, #B3422B); }
+
+    .camp-marker.is-active .camp-label { background: #241E18; color: #FFF8EA; border-color: #C89B4F; z-index: 5; }
+    .camp-marker.is-active .camp-label .lbl-sub { color: #F0CA7A; }
+
+    .hide-labels .camp-marker:not(.is-active):not(:hover) .camp-label { opacity: 0; pointer-events: none; }
+
+    @keyframes routeDash { to { stroke-dashoffset: -48; } }
+    .animated-route { animation: routeDash 3.6s linear infinite; }
+
+    /* ================= READING PANEL ================= */
+    .reader-panel {
+      flex: 0 0 460px;
+      width: 460px;
+      max-width: 47vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 600;
+      box-shadow: -6px 0 24px rgba(34, 24, 14, 0.08);
+    }
+
+    .sheet-handle-bar { display: none; }
+
+    .panel-topbar {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .panel-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+    }
+    .panel-back-btn:hover { background: #E5D9C3; color: var(--ink-primary); }
+
+    .panel-nav-group { display: flex; align-items: center; gap: 6px; }
+    .nav-icon-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-muted);
+    }
+    .nav-icon-btn:hover:not(:disabled) { background: #E4D7C0; }
+    .nav-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .panel-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 18px 22px 36px;
+      scroll-behavior: smooth;
+    }
+    .panel-scroll::-webkit-scrollbar { width: 6px; }
+    .panel-scroll::-webkit-scrollbar-thumb { background: rgba(94, 76, 54, 0.22); border-radius: 99px; }
+
+    .overview-hero {
+      background: linear-gradient(145deg, #FFFDF8 0%, #F4ECDC 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .overview-hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 5px; height: 100%;
+      background: var(--hero-color, var(--accent-gold));
+    }
+
+    .overview-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #FFF;
+      background: var(--hero-color, var(--accent-gold));
+      margin-bottom: 8px;
+    }
+
+    .overview-title { font-family: var(--font-serif); font-size: 1.28rem; font-weight: 700; margin: 0 0 6px; line-height: 1.35; }
+    .overview-desc { margin: 0 0 12px; font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.72; }
+
+    /* Quick Special Feature Launcher Cards inside Overview */
+    .feature-launchers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .launcher-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, #FFFDF8 0%, #F8EFDC 100%);
+      border: 1px solid rgba(176, 131, 56, 0.42);
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .launcher-btn:hover {
+      border-color: var(--accent-gold);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .launcher-btn strong { font-family: var(--font-serif); font-size: 0.92rem; color: #6B470C; }
+    .launcher-btn span { font-size: 0.74rem; color: var(--ink-secondary); line-height: 1.4; }
+
+    .atlas-note {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      background: var(--bg-muted);
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 14px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timeline-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .stop-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      text-align: left;
+      width: 100%;
+      transition: all 0.18s ease;
+    }
+    .stop-card:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+    .stop-num-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stop-card-body { flex: 1; min-width: 0; }
+    .stop-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .stop-card-title { font-family: var(--font-serif); font-size: 0.98rem; font-weight: 700; color: var(--ink-primary); }
+    .stop-card-time { font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--bg-muted); color: var(--ink-secondary); white-space: nowrap; }
+    .stop-card-summary { font-size: 0.83rem; color: var(--ink-secondary); line-height: 1.52; margin-bottom: 6px; }
+    .stop-card-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-chip { font-size: 0.71rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--bg-muted); color: var(--ink-secondary); }
+    .mini-chip.gold { background: #FDF1D6; color: #8A5B10; border: 1px solid rgba(176, 131, 56, 0.35); }
+
+    /* ================= STOP DETAIL VIEW ================= */
+    .detail-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .stage-pill { font-size: 0.74rem; font-weight: 700; color: #FFF; padding: 3px 10px; border-radius: 999px; }
+    .order-pill { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--bg-muted); }
+    .time-pill { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-gold-soft); color: #875C16; }
+
+    .detail-city { font-family: var(--font-serif); font-size: 1.52rem; font-weight: 900; line-height: 1.25; margin: 0 0 5px; }
+    .detail-modern { font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 12px; }
+
+    .inline-special-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #2D231A 0%, #443222 100%);
+      color: #FDF6E8;
+      text-align: left;
+      border: 1px solid rgba(212, 166, 86, 0.55);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease;
+    }
+    .inline-special-cta:hover { transform: translateY(-1px); }
+    .inline-special-cta strong { display: block; font-family: var(--font-serif); font-size: 0.95rem; color: #F5CF82; }
+    .inline-special-cta span { font-size: 0.78rem; color: #DFD2BD; }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 18px 0 9px;
+    }
+
+    .story-body {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 15px 17px;
+    }
+    .story-body p { margin: 0 0 11px; line-height: 1.84; text-align: justify; }
+    .story-body p:last-child { margin-bottom: 0; }
+
+    .scripture-box {
+      background: var(--bg-scripture);
+      border: 1px solid rgba(176, 131, 56, 0.34);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .scripture-ref {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #7D5312;
+      background: rgba(255, 255, 255, 0.76);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(176, 131, 56, 0.3);
+      margin-bottom: 8px;
+    }
+    .scripture-quote {
+      font-family: var(--font-serif);
+      font-size: 0.99rem;
+      line-height: 1.84;
+      color: #2A2116;
+      margin: 0;
+      padding-left: 11px;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    /* Faith Lesson Card (曠野信心功課) */
+    .lesson-card {
+      background: linear-gradient(180deg, #FBFDFB 0%, #EFF6F0 100%);
+      border: 1px solid rgba(74, 107, 70, 0.34);
+      border-left: 4px solid var(--e3);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .lesson-row { margin-bottom: 9px; font-size: 0.87rem; line-height: 1.65; }
+    .lesson-row:last-child { margin-bottom: 0; }
+    .lesson-row strong { color: #2A4E2A; }
+
+    .nt-echo-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px dashed rgba(74, 107, 70, 0.35);
+      font-size: 0.84rem;
+      color: #364736;
+      line-height: 1.6;
+    }
+
+    .detail-footer-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .footer-nav-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+    }
+    .footer-nav-btn.next { text-align: right; }
+    .footer-nav-btn:hover:not(:disabled) { border-color: var(--accent-gold); background: #FFFDF7; }
+    .footer-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .footer-nav-dir { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; }
+    .footer-nav-city { font-family: var(--font-serif); font-size: 0.9rem; font-weight: 700; }
+
+    /* ================= MODALS: TEN PLAGUES & TABERNACLE BLUEPRINT ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 12, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 900px;
+      max-height: 89dvh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 15px 20px;
+      background: #251E18;
+      color: #FAF3E5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 700; margin: 0; }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .modal-body {
+      padding: 18px 20px 26px;
+      overflow-y: auto;
+    }
+
+    /* Ten Plagues Grid */
+    .plagues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .plague-card {
+      background: #FFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border-top: 3px solid var(--e1);
+    }
+    .plague-card.tenth {
+      border-top-color: #7D1B1B;
+      background: #FFF9F7;
+    }
+    .plague-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .plague-num { font-family: var(--font-serif); font-weight: 900; font-size: 0.96rem; color: var(--e1); }
+    .plague-ref { font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); background: var(--bg-muted); padding: 1px 7px; border-radius: 999px; }
+    .plague-god { font-size: 0.78rem; font-weight: 700; color: #794D0E; margin-bottom: 4px; }
+    .plague-desc { font-size: 0.81rem; color: var(--ink-secondary); margin: 0; line-height: 1.55; }
+
+    .passover-box {
+      background: linear-gradient(145deg, #FFFDF8 0%, #F9EFE0 100%);
+      border: 1.5px solid rgba(179, 66, 43, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .passover-title { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 800; color: #8B2B1B; margin: 0 0 10px; }
+    .passover-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .po-item {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.58;
+    }
+    .po-item strong { display: block; color: #7D2A1A; margin-bottom: 3px; font-family: var(--font-serif); }
+
+    /* Interactive Tabernacle Blueprint Layout */
+    .tabernacle-wrap {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .tab-svg-stage {
+      background: #F4EDE0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .tab-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .tab-zone {
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-zone:hover .zone-shape {
+      filter: brightness(1.08);
+      stroke: #C8922E;
+      stroke-width: 2.8;
+    }
+    .tab-zone.active .zone-shape {
+      stroke: #8C2D2D;
+      stroke-width: 3.4;
+      filter: drop-shadow(0 0 6px rgba(176, 131, 56, 0.65));
+    }
+
+    .tab-part-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tab-pill-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FFF;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+    }
+    .tab-pill-btn.active {
+      background: #251E18;
+      color: #FFF;
+      border-color: #251E18;
+    }
+
+    .tab-info-card {
+      background: #FFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .tab-info-title { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 900; margin: 0 0 4px; color: var(--ink-primary); }
+    .tab-info-ref { font-size: 0.78rem; font-weight: 700; color: #8A5B10; margin-bottom: 10px; }
+    .tab-info-block { margin-bottom: 10px; font-size: 0.86rem; line-height: 1.66; color: var(--ink-secondary); }
+    .tab-info-block strong { color: var(--ink-primary); display: block; margin-bottom: 2px; }
+    .tab-christ-box {
+      background: #FBF4E3;
+      border-left: 3.5px solid var(--accent-gold);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #4E3917;
+      line-height: 1.65;
+    }
+
+    /* Mobile Dock & Sheet */
+    .mobile-bottom-dock,
+    .mobile-close-sheet,
+    .sheet-backdrop { display: none; }
+
+    @media (max-width: 920px) {
+      :root { --header-h: 54px; }
+
+      .app-header { padding: 0 10px; gap: 6px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.92rem; }
+      .home-back-link { padding: 5px 8px; font-size: 0.73rem; }
+      .app-header .stage-tabs { display: none; }
+      .hdr-btn .btn-label { display: none; }
+      .hdr-btn { padding: 6px 8px; }
+
+      .mobile-stage-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: #2E251D;
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(176, 131, 56, 0.35);
+        z-index: 880;
+        position: relative;
+      }
+      .mobile-stage-bar::-webkit-scrollbar { display: none; }
+
+      .app-main {
+        height: calc(100dvh - var(--header-h) - 46px);
+        flex-direction: column;
+      }
+
+      .map-stage { flex: 1 1 100%; width: 100%; height: 100%; }
+      .map-top-pill { top: 10px; left: 10px; padding: 6px 10px; max-width: calc(100% - 62px); }
+      .map-top-pill-title { font-size: 0.84rem; }
+      .map-top-pill-sub { font-size: 0.69rem; }
+      .map-fab-stack { top: 10px; right: 10px; }
+      .map-controls-bar { display: none; }
+
+      .leaflet-bottom.leaflet-right {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 4px !important;
+      }
+      .leaflet-control-attribution { display: none !important; }
+
+      .mobile-bottom-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 550;
+        background: rgba(34, 27, 21, 0.94);
+        backdrop-filter: blur(10px);
+        color: #FAF3E5;
+        padding: 9px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(196, 154, 83, 0.4);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .dock-open-list { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; color: #FAF3E5; }
+      .dock-badge { width: 30px; height: 30px; border-radius: 50%; color: #FFF; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dock-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+      .dock-title { font-family: var(--font-serif); font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dock-hint { font-size: 0.7rem; color: #D1C3AC; }
+
+      .dock-step-btns { display: flex; gap: 6px; flex-shrink: 0; }
+      .dock-step-btn { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); color: #FFF; display: flex; align-items: center; justify-content: center; }
+      .dock-step-btn:disabled { opacity: 0.35; }
+
+      .sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 15, 10, 0.36);
+        z-index: 910;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .sheet-backdrop.visible { opacity: 1; pointer-events: auto; }
+
+      .reader-panel {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        width: 100%; max-width: 100%;
+        height: 83dvh;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0;
+        transform: translateY(105%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s ease;
+        z-index: 950;
+      }
+      .reader-panel.mobile-open { transform: translateY(0); }
+      .reader-panel.mobile-full { height: 94dvh; }
+
+      .sheet-handle-bar {
+        display: flex; align-items: center; justify-content: center;
+        padding: 10px 0 4px; background: var(--bg-surface); border-radius: 22px 22px 0 0; cursor: pointer; flex-shrink: 0;
+      }
+      .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: rgba(94, 76, 54, 0.28); }
+
+      .mobile-close-sheet {
+        display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 8px;
+        font-size: 0.78rem; font-weight: 700; background: #241E18; color: #FAF3E5;
+      }
+
+      .panel-scroll { padding: 14px 15px calc(32px + env(safe-area-inset-bottom, 0px)); }
+      .detail-city { font-size: 1.38rem; }
+      .tabernacle-wrap { grid-template-columns: 1fr; }
+      .feature-launchers { grid-template-columns: 1fr; }
+    }
+
+    .leaflet-control-zoom { border: 1px solid var(--border-strong) !important; border-radius: 10px !important; overflow: hidden; }
+    .leaflet-control-zoom a { background: rgba(252, 249, 242, 0.95) !important; color: var(--ink-primary) !important; }
+    .leaflet-control-attribution { font-size: 10px !important; background: rgba(252, 249, 242, 0.78) !important; }
+  </style>
+</head>
+<body>
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <a href="../../index.html" class="home-back-link" title="返回網站主頁">← 主頁</a>
+      <div class="brand-text">
+        <span class="brand-title">出埃及與曠野四十年</span>
+        <span class="brand-sub">行進路線・十災逾越節・會幕藍圖</span>
+      </div>
+    </div>
+
+    <nav class="stage-tabs" id="desktopStageTabs" aria-label="選擇行進階段"></nav>
+
+    <div class="header-actions">
+      <button class="hdr-btn special" id="btnPlaguesModal" title="開啟埃及十災與逾越節預表對照">
+        <span>🩸</span>
+        <span class="btn-label">十災與逾越節</span>
+      </button>
+      <button class="hdr-btn special" id="btnTabernacleModal" title="開啟互動會幕結構藍圖">
+        <span>⛺</span>
+        <span class="btn-label">會幕圖解</span>
+      </button>
+      <button class="hdr-btn" id="btnMapStyle" title="切換古地貌與現代地圖">
+        <span>🗺️</span>
+        <span class="btn-label" id="mapStyleLabel">古地貌</span>
+      </button>
+      <button class="hdr-btn" id="btnFontSize" title="切換標準 / 大字閱讀">
+        <span style="font-weight:700;">A+</span>
+        <span class="btn-label">大字</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-stage-bar" id="mobileStageTabs" aria-label="選擇行進階段（手機版）"></nav>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-main">
+    <section class="map-stage" aria-label="出埃及與西乃半島互動地圖">
+      <div id="map" class="vintage-tint"></div>
+
+      <div class="map-top-pill">
+        <span class="pill-dot" id="mapPillDot"></span>
+        <div class="map-top-pill-text">
+          <span class="map-top-pill-title" id="mapPillTitle">全部行進路線（40 年）</span>
+          <span class="map-top-pill-sub" id="mapPillSub">點擊地圖安營編號，閱讀故事、經文與曠野信心功課（★含互動專題）</span>
+        </div>
+      </div>
+
+      <div class="map-fab-stack">
+        <button class="map-fab" id="btnFitBounds" title="重設視野，顯示完整路線">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+        </button>
+        <button class="map-fab active" id="btnToggleLabels" title="顯示或隱藏地名標籤">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        </button>
+      </div>
+
+      <div class="map-controls-bar">
+        <button class="ctrl-btn" id="btnPrevDesktop">‹ 上一站</button>
+        <button class="ctrl-btn primary" id="btnPlayTour">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">自動巡禮</span>
+        </button>
+        <span class="ctrl-status" id="ctrlStatus">點選站點開始閱讀</span>
+        <button class="ctrl-btn" id="btnNextDesktop">下一站 ›</button>
+      </div>
+
+      <div class="mobile-bottom-dock">
+        <button class="dock-open-list" id="btnOpenMobileSheet">
+          <span class="dock-badge" id="dockBadge">1</span>
+          <span class="dock-text">
+            <span class="dock-title" id="dockTitle">查看安營站點與信心功課</span>
+            <span class="dock-hint" id="dockHint">點地圖編號，或點此展開閱讀面板</span>
+          </span>
+        </button>
+        <div class="dock-step-btns">
+          <button class="dock-step-btn" id="btnPrevMobile" aria-label="上一站">‹</button>
+          <button class="dock-step-btn" id="btnNextMobile" aria-label="下一站">›</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <aside class="reader-panel" id="readerPanel" aria-label="站點故事與信心功課閱讀面板">
+      <div class="sheet-handle-bar" id="sheetHandleBar"><div class="sheet-handle"></div></div>
+      <div class="panel-topbar">
+        <div id="panelTopLeft"></div>
+        <div class="panel-nav-group" id="panelTopRight"></div>
+      </div>
+      <div class="panel-scroll" id="panelContent"></div>
+    </aside>
+  </main>
+
+  <!-- ================= MODAL 1: TEN PLAGUES & PASSOVER ================= -->
+  <div class="modal-backdrop" id="plaguesModal" role="dialog" aria-modal="true" aria-labelledby="plaguesTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="plaguesTitle">埃及十災背景與逾越節救贖預表</h2>
+          <div style="font-size:0.76rem;color:#CBBBA3;margin-top:2px;">「我要敗壞埃及一切的神。我是耶和華。」（出埃及記 12:12）</div>
+        </div>
+        <button class="modal-close" data-close-modal="plaguesModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="plaguesModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: INTERACTIVE TABERNACLE BLUEPRINT ================= -->
+  <div class="modal-backdrop" id="tabernacleModal" role="dialog" aria-modal="true" aria-labelledby="tabernacleTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="tabernacleTitle">會幕結構圖解與敬拜意義（點擊藍圖各聖物）</h2>
+          <div style="font-size:0.76rem;color:#CBBBA3;margin-top:2px;">「又當為我造聖所，使我可以住在他們中間。」（出埃及記 25:8）</div>
+        </div>
+        <button class="modal-close" data-close-modal="tabernacleModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="tabernacleModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    /* =========================================================================
+       DATA: 4 STAGES, 14 CHRONOLOGICAL STATIONS, TEN PLAGUES, TABERNACLE PARTS
+       ========================================================================= */
+
+    const STAGES = {
+      all: {
+        id: "all",
+        name: "出埃及至進迦南全覽",
+        shortName: "全部",
+        period: "歷時四十年（出・民・申・書）",
+        color: "#B08338",
+        summary: "耶和華用大能的手和伸出來的膀臂，領以色列人脫離埃及為奴之家，白日雲柱、夜間火柱相隨。原僅約十一天的路程，因不信歷經曠野四十年操練，終由約書亞率領新生代跨越約旦河進入應許之地。"
+      },
+      e1: {
+        id: "e1",
+        name: "埃及拯救與過紅海",
+        shortName: "埃及過紅海",
+        period: "出埃及第 1 年正月",
+        color: "#B3422B",
+        summary: "神降十災審判埃及一切假神，以逾越節羔羊之血救贖長子。百姓從蘭塞起行，在紅海經歷海水分開走乾地的神蹟，並在瑪拉與以琳初次學習仰望耶和華醫治與供應。"
+      },
+      e2: {
+        id: "e2",
+        name: "西乃立約與會幕建造",
+        shortName: "西乃立約",
+        period: "第 1–2 年（停留近一年）",
+        color: "#A87224",
+        summary: "一路蒙天降嗎哪與磐石活水養育，在西乃山下與神立約領受十誡、獻祭條例與會幕藍圖；歷經金牛犢軟弱後重蒙憐憫，立起榮耀充滿的會幕，組織十二支派正式啟程。"
+      },
+      e3: {
+        id: "e3",
+        name: "曠野四十年信心操練",
+        shortName: "曠野四十年",
+        period: "第 2–40 年（民數記）",
+        color: "#4A6B46",
+        summary: "在加低斯巴尼亞因聽信十探子惡信不敢進迦南，一代人承受漂流四十年的管教；卻也在可拉叛變、繞行以東與仰望銅蛇得活中，深刻見證神的公義與信實不棄。"
+      },
+      e4: {
+        id: "e4",
+        name: "摩押平原與進入應許之地",
+        shortName: "摩押進迦南",
+        period: "第 40 年末（申命記・約書亞記）",
+        color: "#2B587A",
+        summary: "新生代於河東得勝西宏與噩，在摩押平原聽摩西發表深情《申命記》囑託；摩西登尼波山遠眺應許之地後交棒約書亞，祭司抬約櫃踏入約旦河水立起成壘，攻克耶利哥踏上流奶與蜜之地！"
+      }
+    };
+
+    const STOPS = [
+      /* ==================== STAGE 1: 埃及拯救與過紅海 ==================== */
+      {
+        id: "e1-1",
+        stage: "e1",
+        order: 1,
+        globalOrder: 1,
+        name: "歌珊地・蘭塞",
+        enName: "Goshen & Rameses",
+        modern: "今埃及尼羅河三角洲東部（法庫斯／坎提爾一帶）",
+        timeLabel: "第 1 年正月 15 日",
+        lat: 30.8000,
+        lng: 31.8300,
+        labelPos: "left",
+        specialModal: "plagues",
+        specialCtaTitle: "🩸 展開查看：埃及十災背景與逾越節救贖預表",
+        specialCtaSub: "一覽十災如何逐一審判埃及假神，及逾越節羔羊與基督十字架的對照",
+        shortSummary: "以色列人寄居為奴四百年，神興起摩西降下十災審判埃及假神，藉逾越節羔羊之血救贖百姓起行！",
+        story: [
+          "雅各一家七十人下埃及寄居肥沃的歌珊地，數百年後生養眾多成為大族，卻遭「不認識約瑟的新王」殘酷奴役，被迫為法老建造積貨城比東和蘭塞。以色列人嘆息哀求，神聽見了他們的哀聲，在何烈山荊棘火焰中呼召八十歲的摩西回來宣告：「容我的百姓去！」",
+          "法老心硬抗拒，神便一連降下十災——每一災都精準擊打埃及人所崇拜的假神（尼羅河神、蛙神、太陽神等），顯明惟獨耶和華是全地之主。第十災殺長子之夜，神吩咐每家宰殺無殘疾羔羊、將血塗在門楣門框上，滅命天使看見這血就「越過去」。當夜法老催促他們離開，約六十萬步行男丁連婦女孩童昂然從蘭塞起行！"
+        ],
+        scripture: {
+          ref: "出埃及記 12:12–13, 37",
+          quote: "「這血要在你們所住的房屋上作記號；我一見這血，就越過你們去。我擊殺埃及地頭生的時候，災殃必不臨到你們身上。」"
+        },
+        lesson: {
+          test: "在漫長奴役與法老強權下，人看似毫無自救之力，甚至連以色列人自己也因苦工灰心不聽摩西。",
+          grace: "救恩不是靠以色列人比埃及人更好，而是完全靠「羔羊的血」遮蓋門楣，帶來完全的釋放與新生命的開端（逾越節定為正月起首）。",
+          ntEcho: "新約呼應：哥林多前書 5:7「我們逾越節的羔羊基督已經被殺獻祭了。」"
+        }
+      },
+      {
+        id: "e1-2",
+        stage: "e1",
+        order: 2,
+        globalOrder: 2,
+        name: "疏割與以倘（雲柱火柱起行）",
+        enName: "Succoth & Etham",
+        modern: "埃及東境瓦迪圖米拉特谷地（曠野邊緣）",
+        timeLabel: "出埃及初期",
+        lat: 30.5200,
+        lng: 32.2200,
+        labelPos: "right",
+        shortSummary: "神不領他們走海岸近路非利士地，反領向曠野，並賜下日間雲柱、夜間火柱親自前導引路。",
+        story: [
+          "從蘭塞出發往東北沿地中海「非利士大道」進迦南其實只要一兩週，但神體恤剛脫離為奴心態的百姓「恐怕他們遇見打仗後悔，就回埃及去」，於是溫柔地領他們繞道曠野往紅海方向前進。",
+          "摩西也牢記四百年前約瑟的遺囑，把約瑟的骸骨一同帶上，宣告神必守約到底。從疏割來到曠野邊界的以倘，耶和華親自顯明同在：日間在雲柱中領他們的路，夜間在火柱中光照他們，使他們日夜都可以行走，雲柱火柱總不離開百姓面前。"
+        ],
+        scripture: {
+          ref: "出埃及記 13:17, 21–22",
+          quote: "「日間，耶和華在雲柱中領他們的路；夜間，在火柱中光照他們，使他們日夜都可以行走。」"
+        },
+        lesson: {
+          test: "我們常常渴望神帶我們走最快、最直的捷徑，卻不理解為何神有時允許我們繞路。",
+          grace: "神繞路不是延誤，而是保護！祂深知我們信心目前的承載量，先帶我們進曠野認識祂的同在與引領。",
+          ntEcho: "新約呼應：羅馬書 8:14「凡被神的靈引導的，都是神的兒子。」"
+        }
+      },
+      {
+        id: "e1-3",
+        stage: "e1",
+        order: 3,
+        globalOrder: 3,
+        name: "紅海（蘆葦海神蹟）",
+        enName: "Red Sea Crossing (Yam Suph)",
+        modern: "今蘇伊士灣北端／苦湖一帶（傳統路線）",
+        timeLabel: "空前拯救神蹟",
+        lat: 29.9600,
+        lng: 32.5500,
+        labelPos: "left",
+        shortSummary: "前有紅海阻隔、後有法老六百輛特選戰車追殺！摩西伸杖海水分開立起如牆，百姓走乾地得救！",
+        story: [
+          "神命百姓轉回安營在比哈希錄海邊，法老以為他們在曠野迷了路，後悔放走免費勞力，便率六百輛特選戰車與全軍瘋狂追趕。前無去路、後有追兵，百姓極度恐慌埋怨摩西：「難道在埃及沒有墳地？」",
+          "摩西堅定宣告：「不要懼怕，只管站住！看耶和華今天向你們所要施行的救恩……耶和華必為你們爭戰，你們只管靜默，不要作聲！」雲柱移到兩軍中間隔開黑夜與光明，摩西向海伸杖，神用大東風吹了一夜，海水分開、水在左右作了牆垣，以色列人走乾地平安上岸！清晨埃及戰車追進海中，海水復合全軍覆沒，摩西與米利暗在岸邊高唱凱歌！"
+        ],
+        scripture: {
+          ref: "出埃及記 14:13–14, 29",
+          quote: "「不要懼怕，只管站住！看耶和華今天向你們所要施行的救恩……耶和華必為你們爭戰，你們只管靜默，不要作聲。」"
+        },
+        lesson: {
+          test: "人的盡頭往往伴隨極大恐懼與回頭看舊日奴役的誘惑。",
+          grace: "「站住觀看」與「往前走」並行——當我們憑信心踏出第一步，神就在無路之處開出乾地道路！",
+          ntEcho: "新約呼應：哥林多前書 10:1–2 保羅指出「都在雲裡、海裡受洗歸了摩西」，預表受洗與舊生命徹底切割。"
+        }
+      },
+      {
+        id: "e1-4",
+        stage: "e1",
+        order: 4,
+        globalOrder: 4,
+        name: "瑪拉與以琳",
+        enName: "Marah & Elim",
+        modern: "西乃半島西岸艾因哈瓦拉與瓦迪加蘭德爾綠洲",
+        timeLabel: "過紅海後第 3 日",
+        lat: 29.2600,
+        lng: 32.9800,
+        labelPos: "left",
+        shortSummary: "走書珥曠野三天無水，瑪拉水苦不能喝，神指示將一棵樹丟入使苦水變甜；隨即進入十二股水泉七十棵棕樹的以琳！",
+        story: [
+          "剛在紅海邊熱烈擊鼓跳舞讚美神，才往書珥曠野走了三天找不到水，百姓遇見水井卻因水太苦不能喝，立刻又發怨言（那地便叫「瑪拉」，意即「苦」）。",
+          "摩西呼求耶和華，神指示他一棵樹丟進水裡，苦水立刻變甜！神在那裡向百姓啟示祂的新名字——「耶和華拉法」（我耶和華是醫治你的）。緊接著，他們往前走沒多遠，就來到充滿十二股水泉（剛好對應十二支派）、七十棵棕樹（對應七十長老）的豐盛綠洲「以琳」安營歇息！"
+        ],
+        scripture: {
+          ref: "出埃及記 15:25–27",
+          quote: "「因為我耶和華是醫治你的。他們到了以琳，在那裡有十二股水泉，七十棵棕樹；他們就在那裡的水邊安營。」"
+        },
+        lesson: {
+          test: "高昂敬拜後往往緊接著現實的「三天乾渴」與生活的「瑪拉苦水」。",
+          grace: "把苦水化甜的那棵「樹」常被教會默想為基督的十字架；而且神不會讓我們永遠停在瑪拉，前方已預備了「以琳」的安息綠洲。",
+          ntEcho: "新約呼應：彼得前書 2:24「他被掛在木頭上，親身擔當了我們的罪……因他受的鞭傷，你們便得了醫治。」"
+        }
+      },
+
+      /* ==================== STAGE 2: 西乃立約與會幕建造 ==================== */
+      {
+        id: "e2-1",
+        stage: "e2",
+        order: 1,
+        globalOrder: 5,
+        name: "汛的曠野（天降嗎哪）",
+        enName: "Wilderness of Sin",
+        modern: "西乃半島西南部沿海平原（艾爾馬爾卡平原）",
+        timeLabel: "第 1 年二月 15 日",
+        lat: 28.9700,
+        lng: 33.2600,
+        labelPos: "left",
+        shortSummary: "出埃及滿一個月斷糧起怨言，神每日清晨降下「嗎哪」（這是什麼？），四十年不曾斷絕，並藉安息日雙倍供應操練信靠。",
+        story: [
+          "離開以琳綠洲進入乾旱的汛的曠野，帶出埃及的糧食吃盡了。百姓竟懷念起在埃及「坐在肉鍋旁邊、吃得飽足」的奴隸日子，向摩西發怨言。",
+          "慈愛的神沒有責打，反倒宣告：「我要將糧食從天降給你們！」傍晚有鵪鶉飛來遮滿營地，清晨露水上升後地面出現如白霜般、滋味像攙蜜薄餅的「嗎哪」。神規定每人每天只能收當日份（多留到次日就生蟲變臭），惟獨第六天收取雙倍、第七天安息日不會變壞——這場長達四十年的「每日拾取」成了最美的信心功課。"
+        ],
+        scripture: {
+          ref: "出埃及記 16:4, 15, 35",
+          quote: "「我要將糧食從天降給你們。百姓可以出去，每天收每天的分，我好試驗他們遵不遵我的法度……以色列人吃嗎哪共四十年，直到進了有人居住之地。」"
+        },
+        lesson: {
+          test: "面對未知明天，我們總想靠囤積抓緊安全感，卻忘了每一日生命氣息都在神手中。",
+          grace: "「每日的嗎哪」教導我們像主禱文一樣「我們日用的飲食，今日賜給我們」，每天早晨新鮮親近主！",
+          ntEcho: "新約呼應：約翰福音 6:32–35 耶穌宣告「我父將天上來的真糧賜給你們……我就是生命的糧。」"
+        }
+      },
+      {
+        id: "e2-2",
+        stage: "e2",
+        order: 2,
+        globalOrder: 6,
+        name: "利非訂（磐石出水・勝亞瑪力人）",
+        enName: "Rephidim",
+        modern: "西乃南部法蘭谷地（瓦迪費蘭 Wadi Feiran）",
+        timeLabel: "抵達西乃山前夕",
+        lat: 28.7000,
+        lng: 33.6600,
+        labelPos: "left",
+        shortSummary: "摩西奉命擊打何烈山磐石流出活水；山下約書亞迎戰亞瑪力人，山上摩西舉手禱告、亞倫與戶珥扶手大獲全勝！",
+        story: [
+          "安營在無水的利非訂，百姓又幾乎要拿石頭打摩西，試探說「耶和華是在我們中間不是？」神吩咐摩西拿著曾擊打尼羅河的杖，在長老眼前擊打何烈的磐石，清泉隨即從堅硬磐石湧出，止住全會眾的渴。",
+          "緊接著兇悍的遊牧民族亞瑪力人趁疲乏突襲以色列隊伍後方的軟弱者。摩西派年輕的約書亞帶兵下谷迎戰，自己拿著神的杖上山頂舉手代禱：摩西何時舉手，以色列就得勝；手發沉垂下，亞瑪力人就得勝！亞倫和戶珥便搬石頭給他坐，左右扶穩他的手直到日落大捷，摩西築壇起名叫「耶和華尼西」（耶和華是我旌旗）。稍後岳父葉忒羅來訪，更建議摩西設立千夫長、百夫長、十夫長團隊分擔治理重任。"
+        ],
+        scripture: {
+          ref: "出埃及記 17:6, 11–12, 15",
+          quote: "「我必在何烈的磐石那裡，站在你面前。你要擊打磐石，從磐石裡必有水流出來……摩西築了一座壇，起名叫『耶和華尼西』。」"
+        },
+        lesson: {
+          test: "屬靈爭戰不能單靠山下刀劍，也無法靠個人孤軍奮戰到底。",
+          grace: "勝利的關鍵在山上的禱告與弟兄姊妹（亞倫與戶珥）的彼此扶持同工！",
+          ntEcho: "新約呼應：哥林多前書 10:4「也都喝了一樣的靈水。所喝的，是出於隨著他們的靈磐石；那磐石就是基督。」"
+        }
+      },
+      {
+        id: "e2-3",
+        stage: "e2",
+        order: 3,
+        globalOrder: 7,
+        name: "西乃山（十誡・立約・建造會幕）",
+        enName: "Mount Sinai (Horeb)",
+        modern: "西乃半島南部摩西山 (Jebel Musa，傳統地點)",
+        timeLabel: "第 1 年三月 – 第 2 年二月",
+        lat: 28.5392,
+        lng: 33.9749,
+        labelPos: "bottom",
+        specialModal: "tabernacle",
+        specialCtaTitle: "⛺ 展開互動藍圖：會幕結構圖解與敬拜意義",
+        specialCtaSub: "點擊外院、銅祭壇、洗濯盆、金燈臺、陳設餅、香壇與至聖所約櫃看詳細解析",
+        shortSummary: "停留將近一年！在雷轟火焰中頒布十誡、與以色列立約作祭司國度；歷經金牛犢後重蒙憐憫，按天上樣式建造榮耀會幕！",
+        story: [
+          "出埃及滿三個月，百姓來到西乃山下安營停留將近一年——這裡是整本摩西五經的核心轉折點（橫跨出 19 章、整卷利未記至民 10 章）。神在密雲、雷轟、閃電與角聲中降臨，宣告祂要使以色列成為「祭司的國度，聖潔的國民」，並親口頒布奠定人類文明與信仰根基的「十誡」。",
+          "摩西在山上四十晝夜領受法版與會幕藍圖時，山下百姓竟因等不及而造出金牛犢狂歡！神本要滅絕他們，摩西卻俯伏代求甚至甘願「從你的冊上塗抹我的名」。神垂聽代求，向摩西宣告祂永恆的本性——「耶和華是有憐憫有恩典的神，不輕易發怒，並有豐盛的慈愛和誠實」，重新立約！隨後百姓甘心樂意奉獻材料（多到摩西必須喊停！），比撒列與亞何利亞伯精工立起會幕，耶和華的榮光頓時充滿帳幕！"
+        ],
+        scripture: {
+          ref: "出埃及記 19:5–6；34:6；40:34",
+          quote: "「如今你們若實在聽從我的話，遵守我的約，就要在萬民中作屬我的子民……當時，雲彩遮蓋會幕，耶和華的榮光就充滿了帳幕。」"
+        },
+        lesson: {
+          test: "領受最高啟示的山下，人性卻可能因焦急等待迅速轉向看得見的「金牛犢」偶像。",
+          grace: "十誡不是得救的條件，而是「已經被救出埃及」後的蒙愛子民生活憲章；會幕更是神渴望「住在人中間」的恩典預表！",
+          ntEcho: "新約呼應：約翰福音 1:14「道成了肉身，住在（原文：支搭帳幕在）我們中間，充充滿滿的有恩典有真理。」"
+        }
+      },
+
+      /* ==================== STAGE 3: 曠野四十年信心操練 ==================== */
+      {
+        id: "e3-1",
+        stage: "e3",
+        order: 1,
+        globalOrder: 8,
+        name: "基博羅哈他瓦（貪欲之墓）與哈洗錄",
+        enName: "Kibroth-hattaavah & Hazeroth",
+        modern: "西乃東北部前往加低斯山谷途中",
+        timeLabel: "第 2 年二月起行後",
+        lat: 29.1500,
+        lng: 34.4200,
+        labelPos: "right",
+        shortSummary: "雲彩上升離開西乃山，才行三天就因厭煩嗎哪哭著要肉吃；神興起七十長老分擔摩西重擔，也管教放縱貪欲者。",
+        story: [
+          "出埃及第二年二月二十日，雲彩從法櫃的帳幕收上去，銀號吹響，十二支派按猶大為先鋒的壯觀隊形離開西乃山邁向迦南。然而閒雜人率先起貪欲之心，連以色列人也跟著在帳棚門口哭嚎懷念埃及的魚、黃瓜、西瓜與蔥蒜，甚至嫌棄天賜的嗎哪「現在我們的心血枯竭了，除了這嗎哪以外，眼前並沒有別的東西！」",
+          "摩西重擔太沉甚至向神求死，神滿懷體恤地將降在摩西身上的靈分賜給七十位長老一同承擔牧養責任；同時刮風送來堆滿營地四周三尺高的鵪鶉，卻在貪食者咬肉之際降下瘟疫（故名「貪欲之墓」）。隨後在哈洗錄，連摩西的姊姊米利暗與哥哥亞倫也嫉妒毀謗摩西的領袖權柄，神親自為「為人極其謙和，勝過世上眾人」的摩西伸冤。"
+        ],
+        scripture: {
+          ref: "民數記 11:25, 34；12:3",
+          quote: "「耶和華在雲中降臨，對摩西說話，把降與他身上的靈分賜那七十個長老……摩西為人極其謙和，勝過世上的眾人。」"
+        },
+        lesson: {
+          test: "把神的日常恩典（嗎哪）視為理所當然，心裡就會滋生不滿足與貪欲的怨言。",
+          grace: "神既管教放縱的貪心，也極為體恤忠心僕人（摩西）的疲憊，興起同工團隊分擔重擔。",
+          ntEcho: "新約呼應：哥林多前書 10:6「這些事都是我們的鑑戒，叫我們不要貪戀惡事，像他們那樣貪戀的。」"
+        }
+      },
+      {
+        id: "e3-2",
+        stage: "e3",
+        order: 2,
+        globalOrder: 9,
+        name: "加低斯巴尼亞（十二探子與四十年漂流）",
+        enName: "Kadesh-barnea",
+        modern: "內蓋夫與西乃交界綠洲艾因古德拉特 (Ein el-Qudeirat)",
+        timeLabel: "第 2 年 & 第 40 年",
+        lat: 30.6483,
+        lng: 34.4217,
+        labelPos: "top",
+        shortSummary: "距離應許之地僅一步之遙！十二探子窺探四十天，十人報惡信使全國哭嚎退縮，唯約書亞與迦勒憑信堅持；一代人因此漂流曠野四十年！",
+        story: [
+          "以色列人來到迦南南界門戶「加低斯巴尼亞」，摩西每支派選一名首領共十二人深入迦南窺探四十天。他們從以實各谷扛回兩人才能抬起的一掛大葡萄，證實那地果然流奶與蜜！但十個探子只看見城邑堅固、亞衲族巨人高大，驚恐自貶「據我們看，自己就如蚱蜢一樣」，瞬間引發全營徹夜大哭，甚至揚言立新首領回埃及並拿石頭打死摩西！",
+          "唯獨迦勒與約書亞撕裂衣服力挽狂瀾：「耶和華若喜悅我們，就必將我們領進那地……有耶和華與我們同在，不要怕他們！」可惜百姓拒絕相信。神宣告按窺探的四十日「一年頂一日」，二十歲以上不信的一代必倒斃曠野，由他們的兒女與約書亞、迦勒在四十年後進入迦南！這三十八年間，加低斯一帶亦見證了可拉黨叛變（地開口吞沒、亞倫枯杖發芽開花結杏印證祭司職分），以及四十年初米利暗離世與摩西因發怒兩次擊打磐石（米利巴水）而失去親身進入迦南的遺憾。"
+        ],
+        scripture: {
+          ref: "民數記 14:8–9, 34",
+          quote: "「耶和華若喜悅我們，就必將我們領進那地，把地賜給我們……但你們不可背叛耶和華，也不要怕那地的居民；因為他們是我們的食物，並且蔭庇他們的已經離開他們。有耶和華與我們同在，不要怕他們！」"
+        },
+        lesson: {
+          test: "看見「巨人」還是看見「比巨人更大的神」，決定了我們是進入應許，還是在曠野原地繞行四十年。",
+          grace: "即便在三十八年管教漂流裡，神的信實從未止息——雲柱火柱不離開、嗎哪不中斷、百姓腳沒有腫、衣服沒有穿破！",
+          ntEcho: "新約呼應：希伯來書 3:19「這樣看來，他們不能進入安息是因為不信的緣故了。」"
+        }
+      },
+      {
+        id: "e3-3",
+        stage: "e3",
+        order: 3,
+        globalOrder: 10,
+        name: "何珥山與紅海繞道（亞倫離世・銅蛇神蹟）",
+        enName: "Mount Hor & Bronze Serpent",
+        modern: "以東邊界何珥山（佩特拉附近）與南繞阿卡巴灣紅海路",
+        timeLabel: "第 40 年五月",
+        lat: 30.3175,
+        lng: 35.4075,
+        labelPos: "right",
+        shortSummary: "大祭司亞倫於何珥山頂脫下聖衣交給兒子以利亞撒後離世；因以東拒絕借道繞行苦路，百姓遭火蛇咬傷，凡仰望摩西所舉銅蛇的就必得活！",
+        story: [
+          "第四十年，新生代重聚加低斯準備進軍迦南。摩西請求以東王（以掃後裔）借走王道遭重兵拒絕，全營只得往以東邊界前進。在何珥山上，一百二十三歲的第一任大祭司亞倫當著眾人將大祭司聖衣脫下穿在兒子以利亞撒身上，安息歸到列祖那裡，全會眾為他哀哭三十天。",
+          "為繞過以東地，百姓被迫南下沿炎熱艱險的紅海路繞行一大圈（經以旬迦別北上），眾人因路難行心中甚煩，再度怨讟神和摩西。毒辣的火蛇頓時進入營中咬死許多人！百姓痛悔求摩西代禱，耶和華吩咐摩西製造一條銅蛇掛在杆子上：「凡被蛇咬的，一望這銅蛇，就必得活！」無需靠自己醫治，只要憑信心抬頭仰望，奇蹟就立刻發生！"
+        ],
+        scripture: {
+          ref: "民數記 21:8–9",
+          quote: "「耶和華對摩西說：『你製造一條火蛇，掛在杆子上；凡被咬的，一望這蛇，就必得活。』摩西便製造一條銅蛇，掛在杆子上；凡被蛇咬的，一望這銅蛇就活了。」"
+        },
+        lesson: {
+          test: "眼看就快到終點卻被迫多繞一大段苦路，最容易使人心煩意亂、失去起初的忍耐。",
+          grace: "仰望銅蛇得活是舊約最震撼的「因信稱義」畫面——罪的毒無法靠人自救，惟有抬頭仰望神預備的救恩！",
+          ntEcho: "新約呼應：約翰福音 3:14–15 耶穌親自宣告「摩西在曠野怎樣舉蛇，人子也必照樣被舉起來，叫一切信他的都得永生。」"
+        }
+      },
+
+      /* ==================== STAGE 4: 摩押平原與進入應許之地 ==================== */
+      {
+        id: "e4-1",
+        stage: "e4",
+        order: 1,
+        globalOrder: 11,
+        name: "亞嫩河東（擊敗西宏與巴珊王噩）",
+        enName: "Transjordan (Sihon & Og)",
+        modern: "今約旦中部希實本與北部巴珊（戈蘭高地一帶）",
+        timeLabel: "第 40 年夏秋",
+        lat: 31.4200,
+        lng: 35.8600,
+        labelPos: "right",
+        shortSummary: "新生代初試啼聲！倚靠神大勝強悍的亞摩利王西宏與巨人巴珊王噩，預嘗進入應許之地的凱旋。",
+        story: [
+          "繞過以東與摩押地界、渡過亞嫩河後，以色列人禮貌請求亞摩利王西宏借道，西宏不但拒絕反倒傾全國大軍出擊。神對摩西說：「不要怕他，因我已將他和他的眾民交在你手中！」新生代以色列人展現與上一代截然不同的勇氣，一舉大勝西宏。",
+          "隨後北上又擊敗身形高大如巨人（鐵床長約四公尺！）的巴珊王噩，佔領從亞嫩谷直到黑門山富庶的河東牧地（日後分給流便、迦得與瑪拿西半支派，但他們仍先過約旦河協助弟兄爭戰）。這場大捷震動了整個迦南地，讓數十年前懼怕巨人的陰影一掃而空！"
+        ],
+        scripture: {
+          ref: "民數記 21:34；詩篇 136:19–21",
+          quote: "「耶和華對摩西說：『不要怕他！因我已將他和他的眾民，並他的地，都交在你手中。』」"
+        },
+        lesson: {
+          test: "上一代因懼怕巨人倒在曠野，新一代卻正面迎戰真實的巨人王噩。",
+          grace: "經過四十年塑造的新生代學會了不再看自己像蚱蜢，而是信靠那位為他們爭戰的耶和華！",
+          ntEcho: "新約呼應：羅馬書 8:37「然而，靠著愛我們的主，在這一切的事上已經得勝有餘了。」"
+        }
+      },
+      {
+        id: "e4-2",
+        stage: "e4",
+        order: 2,
+        globalOrder: 12,
+        name: "摩押平原（巴蘭預言・申命記）",
+        enName: "Plains of Moab",
+        modern: "約旦河東岸、死海東北（與耶利哥隔河相望）",
+        timeLabel: "第 40 年十一月",
+        lat: 31.8450,
+        lng: 35.6350,
+        labelPos: "right",
+        shortSummary: "巴勒高薪聘巴蘭咒詛反變四首祝福詩歌；摩西向新一代重申律法與神的愛，發表《申命記》臨別長篇並交棒約書亞！",
+        story: [
+          "以色列大軍在約旦河東的摩押平原安營，與耶利哥遙遙相望。摩押王巴勒驚恐萬分，高薪請來異邦術士巴蘭咒詛以色列（途中驢子開口勸阻巴蘭！）。但神把咒詛全部翻轉為壯麗的四首祝福詩歌，甚至預言彌賽亞：「有星要出於雅各，有杖要興於以色列！」",
+          "在進入迦南前的最後一個月，一百二十歲的老領袖摩西站在全新成長起來的第二代面前，語重心長地發表了整卷《申命記》——回顧四十年恩典、重申十誡、宣告猶太信仰核心《示瑪》「你要盡心、盡性、盡力愛耶和華你的神」，勉勵他們「揀選生命」，並當眾按手將領袖棒子交給忠心助手約書亞：「你當剛強壯膽！」"
+        ],
+        scripture: {
+          ref: "民數記 24:17；申命記 6:4–5；31:6",
+          quote: "「以色列啊，你要聽！耶和華我們神是獨一的主。你要盡心、盡性、盡力愛耶和華你的神……你當剛強壯膽！不要害怕，也不要畏懼他們。」"
+        },
+        lesson: {
+          test: "外有巴蘭的咒詛與巴力毘珥的淫亂網羅，內有即將進入安逸迦南「吃得飽足就忘記神」的危機。",
+          grace: "「記得神曾怎樣帶領你」是抵擋遺忘的最好疫苗——《申命記》反覆提醒「你也要記念耶和華你的神在曠野引導你這四十年」。",
+          ntEcho: "新約呼應：馬太福音 22:37 耶穌引用申命記 6:5 作為律法中最大且第一的誡命。"
+        }
+      },
+      {
+        id: "e4-3",
+        stage: "e4",
+        order: 3,
+        globalOrder: 13,
+        name: "尼波山（摩西遙望應許之地）",
+        enName: "Mount Nebo (Pisgah)",
+        modern: "今約旦馬達巴西北約 9 公里尼波山頂",
+        timeLabel: "第 40 年末",
+        lat: 31.7683,
+        lng: 35.7253,
+        labelPos: "right",
+        shortSummary: "一百二十歲精神不衰的摩西獨自登上毘斯迦山頂，神親指全迦南美地給他觀看；摩西於此安然離世，由耶和華親自埋葬！",
+        story: [
+          "為十二支派逐一祝福完畢，摩西順服神的話獨自離開營地，登上摩押地的尼波山毘斯迦山頂。晴朗視野中，耶和華親自把整片流奶與蜜的應許之地——從北方的基列與但、中部的猶大全地直到西邊地中海，以及腳下的棕樹城耶利哥——全數指給祂忠心的老友觀看。",
+          "一百二十歲的摩西「眼目沒有昏花，精神沒有衰敗」，卻毫無怨言地順服神的安排在山頂安息。聖經記下絕無僅有的一筆：「耶和華將他埋葬在摩押地……只是到今日沒有人知道他的墳墓」（免得百姓日後把摩西墳墓當偶像敬拜）。百年後在登山變像時，摩西果然踏足應許之地，站在榮耀的耶穌身旁！"
+        ],
+        scripture: {
+          ref: "申命記 34:4, 7, 10",
+          quote: "「耶和華對他說：『這就是我向亞伯拉罕、以撒、雅各起誓應許之地……我現在使你眼睛看見了』……以後以色列中再沒有興起先知像摩西的，他是耶和華面對面所認識的。」"
+        },
+        lesson: {
+          test: "一生忠心服事卻無法親手踩進最後一步的應許地，對領袖而言是極深順服的考驗。",
+          grace: "神的國度比任何一位領袖都更大；摩西跑完了他那一段輝煌賽程，完美交棒，且終在天上與變像山上遇見真正的救主基督！",
+          ntEcho: "新約呼應：希伯來書 3:5–6「摩西為僕人，在神的全家誠然盡忠……但基督為兒子，治理神的家。」"
+        }
+      },
+      {
+        id: "e4-4",
+        stage: "e4",
+        order: 4,
+        globalOrder: 14,
+        name: "約旦河・吉甲・耶利哥（進入應許之地）",
+        enName: "Jordan River, Gilgal & Jericho",
+        modern: "約旦河下游渡口與耶利哥古城遺跡",
+        timeLabel: "第 41 年正月 10 日",
+        lat: 31.8667,
+        lng: 35.4500,
+        labelPos: "left",
+        shortSummary: "祭司抬約櫃腳一踏進漲溢的約旦河，河水立刻立起成壘！在吉甲立十二塊記念石、吃迦南糧食嗎哪止住，繞城七日呼喊攻克耶利哥！",
+        story: [
+          "哀哭摩西三十日後，神三次堅固約書亞：「只要剛強，大大壯膽！」收割季節約旦河水漲過兩岸，神吩咐祭司抬著約櫃走在前頭——這一次不是水先分開才走，而是「抬約櫃祭司的腳一入水」，上游亞當城的水立刻停住立起成壘，全體百姓如四十年前過紅海一般，走乾地踏上迦南應許之地！",
+          "約書亞命每支派從河心各取一塊大石立在「吉甲」，世代向兒女述說神的大能。全營在吉甲守逾越節、吃了迦南地的出產後，吃了四十年的嗎哪次日便止住了！隨後耶和華軍隊的元帥向約書亞顯現，百姓完全照神看似不可思議的戰術靜默繞行堅城耶利哥六天、第七天繞城七次吹角大聲呼喊，高聳城牆轟然塌陷！歷時四十年的出埃及偉大史詩，在信心的凱歌中正式進入全新篇章！"
+        ],
+        scripture: {
+          ref: "約書亞記 3:15–16；5:12；6:20",
+          quote: "「抬約櫃的祭司腳一入水，那從上往下流的水便在極遠之地停住，立起成壘……他們吃了那地的出產，第二日嗎哪就止住了……百姓大聲呼喊，城牆就塌陷。」"
+        },
+        lesson: {
+          test: "面對漲溢的約旦河與高牆鐵壁的耶利哥，人的經驗與武器全派不上用場。",
+          grace: "「腳先入水、河水才分開」與「憑信順服繞城」展現成熟的信心——先跟隨約櫃（神的同在），神就成就超乎所求所想的得勝！",
+          ntEcho: "新約呼應：希伯來書 11:30「以色列人因著信，圍繞耶利哥城七日，城牆就倒塌了。」"
+        }
+      }
+    ];
+
+    /* Detailed Sinai-to-Canaan Route Waypoints (shows dramatic south bypass around Edom!) */
+    const STAGE_ROUTES = {
+      e1: [
+        [30.8000, 31.8300], // Rameses
+        [30.5500, 32.1600], // Succoth / Etham
+        [29.9600, 32.5500], // Red Sea
+        [29.2600, 32.9800]  // Marah & Elim
+      ],
+      e2: [
+        [29.2600, 32.9800], // Elim
+        [28.9200, 33.3600], // Wilderness of Sin
+        [28.7200, 33.6300], // Rephidim
+        [28.5392, 33.9749]  // Mount Sinai
+      ],
+      e3: [
+        [28.5392, 33.9749], // Mount Sinai
+        [29.1500, 34.4200], // Kibroth-hattaavah
+        [30.6483, 34.4217], // Kadesh-barnea
+        [30.3175, 35.4075], // Mount Hor
+        [29.5300, 34.9800], // South bypass near Ezion-geber (Red Sea Way)
+        [30.2500, 35.8500]  // East of Edom northward
+      ],
+      e4: [
+        [30.2500, 35.8500], // East of Edom
+        [31.5600, 35.8000], // Arnon / Sihon & Og
+        [31.8450, 35.6350], // Plains of Moab
+        [31.7683, 35.7253], // Mount Nebo
+        [31.8667, 35.4500]  // Jordan River & Jericho
+      ]
+    };
+
+    /* TEN PLAGUES DATA (EXODUS 7–12) */
+    const TEN_PLAGUES = [
+      { num: "第一災：水變血", ref: "出 7:14–25", god: "審判尼羅河神哈比 (Hapi) 與庫努姆", desc: "尼羅河是埃及生命命脈與神聖象徵，河水變血魚死發臭七天，宣告賜生命源頭的是耶和華。" },
+      { num: "第二災：蛙災", ref: "出 8:1–15", god: "審判蛙首生殖女神海克特 (Heqet)", desc: "埃及人敬畏不敢殺害的青蛙爬滿王宮、床榻與烤爐，使所拜的生殖偶像淪為厭惡之災。" },
+      { num: "第三災：虱災", ref: "出 8:16–19", god: "審判大地之神蓋布 (Geb)", desc: "塵土化作虱子爬滿人畜，連埃及術士也無法仿造，不得不向法老承認「這是神的手段」！" },
+      { num: "第四災：蠅災", ref: "出 8:20–32", god: "審判聖甲蟲神凱布利 (Khepri)", desc: "成群蒼蠅敗壞埃及全地，但神首次顯明「分別」——以色列人居住的歌珊地竟一隻蒼蠅也沒有！" },
+      { num: "第五災：畜疫之災", ref: "出 9:1–7", god: "審判聖牛神哈索爾 (Hathor) 與阿匹斯", desc: "埃及田間馬驢駱駝牛羊大遭瘟疫死亡，以色列人的牲畜卻一個也沒有死，擊碎埃及牧畜神話。" },
+      { num: "第六災：瘡災", ref: "出 9:8–12", god: "審判醫藥神伊姆霍特普與賽赫美特", desc: "爐灰揚向空中使埃及人畜長起痛苦起泡的瘡，連站在法老面前的行法術者自己也站立不住。" },
+      { num: "第七災：雹災", ref: "出 9:13–35", god: "審判天空女神努特 (Nut) 與大氣神舒", desc: "從未有過的雷轟、大火夾雜冰雹擊打田間人畜農作，敬畏神話語把僕畜趕進屋的埃及人得以保全。" },
+      { num: "第八災：蝗災", ref: "出 10:1–20", god: "審判農作物保護神賽特 (Set) 與奧西里斯", desc: "遮天蔽日的蝗蟲吃盡冰雹剩餘的一切青菜樹果，法老臣僕哀嘆「埃及已經敗壞了」。" },
+      { num: "第九災：黑暗之災", ref: "出 10:21–29", god: "審判最高主神——太陽神拉 (Ra)", desc: "埃及遍地籠罩「摸得著的黑暗」整整三天彼此不能見面，惟獨以色列人家中卻都有亮光！" },
+      { num: "第十災：擊殺長子", ref: "出 11–12 章", god: "審判自居神子之法老與命運女神", desc: "半夜從坐寶座的法老長子到囚犯與頭生牲畜全遭擊殺，惟有門楣門框塗上「逾越節羔羊之血」之家安然得救！", tenth: true }
+    ];
+
+    const PASSOVER_TYPES = [
+      { title: "無殘疾的一歲公羊羔（出 12:5）", desc: "預表聖潔無瑕、沒有罪污的基督——「憑著基督的寶血，如同無瑕疵、無玷污的羔羊之血。」（彼前 1:19）" },
+      { title: "血塗在門楣與左右門框（出 12:7, 13）", desc: "不在乎屋內的人自認多公義，只在乎外面有沒有「羔羊的血」作記號；預表憑信心領受十架寶血免受審判。" },
+      { title: "羊羔的骨頭一根也不可折斷（出 12:46）", desc: "精準應驗於各各他十字架！兵丁打斷兩強盜的腿，見耶穌已死就不打斷祂的腿（約 19:33, 36）。" },
+      { title: "無酵餅、苦菜與束腰快吃（出 12:8–11）", desc: "無酵象徵除淨罪惡舊酵過聖潔新生活（林前 5:7–8），苦菜記念為奴之苦，束腰象徵隨時預備跟隨神啟程。" }
+    ];
+
+    /* INTERACTIVE TABERNACLE BLUEPRINT PARTS (7 SACRED STATIONS) */
+    const TABERNACLE_PARTS = {
+      gate: {
+        id: "gate",
+        name: "1. 東門與外院帷幕（細麻布圍牆）",
+        ref: "出埃及記 27:9–19",
+        position: "會幕正東方唯一入口（外院長 100 肘 × 寬 50 肘，約 45 × 22.5 公尺）",
+        meaning: "雪白細麻布圍牆把聖潔的會幕與營地隔開，象徵神的公義聖潔；而整座會幕只在東邊設了「一道門」（藍、紫、朱紅線與細麻織成），凡願親近神的人都必須從這唯一的門進入。",
+        christ: "耶穌宣告：「我就是門；凡從我進來的，必然得救。」（約 10:9）世上沒有別的救法，惟獨藉著基督才能進入神的同在。"
+      },
+      altar: {
+        id: "altar",
+        name: "2. 銅祭壇（燔祭壇）",
+        ref: "出埃及記 27:1–8；利未記 1–7 章",
+        position: "進入東門後最先看見的第一件聖物（皂莢木包銅，四角有壇角）",
+        meaning: "罪人進門第一步必須獻上無殘疾祭牲流血贖罪，按手在祭牲頭上代表罪孽歸於祭牲承擔，祭壇上的火晝夜不可熄滅，顯明「若不流血，罪就不得赦免」。",
+        christ: "完全預表各各他的十字架！耶穌基督一次獻上自己為永遠的贖罪祭（來 10:12），使一切信祂的人得以與神和好。"
+      },
+      laver: {
+        id: "laver",
+        name: "3. 洗濯盆",
+        ref: "出埃及記 30:17–21；38:8",
+        position: "位於銅祭壇與聖所門口之間（由服事婦女奉獻的銅鏡打造）",
+        meaning: "祭司獻祭後、進入聖所事奉前，必須在洗濯盆洗手洗腳除去沿途塵污免得死亡。銅鏡反照人臉上的污點，清水則帶來每日潔淨。",
+        christ: "預表蒙救贖後的「每日成聖潔淨」——藉著神的話語如鏡子省察並洗淨（弗 5:26「用水藉著道把教會洗淨」），以及耶穌為門徒洗腳的恩典。"
+      },
+      lampstand: {
+        id: "lampstand",
+        name: "4. 金燈臺（聖所南側）",
+        ref: "出埃及記 25:31–40",
+        position: "聖所內左側（南邊），一塊純金錘成七枝杏花形燈盞，無窗聖所唯一光源",
+        meaning: "聖所四圍密閉無窗，完全不靠世俗日光，單靠祭司早晚添純淨清橄欖油使七盞明燈晝夜發光，照亮聖所內陳設餅與祭司的敬拜。",
+        christ: "預表基督是「世界的光」（約 8:12）與聖靈七倍豐盛的光照；在啟示錄 1:20 中，七個金燈臺也象徵在黑暗世界中為主發光的教會！"
+      },
+      bread: {
+        id: "bread",
+        name: "5. 陳設餅桌子（聖所北側）",
+        ref: "出埃及記 25:23–30；利未記 24:5–9",
+        position: "聖所內右側（北邊），皂莢木包純金，上擺兩行共十二個無酵常設餅",
+        meaning: "十二個餅代表以色列十二支派常在耶和華面前蒙記念與供應，每逢安息日更換新鮮的餅，撤下來的餅由祭司在聖處享用，象徵神與子民同席團契。",
+        christ: "預表耶穌是「從天上降下來生命的糧」（約 6:35, 51），信徒在主聖餐桌前領受祂擘開的身體，常與祂親密相交。"
+      },
+      incense: {
+        id: "incense",
+        name: "6. 金香壇（幔子正前方）",
+        ref: "出埃及記 30:1–10",
+        position: "聖所最深處、緊靠隔開至聖所的幔子前面（皂莢木包純金）",
+        meaning: "大祭司早晚點燃特別調製的馨香之香，裊裊上升進入至聖所，且必須取「銅祭壇上的火」點燃（不可獻凡火），象徵惟有立基於贖罪救恩的禱告才能蒙神悅納。",
+        christ: "預表復活升天的基督在神右邊長遠活著為我們代求（來 7:25），也象徵眾聖徒馨香的禱告升到神寶座前（啟 5:8；8:3–4）。"
+      },
+      ark: {
+        id: "ark",
+        name: "7. 幔子與至聖所約櫃（施恩座）",
+        ref: "出埃及記 25:10–22；26:31–34；利未記 16 章",
+        position: "最內層至聖所，由繡有基路伯的厚重幔子隔開，大祭司一年僅贖罪日攜血進入一次",
+        meaning: "約櫃內存放十誡法版、盛嗎哪的金罐與亞倫發芽之杖；上方純金蓋子稱為「施恩座（蔽罪座）」，兩尊金基路伯展翅遮掩，耶和華應許「我要在那裡與你相會」。贖罪血灑在施恩座上，使公義審判寶座化為憐憫施恩寶座！",
+        christ: "耶穌在十字架喊「成了！」的瞬間，聖殿厚重幔子「從上到下裂為兩半」（太 27:51），宣告基督已開了一條又新又活的路，讓所有信徒如今都可坦然無懼直接來到施恩寶座前（來 4:16；10:19–20）！"
+      }
+    };
+
+    /* =========================================================================
+       STATE & MAP ENGINE
+       ========================================================================= */
+    const state = {
+      activeStage: "all", // Default to full Sinai-to-Canaan panorama!
+      activeStopId: null,
+      activeTabPart: "ark",
+      mapStyle: "vintage",
+      showLabels: true,
+      largeFont: false,
+      isPlaying: false,
+      playTimer: null,
+      mobileSheetOpen: false,
+      mobileSheetFull: false,
+      leafletAvailable: typeof window.L !== "undefined"
+    };
+
+    let map = null;
+    let tileLayer = null;
+    let routeLayerGroup = null;
+    let markerLayerGroup = null;
+
+    const TILE_URLS = {
+      vintage: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        options: { maxZoom: 16, minZoom: 5, attribution: "地形圖資 &copy; Esri" }
+      },
+      modern: {
+        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        options: { maxZoom: 16, minZoom: 5, subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }
+      }
+    };
+
+    function getVisibleStops() {
+      if (state.activeStage === "all") return STOPS;
+      return STOPS.filter(s => s.stage === state.activeStage);
+    }
+
+    function getStopById(id) {
+      return STOPS.find(s => s.id === id) || null;
+    }
+
+    /* Clean overview-zoom spread for tightly clustered Moab / Jordan Valley stops (11-14) */
+    const OVERVIEW_COORDS = {
+      "e4-1": [31.34, 35.92],
+      "e4-2": [32.16, 35.82],
+      "e4-3": [31.74, 36.02],
+      "e4-4": [31.90, 35.34]
+    };
+
+    function getDisplayCoords(stop) {
+      if (state.activeStage === "all" && OVERVIEW_COORDS[stop.id]) {
+        return OVERVIEW_COORDS[stop.id];
+      }
+      return [stop.lat, stop.lng];
+    }
+
+    function smoothPolyline(pts, segments = 8) {
+      if (pts.length < 3) return pts;
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let t = 0; t < segments; t++) {
+          const s = t / segments;
+          const s2 = s * s;
+          const s3 = s2 * s;
+          const lat = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * s + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * s2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * s3);
+          const lng = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * s + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * s2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * s3);
+          out.push([lat, lng]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    function initMap() {
+      if (!state.leafletAvailable) return;
+      map = L.map("map", { center: [30.1, 33.9], zoom: 7, zoomControl: false });
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      routeLayerGroup = L.layerGroup().addTo(map);
+      markerLayerGroup = L.layerGroup().addTo(map);
+      applyTileLayer();
+    }
+
+    function applyTileLayer() {
+      if (!map) return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const cfg = TILE_URLS[state.mapStyle];
+      tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+      document.getElementById("map").classList.toggle("vintage-tint", state.mapStyle === "vintage");
+      const lbl = document.getElementById("mapStyleLabel");
+      if (lbl) lbl.textContent = state.mapStyle === "vintage" ? "古地貌" : "現代圖";
+    }
+
+    function renderMapElements(fitView = true) {
+      if (!state.leafletAvailable || !map) {
+        renderOfflineSvgFallback();
+        return;
+      }
+
+      routeLayerGroup.clearLayers();
+      markerLayerGroup.clearLayers();
+
+      const stagesToDraw = state.activeStage === "all" ? ["e1", "e2", "e3", "e4"] : [state.activeStage];
+      const boundsPts = [];
+
+      stagesToDraw.forEach(sid => {
+        const sInfo = STAGES[sid];
+        const rawPts = STAGE_ROUTES[sid] || [];
+        rawPts.forEach(p => boundsPts.push(p));
+        const smoothPts = smoothPolyline(rawPts, 7);
+
+        L.polyline(smoothPts, {
+          color: "#FFFFFF",
+          weight: state.activeStage === "all" ? 5 : 6.5,
+          opacity: 0.7,
+          lineCap: "round",
+          interactive: false
+        }).addTo(routeLayerGroup);
+
+        L.polyline(smoothPts, {
+          color: sInfo.color,
+          weight: state.activeStage === "all" ? 2.8 : 3.6,
+          opacity: 0.92,
+          dashArray: "9 6",
+          className: "animated-route",
+          lineCap: "round",
+          interactive: false
+        }).addTo(routeLayerGroup);
+      });
+
+      const stops = getVisibleStops();
+      stops.forEach(stop => {
+        const sInfo = STAGES[stop.stage];
+        const coords = getDisplayCoords(stop);
+        boundsPts.push(coords);
+
+        const isActive = state.activeStopId === stop.id;
+        const badgeText = state.activeStage === "all" ? `${stop.globalOrder}` : `${stop.order}`;
+        const shortName = stop.name.split("（")[0].split("・")[0].trim();
+        const pos = stop.labelPos || "bottom";
+
+        const html = `
+          <div class="camp-marker pos-${pos} ${isActive ? "is-active" : ""}" style="--pin-color:${sInfo.color}">
+            <div class="camp-pin ${stop.specialModal ? "has-special" : ""}">${badgeText}</div>
+            <div class="camp-label">
+              <span class="lbl-name">${shortName}</span>
+            </div>
+          </div>
+        `;
+
+        const icon = L.divIcon({ className: "", html, iconSize: [30, 30], iconAnchor: [15, 15] });
+        const marker = L.marker(coords, { icon, zIndexOffset: isActive ? 1000 : stop.globalOrder * 10 }).addTo(markerLayerGroup);
+
+        marker.on("click", () => {
+          stopTour();
+          selectStop(stop.id, { openMobileSheet: true, flyTo: true });
+        });
+      });
+
+      document.getElementById("map").classList.toggle("hide-labels", !state.showLabels);
+
+      if (fitView && boundsPts.length > 0) {
+        const bounds = L.latLngBounds(boundsPts);
+        const pad = window.innerWidth <= 920 ? [52, 52] : [64, 64];
+        map.fitBounds(bounds, { padding: pad, maxZoom: 9, animate: true, duration: 0.7 });
+      }
+    }
+
+    function renderOfflineSvgFallback() {
+      const mapEl = document.getElementById("map");
+      const stops = getVisibleStops();
+      const proj = (lat, lng) => [((lng - 31) / 5.5) * 620 + 50, ((32.3 - lat) / 4.2) * 440 + 35];
+      mapEl.innerHTML = `
+        <svg viewBox="0 0 740 520" style="width:100%;height:100%;background:#CFE0E8;">
+          <text x="370" y="26" text-anchor="middle" fill="#53483D" font-size="13">離線簡易西乃半島示意圖</text>
+          ${stops.map(s => {
+            const [x, y] = proj(s.lat, s.lng);
+            return `<g class="svg-stop" data-id="${s.id}" style="cursor:pointer;"><circle cx="${x}" cy="${y}" r="12" fill="${STAGES[s.stage].color}" stroke="#FFF" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#FFF" font-size="11" font-weight="700">${s.globalOrder}</text><text x="${x}" y="${y + 24}" text-anchor="middle" fill="#241E18" font-size="11" font-weight="700">${s.name.split("（")[0]}</text></g>`;
+          }).join("")}
+        </svg>
+      `;
+      mapEl.querySelectorAll(".svg-stop").forEach(el => {
+        el.addEventListener("click", () => selectStop(el.getAttribute("data-id"), { openMobileSheet: true, flyTo: false }));
+      });
+    }
+
+    /* ================= RENDER TABS & CHROME ================= */
+    function renderStageTabs() {
+      const order = ["all", "e1", "e2", "e3", "e4"];
+      const html = order.map(id => {
+        const s = STAGES[id];
+        return `
+          <button class="s-tab ${state.activeStage === id ? "active" : ""}" data-stage="${id}" title="${s.name}">
+            <span class="s-dot" style="background:${s.color}"></span>
+            <span>${s.shortName}</span>
+          </button>
+        `;
+      }).join("");
+
+      const desk = document.getElementById("desktopStageTabs");
+      const mob = document.getElementById("mobileStageTabs");
+      desk.innerHTML = html;
+      mob.innerHTML = html;
+
+      [desk, mob].forEach(c => {
+        c.querySelectorAll(".s-tab").forEach(btn => btn.addEventListener("click", () => selectStage(btn.getAttribute("data-stage"))));
+        const act = c.querySelector(".s-tab.active");
+        if (act && act.scrollIntoView) act.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+    }
+
+    function updateMapOverlayChrome() {
+      const s = STAGES[state.activeStage];
+      const stops = getVisibleStops();
+      const activeStop = getStopById(state.activeStopId);
+
+      document.getElementById("mapPillDot").style.background = s.color;
+      document.getElementById("mapPillTitle").textContent = `${s.name}（${s.period}）`;
+      document.getElementById("mapPillSub").textContent = activeStop
+        ? `目前營地：第 ${activeStop.globalOrder} 站 ${activeStop.name}`
+        : `共 ${stops.length} 個安營站點 · 點擊編號閱讀故事與曠野信心功課（★含互動專題）`;
+
+      const idx = activeStop ? stops.findIndex(x => x.id === activeStop.id) : -1;
+      document.getElementById("btnPrevDesktop").disabled = idx <= 0;
+      document.getElementById("btnNextDesktop").disabled = idx >= stops.length - 1;
+      document.getElementById("ctrlStatus").textContent = activeStop
+        ? `${idx + 1} / ${stops.length} · ${activeStop.name.split("（")[0]}`
+        : `共 ${stops.length} 站 · 點選站點或按巡禮`;
+
+      document.getElementById("dockBadge").style.background = activeStop ? STAGES[activeStop.stage].color : s.color;
+      document.getElementById("dockBadge").textContent = activeStop ? activeStop.globalOrder : stops.length;
+      document.getElementById("dockTitle").textContent = activeStop
+        ? `${activeStop.name}（${activeStop.timeLabel}）`
+        : `${s.name} · 瀏覽 ${stops.length} 個安營站點`;
+      document.getElementById("dockHint").textContent = activeStop
+        ? "點擊此處展開故事、經文與曠野功課"
+        : "點地圖標記，或點此展開行程與互動圖解";
+
+      document.getElementById("btnPrevMobile").disabled = idx <= 0;
+      document.getElementById("btnNextMobile").disabled = idx >= stops.length - 1;
+    }
+
+    /* ================= RENDER READER PANEL ================= */
+    function renderReaderPanel() {
+      const topLeft = document.getElementById("panelTopLeft");
+      const topRight = document.getElementById("panelTopRight");
+      const content = document.getElementById("panelContent");
+
+      const stops = getVisibleStops();
+      const stop = getStopById(state.activeStopId);
+
+      if (!stop) {
+        const s = STAGES[state.activeStage];
+        topLeft.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+            <strong style="font-family:var(--font-serif);font-size:0.95rem;">${s.name}</strong>
+          </div>
+        `;
+        topRight.innerHTML = `<button class="mobile-close-sheet" id="btnCloseSheetOverview">回到地圖 ✕</button>`;
+
+        content.innerHTML = `
+          <div class="overview-hero" style="--hero-color:${s.color}">
+            <span class="overview-badge">${s.period}</span>
+            <h1 class="overview-title">${s.name}</h1>
+            <p class="overview-desc">${s.summary}</p>
+          </div>
+
+          <div class="feature-launchers">
+            <button type="button" class="launcher-btn" id="btnLaunchPlagues">
+              <strong>🩸 十災與逾越節預表</strong>
+              <span>審判埃及十假神與羔羊救贖對照 →</span>
+            </button>
+            <button type="button" class="launcher-btn" id="btnLaunchTabernacle">
+              <strong>⛺ 互動會幕結構藍圖</strong>
+              <span>點擊外院、聖所與約櫃看敬拜意義 →</span>
+            </button>
+          </div>
+
+          <div class="atlas-note">
+            🧭 地理說明：本圖採用教會聖經地圖最常見的「西乃半島南線（傳統路線）」，以便弟兄姊妹對照聖經書後地圖；學界對紅海渡口與西乃山確切位置亦有其他考證說法。
+          </div>
+
+          <div class="section-heading">
+            <span>依行進順序瀏覽安營站點</span>
+            <span style="font-family:var(--font-sans);font-size:0.75rem;color:var(--ink-muted);font-weight:500;">共 ${stops.length} 站</span>
+          </div>
+
+          <div class="timeline-list">
+            ${stops.map(item => {
+              const st = STAGES[item.stage];
+              const bNum = state.activeStage === "all" ? item.globalOrder : item.order;
+              return `
+                <button class="stop-card" data-stop-id="${item.id}">
+                  <span class="stop-num-badge" style="background:${st.color}">${bNum}</span>
+                  <div class="stop-card-body">
+                    <div class="stop-card-head">
+                      <span class="stop-card-title">${item.name}</span>
+                      <span class="stop-card-time">${item.timeLabel}</span>
+                    </div>
+                    <div class="stop-card-summary">${item.shortSummary}</div>
+                    <div class="stop-card-chips">
+                      <span class="mini-chip">📖 ${item.scripture.ref.split("；")[0]}</span>
+                      ${item.specialModal === "plagues" ? `<span class="mini-chip gold">★ 含十災與逾越節專題</span>` : ""}
+                      ${item.specialModal === "tabernacle" ? `<span class="mini-chip gold">★ 含互動會幕藍圖</span>` : ""}
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        document.getElementById("btnLaunchPlagues").addEventListener("click", () => openModal("plaguesModal"));
+        document.getElementById("btnLaunchTabernacle").addEventListener("click", () => openModal("tabernacleModal"));
+
+        content.querySelectorAll("[data-stop-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            stopTour();
+            selectStop(btn.getAttribute("data-stop-id"), { openMobileSheet: true, flyTo: true });
+          });
+        });
+
+        const closeOv = document.getElementById("btnCloseSheetOverview");
+        if (closeOv) closeOv.addEventListener("click", closeMobileSheet);
+        content.scrollTop = 0;
+        return;
+      }
+
+      /* ===== STOP DETAIL VIEW ===== */
+      const st = STAGES[stop.stage];
+      const idx = stops.findIndex(x => x.id === stop.id);
+      const prevStop = idx > 0 ? stops[idx - 1] : null;
+      const nextStop = idx >= 0 && idx < stops.length - 1 ? stops[idx + 1] : null;
+
+      topLeft.innerHTML = `<button class="panel-back-btn" id="btnBackToList">‹ 路線總覽</button>`;
+      topRight.innerHTML = `
+        <button class="nav-icon-btn" id="btnPanelPrev" ${!prevStop ? "disabled" : ""}>‹ 上一站</button>
+        <button class="nav-icon-btn" id="btnPanelNext" ${!nextStop ? "disabled" : ""}>下一站 ›</button>
+        <button class="mobile-close-sheet" id="btnCloseSheetDetail">地圖 ✕</button>
+      `;
+
+      const specialBtnHtml = stop.specialModal ? `
+        <button type="button" class="inline-special-cta" id="btnInlineSpecial">
+          <div>
+            <strong>${stop.specialCtaTitle}</strong>
+            <span>${stop.specialCtaSub}</span>
+          </div>
+          <span style="font-size:1.1rem;color:#F5CF82;flex-shrink:0;">→</span>
+        </button>
+      ` : "";
+
+      content.innerHTML = `
+        <article>
+          <div class="detail-eyebrow">
+            <span class="stage-pill" style="background:${st.color}">${st.name}</span>
+            <span class="order-pill">第 ${stop.globalOrder} 站</span>
+            <span class="time-pill">${stop.timeLabel}</span>
+          </div>
+
+          <h1 class="detail-city">${stop.name}</h1>
+          <div class="detail-modern">📍 ${stop.enName} · ${stop.modern}</div>
+
+          ${specialBtnHtml}
+
+          <h2 class="card-kicker">📜 此站歷史經過</h2>
+          <div class="story-body">
+            ${stop.story.map(p => `<p>${p}</p>`).join("")}
+          </div>
+
+          <h2 class="card-kicker">📖 關鍵聖經經文</h2>
+          <div class="scripture-box">
+            <span class="scripture-ref">${stop.scripture.ref}（和合本）</span>
+            <blockquote class="scripture-quote">${stop.scripture.quote}</blockquote>
+          </div>
+
+          <h2 class="card-kicker">🏕️ 曠野四十年的信心功課</h2>
+          <div class="lesson-card">
+            <div class="lesson-row"><strong>⛰️ 人的考驗與軟弱：</strong>${stop.lesson.test}</div>
+            <div class="lesson-row"><strong>✨ 神的信實與功課：</strong>${stop.lesson.grace}</div>
+            <div class="nt-echo-box">✝ <strong>${stop.lesson.ntEcho}</strong></div>
+          </div>
+
+          <div class="detail-footer-nav">
+            <button class="footer-nav-btn prev" id="btnFootPrev" ${!prevStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">← 上一站</span>
+              <span class="footer-nav-city">${prevStop ? `${prevStop.globalOrder}. ${prevStop.name.split("（")[0]}` : "本階段起點"}</span>
+            </button>
+            <button class="footer-nav-btn next" id="btnFootNext" ${!nextStop ? "disabled" : ""}>
+              <span class="footer-nav-dir">下一站 →</span>
+              <span class="footer-nav-city">${nextStop ? `${nextStop.globalOrder}. ${nextStop.name.split("（")[0]}` : "進入應許之地"}</span>
+            </button>
+          </div>
+        </article>
+      `;
+
+      const inlineBtn = document.getElementById("btnInlineSpecial");
+      if (inlineBtn) {
+        inlineBtn.addEventListener("click", () => {
+          openModal(stop.specialModal === "plagues" ? "plaguesModal" : "tabernacleModal");
+        });
+      }
+
+      document.getElementById("btnBackToList").addEventListener("click", () => {
+        stopTour();
+        state.activeStopId = null;
+        renderMapElements(false);
+        renderReaderPanel();
+        updateMapOverlayChrome();
+      });
+
+      const goPrev = () => { if (prevStop) { stopTour(); selectStop(prevStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+      const goNext = () => { if (nextStop) { stopTour(); selectStop(nextStop.id, { openMobileSheet: state.mobileSheetOpen, flyTo: true }); } };
+
+      document.getElementById("btnPanelPrev").addEventListener("click", goPrev);
+      document.getElementById("btnPanelNext").addEventListener("click", goNext);
+      document.getElementById("btnFootPrev").addEventListener("click", goPrev);
+      document.getElementById("btnFootNext").addEventListener("click", goNext);
+
+      const closeDet = document.getElementById("btnCloseSheetDetail");
+      if (closeDet) closeDet.addEventListener("click", closeMobileSheet);
+      content.scrollTop = 0;
+    }
+
+    /* ================= RENDER SPECIAL MODALS ================= */
+    function renderPlaguesModal() {
+      const body = document.getElementById("plaguesModalBody");
+      body.innerHTML = `
+        <p style="margin:0 0 14px;font-size:0.88rem;color:var(--ink-secondary);line-height:1.7;">
+          埃及十災並非隨意的自然災害，而是耶和華針對埃及多神信仰所展開的十場公開審判——一步步顯明惟獨耶和華是創造並掌管萬有的真神，並從第四災起刻意分別保護歌珊地的以色列民。
+        </p>
+        <div class="plagues-grid">
+          ${TEN_PLAGUES.map(p => `
+            <div class="plague-card ${p.tenth ? "tenth" : ""}">
+              <div class="plague-head">
+                <span class="plague-num">${p.num}</span>
+                <span class="plague-ref">${p.ref}</span>
+              </div>
+              <div class="plague-god">⚡ ${p.god}</div>
+              <p class="plague-desc">${p.desc}</p>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="passover-box">
+          <h3 class="passover-title">🐑 逾越節的救贖預表（舊約影像 → 新約基督成就）</h3>
+          <div class="passover-grid">
+            ${PASSOVER_TYPES.map(t => `
+              <div class="po-item">
+                <strong>${t.title}</strong>
+                ${t.desc}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabernacleModal() {
+      const body = document.getElementById("tabernacleModalBody");
+      const partOrder = ["gate", "altar", "laver", "lampstand", "bread", "incense", "ark"];
+      const activePart = TABERNACLE_PARTS[state.activeTabPart] || TABERNACLE_PARTS.ark;
+
+      body.innerHTML = `
+        <p style="margin:0 0 14px;font-size:0.87rem;color:var(--ink-secondary);line-height:1.68;">
+          會幕是以色列人安營的正中心（北、南、東、西四圍由十二支派環繞守護），也是神在人間「可移動的聖所」。點擊下方藍圖中的任一聖物，即可探索從外院到至聖所的敬拜路線與指向耶穌基督的奧秘：
+        </p>
+        <div class="tabernacle-wrap">
+          <div class="tab-svg-stage">
+            <svg class="tab-svg" viewBox="0 0 540 310" role="img" aria-label="會幕平面結構互動藍圖">
+              <!-- Twelve Tribes Compass Frame -->
+              <text x="270" y="18" text-anchor="middle" fill="#6D5E4C" font-size="11" font-weight="700">北面營：但・亞設・拿弗他利</text>
+              <text x="270" y="302" text-anchor="middle" fill="#6D5E4C" font-size="11" font-weight="700">南面營：流便・西緬・迦得</text>
+              <text x="14" y="162" text-anchor="middle" fill="#6D5E4C" font-size="10" font-weight="700" transform="rotate(-90 14 162)">西：以法蓮・瑪拿西・便雅憫</text>
+              <text x="526" y="162" text-anchor="middle" fill="#8A5B10" font-size="10" font-weight="700" transform="rotate(90 526 162)">東（入口）：猶大・以薩迦・西布倫</text>
+
+              <!-- Outer Court Curtain -->
+              <rect x="34" y="30" width="472" height="252" rx="6" fill="#FAF4E6" stroke="#8C7355" stroke-width="3" stroke-dasharray="8 4" />
+              <text x="415" y="48" text-anchor="middle" fill="#7D6C58" font-size="11" font-weight="700">外院（100 × 50 肘）</text>
+
+              <!-- 1. East Gate -->
+              <g class="tab-zone ${state.activeTabPart === "gate" ? "active" : ""}" data-tab-part="gate">
+                <rect class="zone-shape" x="494" y="106" width="18" height="100" rx="4" fill="#9E3B2B" stroke="#FFF" stroke-width="2" />
+                <text x="478" y="159" text-anchor="end" fill="#8B2B1B" font-size="11" font-weight="800">1. 東門</text>
+                <text x="478" y="173" text-anchor="end" fill="#8B2B1B" font-size="9.5">唯一入口 ←</text>
+              </g>
+
+              <!-- 2. Bronze Altar -->
+              <g class="tab-zone ${state.activeTabPart === "altar" ? "active" : ""}" data-tab-part="altar">
+                <rect class="zone-shape" x="372" y="128" width="54" height="54" rx="5" fill="#B86B35" stroke="#5A3012" stroke-width="2" />
+                <text x="399" y="158" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">銅祭壇</text>
+                <text x="399" y="198" text-anchor="middle" fill="#5A3012" font-size="10.5" font-weight="700">2. 贖罪獻祭</text>
+              </g>
+
+              <!-- 3. Bronze Laver -->
+              <g class="tab-zone ${state.activeTabPart === "laver" ? "active" : ""}" data-tab-part="laver">
+                <circle class="zone-shape" cx="318" cy="155" r="22" fill="#4E8FA8" stroke="#1E5266" stroke-width="2" />
+                <text x="318" y="159" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="800">洗濯盆</text>
+                <text x="318" y="193" text-anchor="middle" fill="#1E5266" font-size="10.5" font-weight="700">3. 潔淨</text>
+              </g>
+
+              <!-- Tent of Meeting (Holy Place + Most Holy Place) -->
+              <rect x="64" y="80" width="212" height="150" rx="4" fill="#F2E4C8" stroke="#6E4E24" stroke-width="3" />
+              <line x1="142" y1="80" x2="142" y2="230" stroke="#7A2866" stroke-width="4" stroke-dasharray="5 3" />
+              <text x="208" y="96" text-anchor="middle" fill="#6B4D1E" font-size="11" font-weight="800">聖所（金光輝映）</text>
+              <text x="103" y="96" text-anchor="middle" fill="#6E225B" font-size="11" font-weight="800">至聖所</text>
+
+              <!-- 5. Table of Showbread (North side of Holy Place) -->
+              <g class="tab-zone ${state.activeTabPart === "bread" ? "active" : ""}" data-tab-part="bread">
+                <rect class="zone-shape" x="192" y="108" width="54" height="28" rx="4" fill="#D4A23E" stroke="#7A520B" stroke-width="2" />
+                <text x="219" y="126" text-anchor="middle" fill="#2A1D06" font-size="10" font-weight="800">5. 陳設餅</text>
+              </g>
+
+              <!-- 4. Golden Lampstand (South side of Holy Place) -->
+              <g class="tab-zone ${state.activeTabPart === "lampstand" ? "active" : ""}" data-tab-part="lampstand">
+                <rect class="zone-shape" x="192" y="178" width="54" height="28" rx="4" fill="#E3B341" stroke="#7A520B" stroke-width="2" />
+                <text x="219" y="196" text-anchor="middle" fill="#2A1D06" font-size="10" font-weight="800">4. 金燈臺</text>
+              </g>
+
+              <!-- 6. Altar of Incense (Before Veil) -->
+              <g class="tab-zone ${state.activeTabPart === "incense" ? "active" : ""}" data-tab-part="incense">
+                <rect class="zone-shape" x="150" y="139" width="32" height="32" rx="4" fill="#C98E2E" stroke="#6B4408" stroke-width="2" />
+                <text x="166" y="159" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="800">香壇</text>
+                <text x="166" y="184" text-anchor="middle" fill="#6B4408" font-size="9.5" font-weight="700">6. 禱告</text>
+              </g>
+
+              <!-- 7. Ark of the Covenant (Most Holy Place) -->
+              <g class="tab-zone ${state.activeTabPart === "ark" ? "active" : ""}" data-tab-part="ark">
+                <rect class="zone-shape" x="78" y="126" width="50" height="58" rx="5" fill="#753366" stroke="#E8C266" stroke-width="2.5" />
+                <text x="103" y="152" text-anchor="middle" fill="#FFF8E6" font-size="11" font-weight="900">約櫃</text>
+                <text x="103" y="167" text-anchor="middle" fill="#F5D37E" font-size="9">施恩座</text>
+                <text x="103" y="200" text-anchor="middle" fill="#6E225B" font-size="10" font-weight="800">7. 幔子與約櫃</text>
+              </g>
+
+              <!-- Direction Flow Arrow -->
+              <text x="270" y="272" text-anchor="middle" fill="#8A6E4B" font-size="10.5" font-weight="700">← 親近神的敬拜路徑：東門 → 銅祭壇 → 洗濯盆 → 聖所 → 至聖所約櫃</text>
+            </svg>
+
+            <div class="tab-part-pills">
+              ${partOrder.map(pid => {
+                const p = TABERNACLE_PARTS[pid];
+                return `<button type="button" class="tab-pill-btn ${state.activeTabPart === pid ? "active" : ""}" data-tab-part="${pid}">${p.name.split("（")[0]}</button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="tab-info-card">
+            <h3 class="tab-info-title">${activePart.name}</h3>
+            <div class="tab-info-ref">📖 ${activePart.ref}</div>
+            <div class="tab-info-block">
+              <strong>📍 位置與構造</strong>
+              ${activePart.position}
+            </div>
+            <div class="tab-info-block">
+              <strong>🙏 舊約敬拜意義</strong>
+              ${activePart.meaning}
+            </div>
+            <div class="tab-christ-box">
+              <strong>✝ 指向基督的新約成就</strong><br/>
+              ${activePart.christ}
+            </div>
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll("[data-tab-part]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.activeTabPart = el.getAttribute("data-tab-part");
+          renderTabernacleModal();
+        });
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    /* ================= INTERACTIONS ================= */
+    function selectStage(stageId) {
+      stopTour();
+      state.activeStage = stageId;
+      state.activeStopId = null;
+      renderStageTabs();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+    }
+
+    function selectStop(stopId, { openMobileSheet = false, flyTo = true } = {}) {
+      const stop = getStopById(stopId);
+      if (!stop) return;
+
+      if (state.activeStage !== "all" && state.activeStage !== stop.stage) {
+        state.activeStage = stop.stage;
+        renderStageTabs();
+      }
+
+      state.activeStopId = stop.id;
+      renderMapElements(false);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+
+      if (flyTo && map) {
+        map.flyTo(getDisplayCoords(stop), Math.max(map.getZoom(), 8), { duration: 0.72 });
+      }
+
+      if (openMobileSheet && window.innerWidth <= 920) {
+        openMobileReader();
+      }
+    }
+
+    function stepStop(delta) {
+      const stops = getVisibleStops();
+      if (!stops.length) return;
+      const curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      const nextIdx = curIdx === -1
+        ? (delta > 0 ? 0 : stops.length - 1)
+        : Math.max(0, Math.min(stops.length - 1, curIdx + delta));
+      selectStop(stops[nextIdx].id, { openMobileSheet: state.mobileSheetOpen, flyTo: true });
+    }
+
+    function toggleTour() {
+      if (state.isPlaying) { stopTour(); return; }
+      state.isPlaying = true;
+      updatePlayUi();
+      const stops = getVisibleStops();
+      const curIdx = state.activeStopId ? stops.findIndex(s => s.id === state.activeStopId) : -1;
+      selectStop(stops[curIdx < 0 || curIdx >= stops.length - 1 ? 0 : curIdx + 1].id, { openMobileSheet: false, flyTo: true });
+
+      state.playTimer = setInterval(() => {
+        const list = getVisibleStops();
+        const idx = list.findIndex(s => s.id === state.activeStopId);
+        if (idx < list.length - 1) selectStop(list[idx + 1].id, { openMobileSheet: false, flyTo: true });
+        else stopTour();
+      }, 4200);
+    }
+
+    function stopTour() {
+      if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = null; }
+      state.isPlaying = false;
+      updatePlayUi();
+    }
+
+    function updatePlayUi() {
+      document.getElementById("playLabel").textContent = state.isPlaying ? "暫停巡禮" : "自動巡禮";
+      document.getElementById("playIcon").textContent = state.isPlaying ? "❚❚" : "▶";
+    }
+
+    function openMobileReader() {
+      state.mobileSheetOpen = true;
+      document.getElementById("readerPanel").classList.add("mobile-open");
+      document.getElementById("sheetBackdrop").classList.add("visible");
+    }
+
+    function closeMobileSheet() {
+      state.mobileSheetOpen = false;
+      state.mobileSheetFull = false;
+      document.getElementById("readerPanel").classList.remove("mobile-open", "mobile-full");
+      document.getElementById("sheetBackdrop").classList.remove("visible");
+    }
+
+    function bindEvents() {
+      document.getElementById("btnMapStyle").addEventListener("click", () => {
+        state.mapStyle = state.mapStyle === "vintage" ? "modern" : "vintage";
+        applyTileLayer();
+      });
+
+      const fontBtn = document.getElementById("btnFontSize");
+      function applyFont(isLarge) {
+        state.largeFont = isLarge;
+        document.documentElement.classList.toggle("font-large", isLarge);
+        fontBtn.classList.toggle("active", isLarge);
+        try { localStorage.setItem("site_large_font", isLarge ? "1" : "0"); } catch (e) {}
+      }
+      try { if (localStorage.getItem("site_large_font") === "1") applyFont(true); } catch (e) {}
+      fontBtn.addEventListener("click", () => applyFont(!state.largeFont));
+
+      document.getElementById("btnPlaguesModal").addEventListener("click", () => openModal("plaguesModal"));
+      document.getElementById("btnTabernacleModal").addEventListener("click", () => openModal("tabernacleModal"));
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+      ["plaguesModal", "tabernacleModal"].forEach(mid => {
+        document.getElementById(mid).addEventListener("click", e => {
+          if (e.target.id === mid) closeModal(mid);
+        });
+      });
+
+      document.getElementById("btnFitBounds").addEventListener("click", () => { stopTour(); renderMapElements(true); });
+      document.getElementById("btnToggleLabels").addEventListener("click", e => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.classList.toggle("active", state.showLabels);
+        document.getElementById("map").classList.toggle("hide-labels", !state.showLabels);
+      });
+
+      document.getElementById("btnPlayTour").addEventListener("click", toggleTour);
+      document.getElementById("btnPrevDesktop").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextDesktop").addEventListener("click", () => { stopTour(); stepStop(1); });
+
+      document.getElementById("btnOpenMobileSheet").addEventListener("click", openMobileReader);
+      document.getElementById("btnPrevMobile").addEventListener("click", () => { stopTour(); stepStop(-1); });
+      document.getElementById("btnNextMobile").addEventListener("click", () => { stopTour(); stepStop(1); });
+      document.getElementById("sheetBackdrop").addEventListener("click", closeMobileSheet);
+      document.getElementById("sheetHandleBar").addEventListener("click", () => {
+        state.mobileSheetFull = !state.mobileSheetFull;
+        document.getElementById("readerPanel").classList.toggle("mobile-full", state.mobileSheetFull);
+      });
+
+      let touchStartY = 0;
+      const handle = document.getElementById("sheetHandleBar");
+      handle.addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+      handle.addEventListener("touchend", e => {
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (dy > 55) closeMobileSheet();
+        else if (dy < -40) { state.mobileSheetFull = true; document.getElementById("readerPanel").classList.add("mobile-full"); }
+      }, { passive: true });
+
+      document.addEventListener("keydown", e => {
+        const pOpen = document.getElementById("plaguesModal").classList.contains("open");
+        const tOpen = document.getElementById("tabernacleModal").classList.contains("open");
+        if (e.key === "Escape") {
+          if (pOpen) closeModal("plaguesModal");
+          else if (tOpen) closeModal("tabernacleModal");
+          else if (state.mobileSheetOpen) closeMobileSheet();
+          return;
+        }
+        if (pOpen || tOpen) return;
+        if (e.key === "ArrowRight") { stopTour(); stepStop(1); }
+        if (e.key === "ArrowLeft") { stopTour(); stepStop(-1); }
+      });
+
+      window.addEventListener("resize", () => {
+        if (map) setTimeout(() => map.invalidateSize(), 150);
+        if (window.innerWidth > 920 && state.mobileSheetOpen) closeMobileSheet();
+      });
+    }
+
+    function init() {
+      initMap();
+      renderStageTabs();
+      renderPlaguesModal();
+      renderTabernacleModal();
+      renderMapElements(true);
+      renderReaderPanel();
+      updateMapOverlayChrome();
+      bindEvents();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

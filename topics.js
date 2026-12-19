@@ -61,15 +61,11 @@ window.TOPICS = [
     id: "exodus-wilderness",
     title: "出埃及與曠野四十年：以色列人行進路線",
     category: "map-history",
-    status: "planned",
-    url: "topics/coming-soon.html?id=exodus-wilderness",
-    summary: "跟隨以色列百姓從埃及歌珊地出發，過紅海、在西乃山領受十誡與會幕藍圖，歷經曠野操練直到進入迦南應許之地。",
-    plannedOutline: [
-      "十災背景與逾越節的救贖預表",
-      "西乃半島行進地圖與安營站點",
-      "會幕結構圖解與敬拜意義",
-      "曠野四十年的信心功課"
-    ]
+    status: "ready",
+    url: "topics/exodus-wilderness/index.html",
+    updatedAt: "2026-12",
+    summary: "跟隨以色列百姓從埃及歌珊地出發，歷經十災與逾越節、過紅海、在西乃山領受十誡與會幕藍圖，走過曠野四十年的信心操練直到進入迦南應許之地。",
+    highlights: ["西乃行進路線圖", "十災與逾越節對照", "互動會幕結構圖解"]
   },
   {
     id: "bible-66-overview",
